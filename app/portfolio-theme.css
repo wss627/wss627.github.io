@@ -378,9 +378,10 @@
 }
 
 /* Full-height moving portfolio wall inspired by the supplied editorial reference. */
-.hero-stage { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 4%; align-items: stretch; }
-.hero-copy { align-self: center; }
-.hero-art { position: relative; min-width: 0; align-self: stretch; overflow: hidden; margin-right: calc(50% - 50vw); padding: 18px 0 22px; }
+html, body { max-width: 100%; overflow-x: clip; }
+.hero-stage { position: relative; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 4%; align-items: stretch; min-height: clamp(650px, 75vh, 840px); }
+.hero-copy { position: relative; z-index: 1; align-self: center; }
+.hero-art { position: absolute; z-index: 0; top: 0; right: calc(50% - 50vw); bottom: 0; width: 64%; min-width: 0; overflow: hidden; margin-right: 0; padding: 18px 0 22px; }
 .hero-art::after { position: absolute; z-index: 2; inset: 0; background: linear-gradient(90deg, var(--paper) 0%, transparent 27%); content: ""; pointer-events: none; }
 .hero-wall-topline, .hero-art .art-caption { position: relative; z-index: 3; }
 .hero-wall-topline { margin-left: 8px; }
@@ -425,16 +426,17 @@ html[data-theme="light"] .hero-wall-tile-3 .hero-wall-art { background: radial-g
 html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-gradient(35deg, #F5F0E8 35%, #81243A 35% 53%, #FFFFFF 53%); }
 
 @media (max-width: 850px) {
-  .hero-stage { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 3%; }
+  .hero-stage { min-height: 780px; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 3%; }
   .hero-wall { height: clamp(430px, 64vh, 650px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero-wall-lane-4 { display: none; }
-  .hero-art { margin-right: calc(50% - 50vw); }
+  .hero-art { right: calc(50% - 50vw); width: 64%; }
 }
 @media (max-width: 600px) {
   .hero-stage { grid-template-columns: 1fr; gap: 0; }
-  .hero-art { min-height: 0; margin-right: 0; padding: 12px 0 14px; }
-  .hero-wall { height: 390px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 8px -2% 4px; }
-  .hero-wall-lane-4 { display: none; }
+  .hero-stage { position: static; min-height: 0; }
+  .hero-art { position: relative; top: auto; right: auto; bottom: auto; width: auto; min-height: 0; padding: 12px 0 14px; }
+  .hero-wall { height: 390px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px -2% 4px; }
+  .hero-wall-lane-3, .hero-wall-lane-4 { display: none; }
   .hero-wall-lane-1 { transform: rotate(-2deg) translateY(8px); }
   .hero-wall-lane-2 { transform: rotate(1deg) translateY(-4px); }
   .hero-wall-lane-3 { transform: rotate(-1deg) translateY(5px); }
@@ -445,6 +447,7 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   .hero-wall-art strong { font-size: clamp(12px, 4vw, 18px); }
   .hero-wall-title { opacity: 1; transform: none; padding: 22px 6px 7px; font-size: 6px; }
   .hero-art .art-caption { font-size: 6px; }
+  .editorial-project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-wall-track { animation: none; }
