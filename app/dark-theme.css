@@ -1,0 +1,375 @@
+:root {
+  color-scheme: dark;
+  --paper: #090B10;
+  --ink: #FFFFFF;
+  --muted: #A5AAB4;
+  --line: #303643;
+  --panel: #11151D;
+  --accent: #263D68;
+  --accent-bright: #5476B8;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  background: var(--paper);
+}
+
+.topbar,
+.section,
+.contact-bottom,
+.contact-email {
+  border-color: var(--line);
+}
+
+.hero h1 em,
+.section-heading em,
+.work-heading em,
+.contact h2 em,
+.content-mark {
+  color: var(--accent-bright);
+}
+
+.eyebrow,
+.brand-owner,
+.hero-intro,
+.hero-name,
+.hero-specialties li,
+.art-caption,
+.hero-bottom,
+.about-aside,
+.about-text > p:not(.large-copy),
+.work-heading > p,
+.work-summary p,
+.project-meta p,
+.placeholder-note,
+.exp-date,
+.exp-place,
+.exp-desc,
+.education-date,
+.education-note,
+.education-row p,
+.skill p,
+.skill span,
+.resume-link span,
+.contact-bottom > p {
+  color: var(--muted);
+}
+
+.hero-specialties li:not(:first-child)::before,
+.section-number {
+  color: var(--muted);
+}
+
+.section-number {
+  border-left: 2px solid var(--accent-bright);
+  padding-left: 6px;
+}
+
+.hero-bottom,
+.section,
+.project-meta,
+.experience-row,
+.education-row,
+.skill,
+.additional-experience,
+.content-stat,
+.cms-header,
+.cms-foot,
+.cms-project-list,
+.cms-project-row,
+.cms-form-heading {
+  border-color: var(--line);
+}
+
+.experience,
+.content-band {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.experience .eyebrow,
+.experience .exp-date,
+.experience .exp-place,
+.experience .exp-desc,
+.experience .additional-experience,
+.content-band .eyebrow,
+.content-band > div:nth-child(2) > p,
+.content-stat span {
+  color: var(--muted);
+}
+
+.experience .section-number,
+.experience .section-heading em,
+.content-band h2 em {
+  color: var(--ink);
+}
+
+.additional-experience strong,
+.contact-email {
+  color: var(--ink);
+}
+
+.art-backdrop {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.art-backdrop::before,
+.art-backdrop::after,
+.art-label {
+  color: var(--ink);
+}
+
+.sun-disc {
+  background: var(--accent);
+  mix-blend-mode: normal;
+}
+
+.art-sticker {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.case-visual,
+.case-retail,
+.case-finance,
+.case-travel,
+.case-editorial {
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.case-retail::before,
+.case-finance::before,
+.case-travel::before,
+.case-editorial::before {
+  border-color: var(--accent-bright);
+}
+
+.case-visual::after {
+  border-color: var(--line);
+}
+
+.case-visual .project-view,
+.project-view {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.case-visual:hover .project-view,
+.case-visual:focus-visible .project-view,
+.project-image:hover .project-view,
+.project-image:focus-visible .project-view {
+  background: var(--accent);
+  border-color: var(--accent-bright);
+  color: #FFFFFF;
+}
+
+.project-image {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.project-image img,
+.cms-project-cover,
+.detail-cover,
+.detail-gallery img {
+  filter: grayscale(1) contrast(1.05);
+}
+
+.project-image:hover img,
+.project-image:focus-visible img,
+.case-cms:hover .cms-project-cover {
+  filter: grayscale(1) contrast(1.2);
+}
+
+.project-meta h3,
+.project-meta .case-result {
+  color: var(--ink);
+}
+
+.text-link:hover,
+.topbar nav a:hover,
+.footer-social a:hover,
+.social-links a:hover,
+.resume-link:hover,
+.contact-email:hover,
+.cms-text-button:hover,
+.cms-back:hover {
+  color: var(--ink);
+}
+
+.project:hover .project-meta h3 {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-bright);
+  text-underline-offset: 4px;
+}
+
+.detail-meta span {
+  color: var(--muted);
+  border-left: 2px solid var(--accent-bright);
+  padding-left: 8px;
+}
+
+.topbar nav a::after,
+.footer-social a::after,
+.social-links a::after {
+  background: var(--accent-bright);
+}
+
+.text-link {
+  border-color: var(--accent);
+}
+
+.text-link:hover,
+.contact-email:hover {
+  border-color: var(--accent-bright);
+}
+
+.contact-email {
+  border-color: var(--line);
+}
+
+.case-result,
+.content-mark,
+.section-number {
+  transition: color .2s ease;
+}
+
+.cms-shell,
+.project-detail {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.cms-brand sup,
+.cms-login h1 em,
+.cms-title-row h1 em,
+.cms-error {
+  color: var(--accent-bright);
+}
+
+.cms-accent,
+.cms-error {
+  color: var(--muted);
+}
+
+.cms-kicker,
+.cms-lede,
+.cms-counts span,
+.cms-list-heading span,
+.cms-project-row p,
+.cms-empty,
+.cms-tip,
+.cms-foot,
+.detail-client {
+  color: var(--muted);
+}
+
+.cms-notice {
+  border-color: var(--accent);
+}
+
+.cms-notice p,
+.cms-submit-row p,
+.cms-edit summary,
+.cms-project-form,
+.cms-form-heading {
+  color: var(--ink);
+}
+
+.cms-form input:not([type=file]):not([type=checkbox]),
+.cms-form select,
+.cms-form textarea {
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.cms-form input:focus,
+.cms-form select:focus,
+.cms-form textarea:focus {
+  border-color: var(--accent-bright);
+  box-shadow: 0 0 0 1px var(--accent-bright);
+}
+
+.cms-form small {
+  color: var(--muted);
+}
+
+.cms-primary,
+.cms-secondary,
+.cms-danger {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.cms-primary:hover,
+.cms-secondary:hover,
+.cms-danger:hover {
+  border-color: var(--accent-bright);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.cms-error {
+  border-left: 2px solid var(--accent-bright);
+  padding-left: 10px;
+}
+
+.cms-secondary,
+.cms-danger,
+.cms-edit summary {
+  background: transparent;
+  color: var(--ink);
+}
+
+.cms-publish input {
+  accent-color: var(--accent-bright);
+}
+
+.cms-edit[open] > .cms-project-form {
+  background: var(--panel);
+  border-color: var(--line);
+  box-shadow: 0 15px 55px #0008;
+}
+
+.project-detail article > h1,
+.detail-description,
+.detail-meta strong {
+  color: var(--ink);
+}
+
+.detail-video,
+.detail-embed {
+  background: var(--panel);
+}
+
+::selection {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
