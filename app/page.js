@@ -52,10 +52,15 @@ function Header() {
 }
 
 function Hero({ cmsProjects = [] }) {
+  const managedSlugs = new Set(cmsProjects.map((project) => project.slug));
   const wallProjects = [
     ...cmsProjects.map((project) => ({ ...project, graphic: project.title?.toUpperCase() })),
-    ...projects,
-  ].slice(0, 4);
+    ...projects.filter((project) => !managedSlugs.has(project.slug)),
+  ].slice(0, 8);
+  const wallColumns = Array.from({ length: 4 }, (_, columnIndex) => {
+    const offset = wallProjects.length ? columnIndex % wallProjects.length : 0;
+    return [...wallProjects.slice(offset), ...wallProjects.slice(0, offset)];
+  });
 
   return (
     <section className="hero" id="home">
@@ -72,14 +77,18 @@ function Hero({ cmsProjects = [] }) {
           </div>
         </div>
         <div className="hero-art" aria-label="A preview of Lucy's selected work">
-          <div className="hero-wall-topline"><span>Selected work / 01—04</span><a href="#work">Explore all projects ↘</a></div>
-          <div className="hero-wall">
-            {wallProjects.map((project, index) => <a className={`hero-wall-tile hero-wall-tile-${index + 1} ${project.cover_url ? "has-cover" : ""}`} key={project.id || project.slug} href="#work" aria-label={`Explore ${project.title}`}>
-              {project.cover_url ? <img src={project.cover_url} alt="" /> : <span className="hero-wall-art"><i>{project.client || project.category || "LUCY WANG"}</i><strong>{project.graphic || project.title}</strong><b>0{index + 1}</b></span>}
-              <span className="hero-wall-title">{project.title}</span>
-            </a>)}
-            <span className="hero-wall-orbit hero-wall-orbit-one" />
-            <span className="hero-wall-orbit hero-wall-orbit-two" />
+          <div className="hero-wall-topline"><span>Selected work / {String(wallProjects.length).padStart(2, "0")} projects</span><a href="#work">Explore all projects ↘</a></div>
+          <div className="hero-wall" aria-label="Moving preview of selected projects">
+            {wallColumns.map((column, columnIndex) => <div className={`hero-wall-lane hero-wall-lane-${columnIndex + 1}`} key={`lane-${columnIndex}`}>
+              <div className="hero-wall-track">
+                {[0, 1].map((copy) => <div className="hero-wall-sequence" aria-hidden={copy === 1 ? "true" : undefined} key={`sequence-${copy}`}>
+                  {column.map((project, projectIndex) => <a className={`hero-wall-tile hero-wall-tile-${projectIndex % 4 + 1} ${project.cover_url ? "has-cover" : ""}`} key={`${copy}-${project.id || project.slug}`} href="#work" tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `Explore ${project.title}`}>
+                    {project.cover_url ? <img src={project.cover_url} alt="" loading="lazy" /> : <span className="hero-wall-art"><i>{project.client || project.category || "LUCY WANG"}</i><strong>{project.graphic || project.title}</strong><b>{project.n || String(projectIndex + 1).padStart(2, "0")}</b></span>}
+                    <span className="hero-wall-title">{project.title}</span>
+                  </a>)}
+                </div>)}
+              </div>
+            </div>)}
           </div>
           <div className="art-caption"><span>Ideas across image, story and strategy</span><span>Shao Shiuan (Lucy) Wang</span></div>
         </div>
