@@ -153,6 +153,10 @@ html[data-theme="light"] .hero-role-popover > span,
 html[data-theme="light"] .about-role-popover > span { color: var(--muted); }
 html[data-theme="light"] .hero-role-popover li,
 html[data-theme="light"] .about-role-popover li { color: var(--ink); border-color: var(--line); }
+html[data-theme="light"] .about-world-map-land path { stroke: rgb(255 255 255 / 90%); stroke-width: 1.2; }
+html[data-theme="light"] .about-world-map-route { stroke: rgb(255 255 255 / 88%); }
+html[data-theme="light"] .about-map-pin-core { fill: var(--accent); }
+html[data-theme="light"] .about-map-pin-ring { stroke: var(--accent); }
 html[data-theme="light"] .art-backdrop { background: var(--panel); border-color: var(--line); }
 html[data-theme="light"] .hero-wall-art { color: var(--ink); }
 html[data-theme="light"] .hero-wall-tile-1 .hero-wall-art { background: linear-gradient(145deg, #81243A 0%, #F5F0E8 75%); }
@@ -355,4 +359,6 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
   .cms-project-form, .project-detail, .youtube-page, .collab-page,
   .youtube-hero, .youtube-featured, .youtube-project, .collab-hero, .collab-featured,
   .collab-project-info { transition: none; }
+  .about-map-pin-core, .about-map-pin-ring { animation: none; }
+  .about-map-pin-ring { opacity: .35; }
 }

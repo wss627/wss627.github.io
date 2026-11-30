@@ -19,6 +19,7 @@ import PortfolioGrid from "./portfolio-grid";
 import ThemeSwitcher from "./theme-switcher";
 import CvDownloadLink from "./cv-download-link";
 import { HeroWallStage } from "./hero-motion-stage";
+import AboutWorldMap from "./about-world-map";
 
 function Eyebrow({ children }) {
   return <p className="eyebrow">{children}</p>;
@@ -183,6 +184,7 @@ function Hero({ cmsProjects = [] }) {
 function About() {
   return (
     <section className="section about" id="about">
+      <AboutWorldMap />
       <div className="section-top"><Eyebrow>About Me</Eyebrow><SectionHeading number="02">Ideas across<br /><em>disciplines.</em></SectionHeading></div>
       <div className="about-body">
         <figure className="about-portrait">
