@@ -17,15 +17,16 @@
 .about-body { position: relative; z-index: 1; grid-template-columns: minmax(280px, .68fr) 1fr; column-gap: 6%; max-width: 1080px; margin: 72px 0 0 14%; align-items: start; }
 .about-world-map {
   position: absolute;
-  inset: 0;
+  top: 22px;
+  bottom: 0;
   left: 50%;
   width: min(100vw, 1680px);
   transform: translateX(-50%);
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 88%, transparent 100%);
 }
 .about-world-map-svg {
   display: block;
