@@ -424,12 +424,19 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
   .theme-switcher button { min-height: 40px; gap: 4px; padding: 6px 9px; font-size: 11px; }
   .theme-switcher svg { width: 13px; height: 13px; }
 }
+html[data-theme="light"] .contact-pulse-dot {
+  background-color: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 52%, transparent);
+}
+html[data-theme="light"] .contact-pulse-dot::after {
+  border-color: var(--accent);
+}
 @media (prefers-reduced-motion: reduce) {
   body, .page-shell, .topbar, .topbar::before, .section, .contact, .contact-bottom, .experience, .content-band,
   .cms-shell, .cms-header, .cms-header::before, .cms-foot, .cms-project-list, .cms-project-row,
   .cms-project-form, .project-detail, .youtube-page, .collab-page,
   .youtube-hero, .youtube-featured, .youtube-project, .collab-hero, .collab-featured,
   .collab-project-info { transition: none; }
-  .about-map-pin-core, .about-map-pin-ring { animation: none; }
-  .about-map-pin-ring { opacity: .35; }
+  .about-map-pin-core, .about-map-pin-ring, .contact-pulse-dot, .contact-pulse-dot::after { animation: none; }
+  .about-map-pin-ring, .contact-pulse-dot::after { opacity: .35; }
 }

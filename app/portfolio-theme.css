@@ -1960,3 +1960,38 @@ button.editorial-project-media {
   line-height: 1.65;
   text-align: center;
 }
+
+.contact-email-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.contact-email {
+  gap: 14px;
+}
+.contact-pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background-color: var(--accent-bright);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent-bright) 68%, transparent);
+  animation: contact-dot-blink 2.4s ease-in-out infinite;
+}
+.contact-pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-bright);
+  animation: contact-dot-pulse 2.4s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+@keyframes contact-dot-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+@keyframes contact-dot-pulse {
+  0% { transform: scale(.7); opacity: .85; }
+  100% { transform: scale(2.4); opacity: 0; }
+}

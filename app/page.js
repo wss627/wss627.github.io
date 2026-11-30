@@ -370,7 +370,12 @@ function Contact() {
     <footer className="contact" id="contact">
       <Eyebrow>Based in Dublin / Open to design and content roles</Eyebrow>
       <h2>Let’s make<br /><em>it matter.</em></h2>
-      <a className="contact-email" href={"mailto:" + email}>{email} <Arrow diagonal /></a>
+      <div className="contact-email-row">
+        <a className="contact-email" href={"mailto:" + email}>
+          <span className="contact-pulse-dot" aria-hidden="true" />
+          {email} <Arrow diagonal />
+        </a>
+      </div>
       <div className="contact-bottom">
         <CvDownloadLink className="resume-link">Download CV <span>PDF / Updated 2026</span><Arrow /></CvDownloadLink>
         <div className="footer-social">
