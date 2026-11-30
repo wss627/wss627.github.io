@@ -346,7 +346,7 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
 }
 @media (max-width: 600px) {
   html { scroll-padding-top: 128px; }
-  section[id], footer[id] { scroll-margin-top: 128px; }
+  section[id], footer[id] { scroll-margin-top: 0; }
   .topbar nav { gap: 4px 10px; }
   .topbar nav > a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 2px; font-size: 11px; }
   .theme-switcher { gap: 2px; }
