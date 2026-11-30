@@ -486,7 +486,7 @@ export const projects = [
     slug: "organic-content-growth",
     categories: ["digital-marketing"],
     title: "Organic Content Marketing & Creator Growth",
-    english_title: "Multi-Platform Audience Funnel & Paid Brand Partnerships",
+    english_title: "Multi-Platform Audience Funnel",
     client: "Lucy Heading to The World (@wss627)",
     role: "Founder, Content Strategist & Marketing Creator",
     location: "Taiwan · Canada · Dublin, Ireland",
