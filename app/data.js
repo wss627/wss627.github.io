@@ -828,6 +828,7 @@ export const projects = [
     result: "+20% campaign engagement across 10+ tour campaigns",
     cover_url: "/projects/digital-marketing/north-star-cover.jpg",
     cover_url_light: "/projects/digital-marketing/north-star-cover-light.jpg",
+    modal_backdrop_url: "/projects/digital-marketing/north-star-modal-backdrop.jpg",
     hide_modal_cover: true,
     media_ratio: "square",
     graphic: "STORY / TRAVEL",

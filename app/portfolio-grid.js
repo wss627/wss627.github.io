@@ -532,12 +532,17 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
             ref={modalRef}
             className={`project-modal ${
               selectedGallery.length > 0 || selectedProject.reels_gallery?.length > 0 || activeProduct ? "has-gallery" : ""
-            } ${activeProduct ? "has-ecommerce" : ""}`}
+            } ${activeProduct ? "has-ecommerce" : ""} ${selectedProject.modal_backdrop_url ? "has-ambient-backdrop" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
             onClick={(event) => event.stopPropagation()}
           >
+            {selectedProject.modal_backdrop_url && (
+              <div className="project-modal-ambient" aria-hidden="true">
+                <img src={selectedProject.modal_backdrop_url} alt="" loading="lazy" />
+              </div>
+            )}
             <div className="project-modal-head">
               <span className="project-modal-kicker">
                 {selectedProject.n} /{" "}

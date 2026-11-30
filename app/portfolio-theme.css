@@ -1884,6 +1884,57 @@ button.editorial-project-media {
   }
 }
 
+.project-modal.has-ambient-backdrop {
+  position: relative;
+  isolation: isolate;
+}
+.project-modal.has-ambient-backdrop > .project-modal-head,
+.project-modal.has-ambient-backdrop > .project-modal-body {
+  position: relative;
+  z-index: 1;
+}
+.project-modal.has-ambient-backdrop > .project-modal-head {
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.project-modal-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.project-modal-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(105deg, color-mix(in srgb, var(--panel) 90%, transparent) 0%, color-mix(in srgb, var(--panel) 62%, transparent) 52%, color-mix(in srgb, var(--panel) 32%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent) 0%, transparent 32%, color-mix(in srgb, var(--panel) 72%, transparent) 100%);
+}
+.project-modal-ambient > img {
+  position: absolute;
+  top: -8%;
+  right: -6%;
+  width: 68%;
+  max-width: 560px;
+  height: auto;
+  object-fit: cover;
+  border-radius: 10px;
+  transform: rotate(-11deg);
+  opacity: .22;
+  filter: saturate(.82);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 28%);
+}
+.project-modal.has-ambient-backdrop .project-modal-stat,
+.project-modal.has-ambient-backdrop .project-modal-case,
+.project-modal.has-ambient-backdrop .project-modal-result {
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
 /* Footer copyright & portfolio trademark notice */
 .copyright-notice {
   margin: 22px auto 0;
