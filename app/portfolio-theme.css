@@ -725,7 +725,10 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
 .collab-wall-card:hover .collab-wall-caption > span, .collab-wall-card:focus-visible .collab-wall-caption > span { color: var(--accent-bright); }
 .collab-wall-note { margin-top: 24px; color: var(--muted); font: 11px var(--mono); }
 .collab-wall-note a { color: var(--accent-bright); }
-.collab-wall-empty-media { display: grid; place-items: center; background: var(--panel); }
+.collab-wall-empty-media { display: grid; place-items: center; background: var(--panel); border-style: dashed; }
+.collab-wall-empty-media .collab-wall-overlay { background: transparent; }
+.collab-wall-empty-card:hover .collab-wall-empty-media .collab-wall-overlay,
+.collab-wall-empty-card:focus-visible .collab-wall-empty-media .collab-wall-overlay { background: transparent; }
 .collab-wall-empty-plus { color: var(--accent-bright); font-size: clamp(48px, 6vw, 84px); font-weight: 200; line-height: 1; opacity: .75; transition: transform .4s, opacity .3s; }
 .collab-wall-empty-label { align-self: flex-end; color: rgb(255 255 255 / 82%); font: 10px var(--mono); letter-spacing: .12em; }
 .collab-wall-empty-card:hover .collab-wall-empty-plus, .collab-wall-empty-card:focus-visible .collab-wall-empty-plus { opacity: 1; transform: rotate(90deg); }

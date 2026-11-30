@@ -261,7 +261,9 @@ html[data-theme="light"] .collab-wall-play { background: rgb(255 255 255 / 90%);
 html[data-theme="light"] .collab-wall-card:hover .collab-wall-play,
 html[data-theme="light"] .collab-wall-card:focus-visible .collab-wall-play { background: var(--accent); color: #FFFFFF; }
 html[data-theme="light"] .collab-wall-empty-media { background: var(--panel); border-color: var(--line); }
-html[data-theme="light"] .collab-wall-empty-media .collab-wall-overlay { background: transparent; color: var(--ink); }
+html[data-theme="light"] .collab-wall-empty-media .collab-wall-overlay,
+html[data-theme="light"] .collab-wall-empty-card:hover .collab-wall-empty-media .collab-wall-overlay,
+html[data-theme="light"] .collab-wall-empty-card:focus-visible .collab-wall-empty-media .collab-wall-overlay { background: transparent; color: var(--ink); }
 html[data-theme="light"] .collab-wall-empty-plus { color: var(--accent); }
 html[data-theme="light"] .collab-wall-empty-label { color: var(--muted); }
 

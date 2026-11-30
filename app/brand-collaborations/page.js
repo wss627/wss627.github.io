@@ -61,7 +61,7 @@ export default async function BrandCollaborationsPage() {
         view_count: collabViewCounts[reel.url] ?? reel.view_count ?? null,
       })),
   ];
-  const emptySlots = Array.from({ length: Math.max(0, 6 - wallItems.length) }, (_, index) => index);
+  const nextCollabNumber = String(wallItems.length + 1).padStart(2, "0");
 
   return (
     <div className="page-shell collab-page">
@@ -173,25 +173,33 @@ export default async function BrandCollaborationsPage() {
                 </article>
               );
             })}
-            {emptySlots.map((slot) => (
-              <article
-                className="collab-wall-item collab-wall-empty"
-                key={`empty-${slot}`}
-                aria-label="Reserved space for a future collaboration Reel"
+            <article
+              className="collab-wall-item collab-wall-empty"
+              aria-label="Open for future brand collaborations"
+            >
+              <Link
+                className="collab-wall-card collab-wall-empty-card"
+                href="/#contact"
+                aria-label="Your brand could be next — Get in touch to collaborate"
               >
-                <div className="collab-wall-card collab-wall-empty-card">
-                  <div className="collab-wall-media collab-wall-empty-media">
-                    <span className="collab-wall-empty-plus" aria-hidden="true">
-                      +
-                    </span>
-                    <div className="collab-wall-overlay">
-                      <span className="collab-wall-brand">NEXT REEL</span>
-                      <span className="collab-wall-empty-label">COMING SOON</span>
-                    </div>
+                <div className="collab-wall-media collab-wall-empty-media">
+                  <span className="collab-wall-index">{nextCollabNumber}</span>
+                  <span className="collab-wall-empty-plus" aria-hidden="true">
+                    +
+                  </span>
+                  <div className="collab-wall-overlay">
+                    <span className="collab-wall-brand">NEXT COLLABORATION</span>
+                    <span className="collab-wall-empty-label">OPEN FOR PARTNERSHIPS</span>
                   </div>
                 </div>
-              </article>
-            ))}
+                <div className="collab-wall-caption">
+                  <h3>Your Brand Could Be Next</h3>
+                  <span>
+                    LET’S COLLABORATE <span aria-hidden="true">→</span>
+                  </span>
+                </div>
+              </Link>
+            </article>
           </IdleSweepGrid>
         </section>
       </main>
