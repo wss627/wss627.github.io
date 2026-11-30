@@ -6,8 +6,8 @@ export default function IdleSweepGrid({
   children,
   className = "",
   itemSelector = ":scope > article",
-  intervalMs = 1800,
-  resumeDelayMs = 550,
+  intervalMs = 2600,
+  resumeDelayMs = 320,
   paused = false,
   resetKey = "",
   showPauseToggle = false,
@@ -15,11 +15,28 @@ export default function IdleSweepGrid({
   const containerRef = useRef(null);
   const indexRef = useRef(0);
   const [isInteracting, setIsInteracting] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
   const [isInView, setIsInView] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [userPaused, setUserPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [noHover, setNoHover] = useState(false);
+
+  useEffect(() => {
+    let scrollTimer = null;
+    const handleScroll = () => {
+      setIsScrolling(true);
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        setIsScrolling(false);
+      }, 240);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.clearTimeout(scrollTimer);
+    };
+  }, []);
 
   useEffect(() => {
     indexRef.current = 0;
@@ -76,7 +93,7 @@ export default function IdleSweepGrid({
       });
     };
 
-    if (paused || userPaused || isInteracting || !isInView || !isTabVisible || reducedMotion || noHover) {
+    if (paused || userPaused || isInteracting || isScrolling || !isInView || !isTabVisible || reducedMotion || noHover) {
       clearAll();
       return undefined;
     }
@@ -85,6 +102,14 @@ export default function IdleSweepGrid({
     if (items.length === 0) {
       clearAll();
       return undefined;
+    }
+
+    const firstVisibleIndex = items.findIndex((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > 80 && rect.top < window.innerHeight - 80;
+    });
+    if (firstVisibleIndex >= 0) {
+      indexRef.current = firstVisibleIndex;
     }
 
     let timerId = null;
@@ -110,7 +135,7 @@ export default function IdleSweepGrid({
       window.clearInterval(intervalId);
       clearAll();
     };
-  }, [paused, userPaused, isInteracting, isInView, isTabVisible, reducedMotion, noHover, itemSelector, intervalMs, resumeDelayMs, resetKey]);
+  }, [paused, userPaused, isInteracting, isScrolling, isInView, isTabVisible, reducedMotion, noHover, itemSelector, intervalMs, resumeDelayMs, resetKey]);
 
   const handlePointerEnter = () => setIsInteracting(true);
   const handlePointerLeave = () => {
