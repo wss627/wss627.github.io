@@ -1864,22 +1864,28 @@ button.editorial-project-media {
 }
 
 .contact-bottom {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 20px;
+}
+.contact-bottom .footer-social {
+  justify-self: center;
 }
 .contact-bottom > p {
   white-space: nowrap;
 }
-@media (max-width: 960px) {
+@media (max-width: 1120px) {
   .contact-bottom {
     grid-template-columns: 1fr 1fr;
   }
-  .footer-social {
+  .contact-bottom .footer-social {
+    justify-self: end;
     justify-content: flex-end;
   }
   .contact-bottom > p {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-self: center;
+    text-align: center;
     white-space: normal;
   }
 }
