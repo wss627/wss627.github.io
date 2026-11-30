@@ -300,7 +300,7 @@ export const projects = [
     client: "Li Quan Shiitake Mushroom Farm",
     role: "Brand & Graphic Designer",
     location: "Taiwan",
-    period: "2018 - 2023",
+    period: "2018",
     category: "Brand identity / Logo illustration / Business card & packaging",
     summary: "Brand mark illustration, logo system, vertical cotton-paper business cards, and kraft pouch packaging created for Li Quan Shiitake Mushroom Farm. The organic brushwork shiitake icon pairs with warm earth-tone typography across print and packaging.",
     deliverables: [
