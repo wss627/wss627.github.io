@@ -381,7 +381,9 @@ function Contact() {
         <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved.</p>
       </div>
       <p className="copyright-notice">
-        All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission. Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+        All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission.
+        <br />
+        Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
       </p>
       <a className="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
