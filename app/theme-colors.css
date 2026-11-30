@@ -34,6 +34,15 @@ html[data-theme="light"] .theme-switcher button[data-theme-choice="light"],
   top: 0;
   z-index: 50;
   background-color: transparent;
+  transform: translateY(0);
+  opacity: 1;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .22s ease, background-color .24s ease, color .24s ease, border-color .24s ease;
+}
+html[data-header-hidden="true"] .topbar:not(:hover):not(:focus-within),
+html[data-header-hidden="true"] .cms-header:not(:hover):not(:focus-within) {
+  transform: translateY(-105%);
+  opacity: 0;
+  pointer-events: none;
 }
 .topbar::before,
 .cms-header::before {
@@ -80,6 +89,7 @@ html[data-theme="light"] .content-stat span { color: var(--muted); }
 html[data-theme="light"] .experience .section-number,
 html[data-theme="light"] .experience .section-heading em,
 html[data-theme="light"] .content-band h2 em,
+html[data-theme="light"] .collab-featured-heading .collab-featured-accent,
 html[data-theme="light"] .cms-accent,
 html[data-theme="light"] .hero-wall-topline a { color: var(--accent); }
 

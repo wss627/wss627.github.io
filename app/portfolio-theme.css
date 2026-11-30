@@ -12,8 +12,8 @@
 .hero-role-stack li { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--line); padding: 13px 0; color: var(--ink); font-size: clamp(19px, 2.5vw, 35px); font-weight: 650; line-height: 1.05; letter-spacing: -.05em; text-transform: uppercase; }
 .hero-role-stack li:first-child { border-top: 1px solid var(--line); }
 .hero-role-stack li span { flex: 0 0 24px; color: var(--accent-bright); font: 9px var(--mono); letter-spacing: .06em; }
-.about .section-top { display: grid; grid-template-columns: 20% 1fr; max-width: none; margin-inline: 0; align-items: start; }
-.about-body { grid-template-columns: minmax(280px, .68fr) 1fr; column-gap: 6%; max-width: 1080px; margin: 72px 0 0 20%; align-items: start; }
+.about .section-top { display: grid; grid-template-columns: 14% 1fr; max-width: none; margin-inline: 0; align-items: start; }
+.about-body { grid-template-columns: minmax(280px, .68fr) 1fr; column-gap: 6%; max-width: 1080px; margin: 72px 0 0 14%; align-items: start; }
 .about-aside { display: grid; min-width: 0; align-content: start; gap: 24px; }
 .about-portrait { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 460px; height: auto; margin: 0; }
 .about-portrait-frame { position: relative; flex: 0 0 auto; width: 100%; aspect-ratio: 4 / 5; min-height: 0; overflow: hidden; }
@@ -507,6 +507,7 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
 .collab-featured { display: grid; grid-template-columns: 1fr minmax(260px, 390px); align-items: end; gap: 42px; padding: 56px 0 72px; border-bottom: 1px solid var(--line); }
 .collab-featured-heading .cms-kicker { margin-bottom: 12px; }
 .collab-featured-heading h2 { margin: 0; font-size: clamp(32px, 5vw, 64px); line-height: .9; letter-spacing: -.075em; text-transform: uppercase; }
+.collab-featured-heading .collab-featured-accent { color: var(--accent-bright); }
 .collab-featured-card { display: grid; grid-template-columns: minmax(0, 1fr) 110px; align-items: stretch; gap: 12px; }
 .collab-featured-card iframe { display: block; width: 100%; aspect-ratio: 9 / 16; border: 1px solid var(--line); background: var(--panel); }
 .collab-featured-views { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding-bottom: 8px; }
@@ -1785,4 +1786,11 @@ button.editorial-project-media {
   transition:
     filter .42s cubic-bezier(0.22, 1, 0.36, 1),
     transform .52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skills {
+  align-items: center;
+}
+.skills-body {
+  padding-top: 0;
 }

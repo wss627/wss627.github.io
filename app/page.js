@@ -4,6 +4,7 @@ import {
   education,
   email,
   experience,
+  facebookUrl,
   featuredBrandCollaborations,
   instagramUrl,
   linkedinUrl,
@@ -304,7 +305,7 @@ function Education() {
 function Skills() {
   return (
     <section className="section skills" id="skills">
-      <div className="section-top"><Eyebrow>Tools and skills</Eyebrow><SectionHeading number="05">A versatile<br /><em>toolkit.</em></SectionHeading></div>
+      <div className="section-top"><Eyebrow>Tools &amp; skills</Eyebrow><SectionHeading number="05">A versatile<br /><em>toolkit.</em></SectionHeading></div>
       <div className="skills-body">
         {skillGroups.map((group, index) => (
           <div className="skill" key={group.title}><span>0{index + 1}</span><strong>{group.title}</strong><p>{group.tools}</p></div>
@@ -326,6 +327,7 @@ function Content() {
           <Link href="/youtube">Watch my videos <Arrow /></Link>
           <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a>
           <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a>
+          <a href={facebookUrl} target="_blank" rel="noreferrer">Facebook <Arrow diagonal /></a>
         </div>
       </div>
       <div className="content-stat"><span>YouTube audience</span><strong>9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong>7M+</strong><span>Views on one Instagram Reel</span></div>

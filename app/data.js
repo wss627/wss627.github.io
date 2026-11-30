@@ -851,7 +851,7 @@ export const education = [
 
 export const skillGroups = [
   { title: "Graphic Design", tools: "Photoshop / Illustrator / InDesign / Figma" },
-  { title: "Motion & Video", tools: "After Effects / Premiere Pro / Final Cut Pro" },
+  { title: "Motion & Video", tools: "After Effects / Premiere Pro / Final Cut Pro / CapCut" },
   { title: "Content & Digital", tools: "Content strategy / Print and digital media / Basic HTML and CSS" },
   { title: "Creative Tools", tools: "AI creative tools / PowerPoint / Word" },
 ];

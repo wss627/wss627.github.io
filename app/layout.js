@@ -1,4 +1,5 @@
 import { Space_Grotesk, Plus_Jakarta_Sans, DM_Mono } from "next/font/google";
+import StickyHeaderController from "./sticky-header-controller";
 import "./globals.css";
 import "./dark-theme.css";
 import "./portfolio-theme.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
+        <StickyHeaderController />
         {children}
       </body>
     </html>

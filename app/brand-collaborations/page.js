@@ -97,7 +97,7 @@ export default async function BrandCollaborationsPage() {
           <div className="collab-featured-heading">
             <p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
             <h2>
-              Reels
+              <span className="collab-featured-accent">Reels</span>
               <br />
               <em>in motion.</em>
             </h2>
