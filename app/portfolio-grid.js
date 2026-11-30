@@ -388,6 +388,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
         resetKey={activeCategory}
       >
         {visibleProjects.map((project, index) => {
+          const displayNumber = String(index + 1).padStart(2, "0");
           const href = project.cms ? `/projects/${project.slug}` : project.url || null;
           const isExternal = Boolean(href && project.external);
           const video = project.video_files?.[0] || null;
@@ -438,10 +439,10 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
               {!project.cover_url && !video && (
                 <span className="editorial-artwork">
                   <span>{project.graphic}</span>
-                  <i>{project.n}</i>
+                  <i>{displayNumber}</i>
                 </span>
               )}
-              <span className="editorial-project-index">{project.n}</span>
+              <span className="editorial-project-index">{displayNumber}</span>
               <span className="editorial-view">
                 {isExternal ? (
                   <>
@@ -545,7 +546,11 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
             )}
             <div className="project-modal-head">
               <span className="project-modal-kicker">
-                {selectedProject.n} /{" "}
+                {(() => {
+                  const idx = visibleProjects.findIndex((item) => item.slug === selectedProject.slug);
+                  return idx >= 0 ? String(idx + 1).padStart(2, "0") : selectedProject.n;
+                })()}{" "}
+                /{" "}
                 {(selectedProject.categories || [])
                   .map((category) => portfolioCategories.find((item) => item.slug === category)?.label || category)
                   .join(" · ")}
