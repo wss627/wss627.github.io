@@ -362,10 +362,10 @@ export const projects = [
     categories: ["social-media"],
     title: "ieTaiwan Podcast",
     english_title: "Logo Design & Social Media · Apple Podcasts, YouTube & Spotify",
-    client: "@ietaiwanpodcast · Co-founded with a friend",
+    client: "@ietaiwanpodcast",
     role: "Co-founder, Logo Designer & Social Media Manager",
     location: "Dublin, Ireland",
-    period: "Ongoing",
+    period: "2024 - Present",
     category: "Logo Design / Social Media Management / Podcast",
     summary: "Co-founded with a friend, ieTaiwan Podcast (愛台之音) shares real-life stories of Taiwanese living in Ireland. I designed the podcast’s logo and visual identity, and manage its social media platforms and multi-platform distribution across Instagram, Apple Podcasts, Spotify, and YouTube.",
     deliverables: [
