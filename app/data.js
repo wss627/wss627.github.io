@@ -56,6 +56,7 @@ export const imageDimensions = {
   "/projects/digital-marketing/north-star-cover-light.jpg": { width: 1200, height: 1200 },
   "/projects/digital-marketing/organic-growth-cover.jpg": { width: 1200, height: 1200 },
   "/projects/digital-marketing/organic-growth-cover-light.jpg": { width: 1200, height: 1200 },
+  "/projects/graphic-design/california-umbrella/showcase-cover.jpg": { width: 1600, height: 1600 },
   "/projects/graphic-design/california-umbrella/01-umbrella-series.jpg": { width: 1600, height: 1600 },
   "/projects/graphic-design/california-umbrella/02-cushion-series.jpg": { width: 1600, height: 1600 },
   "/projects/graphic-design/california-umbrella/03-sunbrella-icons.jpg": { width: 1600, height: 1600 },
@@ -535,8 +536,7 @@ export const projects = [
       "Packaging design, print collateral & pre-release QA across 1,000+ branded assets",
     ],
     result: "90% improvement in product image quality across 1,000+ reviewed assets · Live across Amazon, Wayfair, Target, The Home Depot & Official Site",
-    cover_url: "/projects/digital-marketing/california-umbrella-cover.jpg",
-    cover_url_light: "/projects/digital-marketing/california-umbrella-cover-light.jpg",
+    cover_url: "/projects/graphic-design/california-umbrella/showcase-cover.jpg",
     ecommerce_showcase: {
       brand: "California Umbrella",
       platforms: ["Amazon US", "Wayfair", "Target", "The Home Depot", "Official Site", "Instagram"],
