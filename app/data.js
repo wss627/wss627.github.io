@@ -478,7 +478,6 @@ export const projects = [
     category: "Content Marketing / Organic Growth / Brand Partnerships",
     summary: "Built a self-sustaining organic content funnel across YouTube, Instagram Reels, and Facebook — combining search-driven long-form travel & overseas life videos, viral short-form hooks, and high-converting paid brand partnerships.",
     stats: [
-      { platform: "Instagram Reels", value: "7M+", label: "Peak Reel Views", detail: "Organic short-form reach" },
       { platform: "YouTube Channel", value: "2.6M+", label: "Total Channel Views", detail: "9.3K+ subscribers" },
       { platform: "Paid Partnerships", value: "855K+", label: "Peak Collab Views", detail: "6 paid brand campaigns" },
     ],
@@ -493,7 +492,7 @@ export const projects = [
       "Audience retention & cross-platform content repurposing workflow",
       "End-to-end sponsored campaign execution for 6 paid brand partners (Toko, LCCNET, Skyscanner TW, HelloMe, EPOP, KuliKuli)",
     ],
-    result: "7M+ peak Reel views · 2.6M+ YouTube views · 855K+ views on a single paid Shorts campaign",
+    result: "2.6M+ YouTube views (9.3K+ subscribers) · 855K+ views on a single paid Shorts campaign",
     links: [
       { label: "YouTube (@wss627)", url: youtubeUrl },
       { label: "Instagram (@wss627)", url: instagramUrl },
