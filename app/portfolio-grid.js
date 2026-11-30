@@ -835,6 +835,16 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
                       </div>
                     </div>
                   )}
+                  {selectedProject.tools?.length > 0 && (
+                    <div className="project-modal-channels" role="group" aria-label="Tools and skills">
+                      <span>Tools &amp; Skills</span>
+                      <div>
+                        {selectedProject.tools.map((tool) => (
+                          <em key={tool}>{tool}</em>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="project-modal-case-grid">
                     {selectedProject.case_study.objective && (
                       <div className="project-modal-case-card">

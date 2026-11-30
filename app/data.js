@@ -527,13 +527,15 @@ export const projects = [
     case_study: {
       channels: ["Amazon US", "Wayfair", "Target", "The Home Depot", "Official Website", "Instagram"],
       objective: "Produce high-converting, platform-compliant listing graphics for patio umbrellas, weighted umbrella bases, outdoor cushions, and patio furniture sold across major US online retailers — each requiring tailored main images, lifestyle scenes, dimension specs, and feature infographics.",
-      strategy: "Created repeatable 2000×2000px PDP visual stacks designed for US shoppers: crisp white-background hero cutouts, resort and backyard lifestyle composites, inch-accurate technical dimension diagrams, custom Sunbrella® fabric iconography, and engineering callouts — backed by pre-release QA across 1,000+ assets.",
+      strategy: "Built repeatable 2000×2000px PDP visual stacks using Photoshop, Illustrator, Figma, video editing, and Leonardo.ai — combining crisp white-background hero cutouts, AI-assisted resort and backyard lifestyle composites, inch-accurate technical dimension diagrams, custom Sunbrella® fabric iconography, and promotional product videos backed by pre-release QA across 1,000+ assets.",
       note: "Showcasing live US e-commerce product graphics for California Umbrella’s patio umbrellas, weighted bases, and outdoor cushions across Amazon, Wayfair, Target, The Home Depot, and californiaumbrella.com.",
     },
+    tools: ["Photoshop", "Illustrator", "Figma", "Video Editing", "Leonardo.ai"],
     deliverables: [
       "Platform-specific listing sets for Amazon, Wayfair, Target & The Home Depot",
-      "Main white-background SKU cutouts & outdoor lifestyle composites (patio umbrellas, bases & cushions)",
-      "Technical dimension line-art diagrams, hardware callouts & Sunbrella® feature iconography",
+      "Main white-background SKU cutouts & AI-assisted outdoor lifestyle composites (Photoshop & Leonardo.ai)",
+      "Technical dimension line-art diagrams, UI/layout systems & Sunbrella® feature iconography (Illustrator & Figma)",
+      "Product & promotional video editing for US retail listings and digital campaigns",
       "Instagram social media graphics, seasonal campaign promos & lifestyle feed visuals (@californiaumbrella)",
       "Packaging design, print collateral & pre-release QA across 1,000+ branded assets",
     ],
