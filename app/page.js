@@ -35,7 +35,7 @@ function Header() {
   return (
     <header className="topbar">
       <div className="brand-lockup">
-        <a className="wordmark" href="#home" aria-label="LUCY STUDIO home">LUCY STUDIO<span>®</span></a>
+        <a className="wordmark" href="#home" aria-label="LUCY PORTFOLIO home">LUCY PORTFOLIO<span>®</span></a>
         <span className="brand-owner">Creative &amp; Digital Portfolio</span>
       </div>
       <nav aria-label="Main navigation">
@@ -152,6 +152,7 @@ function Work({ cmsProjects = [] }) {
       graphic: legacy?.graphic || project.category.replaceAll("-", " / ").toUpperCase(),
       theme: legacy?.theme || "cms",
       categories: project.categories?.length ? project.categories : [project.category],
+      cover_url: project.cover_url || legacy?.cover_url,
       video_files: project.video_file_urls || [],
     external_videos: project.video_urls || project.external_videos || (project.video_url ? [project.video_url] : []),
       media_ratio: project.media_ratio || "landscape",
@@ -191,7 +192,7 @@ function Experience() {
           </article>
         ))}
       </div>
-      <div className="additional-experience"><span>Additional Ireland experience</span><strong>Bookseller / Kilmainham Gaol, OPW</strong><span>Dublin / Sep 2023 - Feb 2026</span></div>
+      <div className="additional-experience"><span>Additional Ireland experience</span><strong>Bookseller / Kilmainham Gaol, Dublin</strong><span>Dublin / Sep 2023 - Feb 2026</span></div>
     </section>
   );
 }
@@ -250,7 +251,7 @@ function Contact() {
       <div className="contact-bottom">
         <a className="resume-link" href="/shao-shiuan-lucy-wang-cv-2026.pdf" download>Download CV <span>PDF / Updated 2026</span><Arrow /></a>
         <div className="footer-social"><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a><a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a href="#home">Top <span aria-hidden="true" className="arrow">↑</span></a></div>
-        <p>© 2026 LUCY STUDIO® — By Shao Shiuan Wang</p>
+        <p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p>
       </div>
       <a className="back-top" href="#home">Back to top ↑</a>
     </footer>

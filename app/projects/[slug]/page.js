@@ -38,7 +38,7 @@ export default async function ProjectPage({ params }) {
   const project = await getPublishedProject(slug);
   if (!project) notFound();
   const categoryLabels = project.categories.map((category) => portfolioCategories.find((item) => item.slug === category)?.label || category);
-  return <main className="project-detail"><header className="cms-header"><Link className="cms-brand" href="/">LUCY STUDIO<sup>®</sup></Link><Link className="cms-back" href="/#work">← Selected work</Link><ThemeSwitcher /></header><article>
+  return <main className="project-detail"><header className="cms-header"><Link className="cms-brand" href="/">LUCY PORTFOLIO<sup>®</sup></Link><Link className="cms-back" href="/#work">← Selected work</Link><ThemeSwitcher /></header><article>
     <p className="cms-kicker">{categoryLabels.join(" / ")}{project.project_date ? ` / ${project.project_date}` : ""}</p>
     <h1>{project.title}</h1>{project.client && <p className="detail-client">{project.client}</p>}
     {project.cover_url && <img className="detail-cover" src={project.cover_url} alt={`${project.title} cover`} />}
@@ -50,5 +50,5 @@ export default async function ProjectPage({ params }) {
       return embed ? <div className={`detail-embed ${project.video_orientation === "vertical" ? "is-vertical" : ""}`} key={url}><iframe src={embed} title={`${project.title} on ${platformName(url)}`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div> : <a className="detail-video-link" href={url} key={url} target="_blank" rel="noreferrer">Watch on {platformName(url)} ↗</a>;
     })}
     <div className="detail-gallery">{project.gallery_urls.filter((image) => image.url).map((image, index) => <img key={image.path} src={image.url} alt={`${project.title} gallery image ${index + 1}`} loading="lazy" />)}</div>
-  </article><footer className="cms-foot">© 2026 LUCY STUDIO® — By Shao Shiuan Wang</footer></main>;
+  </article><footer className="cms-foot">© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</footer></main>;
 }

@@ -95,8 +95,8 @@ html[data-theme="light"] .youtube-embed,
 html[data-theme="light"] .youtube-uploaded-video { background: var(--panel); border-color: var(--line); }
 html[data-theme="light"] .collab-reel-frame { border-color: var(--accent); }
 
-/* Keep the source colours in portfolio images, thumbnails, and videos. */
-.editorial-project-cover,
+/* Keep source colours while keeping portfolio covers blurred until interaction. */
+.editorial-project-cover { filter: blur(5px) brightness(.68) !important; }
 .hero-wall-tile > img,
 .youtube-project-cover img,
 .detail-cover,
@@ -106,7 +106,7 @@ html[data-theme="light"] .collab-reel-frame { border-color: var(--accent); }
 .collab-project-media > video,
 .collab-reel-cover-link img { filter: none !important; }
 .editorial-project-media:hover .editorial-project-cover,
-.editorial-project-media:focus-visible .editorial-project-cover,
+.editorial-project-media:focus-visible .editorial-project-cover { filter: blur(0) brightness(1) !important; }
 .hero-wall-tile:hover > img,
 .hero-wall-tile:focus-visible > img,
 .collab-project-media:hover > img,

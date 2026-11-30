@@ -1,4 +1,4 @@
-# LUCY STUDIO® portfolio CMS setup
+# LUCY PORTFOLIO® portfolio CMS setup
 
 The CMS uses Supabase Auth, Postgres, and a **private** Supabase Storage bucket. Existing homepage work remains in `app/data.js`; the CMS adds projects without replacing those entries. No credentials are included in the website source.
 

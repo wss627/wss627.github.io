@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { youtubeFeaturedVideos, youtubeUrl } from "../data";
+import { youtubeFeaturedVideos, youtubeLatestVideos, youtubeUrl } from "../data";
 import { getPublishedProjects } from "../../lib/projects";
 import ThemeSwitcher from "../theme-switcher";
 
@@ -18,17 +18,32 @@ function youtubeEmbed(url) {
   } catch { return null; }
 }
 
-function VideoEmbed({ src, title, vertical = false }) {
-  return <div className={`youtube-embed ${vertical ? "is-vertical" : ""}`}><iframe src={src} title={title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen loading="lazy" /></div>;
+function youtubeThumbnail(url) {
+  const embed = youtubeEmbed(url);
+  const id = embed?.split("/embed/")[1];
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+}
+
+function ChannelVideoCard({ video, index, label }) {
+  const url = video.url || `https://www.youtube.com/watch?v=${video.id}`;
+  return <article className="youtube-featured-card">
+    <a className="youtube-card-media" href={url} target="_blank" rel="noreferrer" aria-label={`Play ${video.title} on YouTube`}>
+      <img src={video.cover_url || `https://img.youtube.com/vi/${video.id}/hqdefault.jpg`} alt={`${video.title} video thumbnail`} loading="lazy" />
+      <span>PLAY VIDEO ↗</span>
+    </a>
+    <p className="cms-kicker">{String(index + 1).padStart(2, "0")} / {video.published || label}</p>
+    <h3>{video.title}</h3>
+    <a href={url} target="_blank" rel="noreferrer">Watch on YouTube ↗</a>
+  </article>;
 }
 
 export default async function YouTubePage() {
   const projects = await getPublishedProjects();
   const videoProjects = projects.filter((project) => project.categories?.includes("youtube"));
-  const videoCount = youtubeFeaturedVideos.length + videoProjects.reduce((count, project) => count + (project.video_file_urls?.length || 0) + (project.video_urls || []).filter((url) => youtubeEmbed(url)).length, 0);
+  const videoCount = youtubeLatestVideos.length + youtubeFeaturedVideos.length + videoProjects.reduce((count, project) => count + (project.video_file_urls?.length || 0) + (project.video_urls || []).filter((url) => youtubeEmbed(url)).length, 0);
 
   return <main className="youtube-page">
-    <header className="cms-header"><Link className="cms-brand" href="/">LUCY STUDIO<sup>®</sup></Link><nav className="youtube-nav"><Link href="/#work">Selected work</Link><Link href="/#about">About</Link><ThemeSwitcher /></nav></header>
+    <header className="cms-header"><Link className="cms-brand" href="/">LUCY PORTFOLIO<sup>®</sup></Link><nav className="youtube-nav"><Link href="/#work">Selected work</Link><Link href="/#about">About</Link><ThemeSwitcher /></nav></header>
     <section className="youtube-hero">
       <p className="eyebrow">Creator work / Video &amp; YouTube</p>
       <h1>Stories<br /><em>that travel.</em></h1>
@@ -36,29 +51,33 @@ export default async function YouTubePage() {
       <a className="youtube-channel-link" href={youtubeUrl} target="_blank" rel="noreferrer">Visit my YouTube channel ↗</a>
       <span className="youtube-issue">{String(videoCount).padStart(2, "0")} VIDEOS / {String(videoProjects.length).padStart(2, "0")} PROJECTS</span>
     </section>
-    <section className="youtube-featured" aria-label="Featured videos from Lucy’s YouTube channel">
-      <div className="youtube-section-heading"><p className="cms-kicker">LATEST FROM THE CHANNEL</p><h2>Selected videos</h2></div>
-      <div className="youtube-featured-grid">{youtubeFeaturedVideos.map((video, index) => <article className="youtube-featured-card" key={video.id}>
-        <VideoEmbed src={`https://www.youtube-nocookie.com/embed/${video.id}`} title={video.title} />
-        <p className="cms-kicker">{String(index + 1).padStart(2, "0")} / YOUTUBE</p>
-        <h3>{video.title}</h3>
-        <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noreferrer">Watch on YouTube ↗</a>
-      </article>)}</div>
+    <section className="youtube-featured youtube-latest" aria-label="Latest six public videos from Lucy’s YouTube channel">
+      <div className="youtube-section-heading"><p className="cms-kicker">LATEST UPLOADS / UPDATED 30 NOV 2026</p><h2>Latest videos</h2></div>
+      <div className="youtube-featured-grid youtube-latest-grid">{youtubeLatestVideos.map((video, index) => <ChannelVideoCard key={video.id} video={video} index={index} label="YOUTUBE" />)}</div>
+    </section>
+    <section className="youtube-featured youtube-selected" aria-label="Selected videos with fixed covers">
+      <div className="youtube-section-heading"><p className="cms-kicker">FIXED COVERS / SELECTED VIDEOS</p><h2>Selected videos</h2></div>
+      <div className="youtube-featured-grid">{youtubeFeaturedVideos.map((video, index) => <ChannelVideoCard key={video.id} video={video} index={index} label="FEATURED" />)}</div>
     </section>
     {videoProjects.length ? <section className="youtube-project-list" aria-label="Published YouTube projects">
-      {videoProjects.map((project, index) => {
+      <div className="youtube-section-heading"><p className="cms-kicker">MORE VIDEO PROJECTS</p><h2>Project wall</h2></div>
+      <div className="youtube-featured-grid">{videoProjects.map((project, index) => {
         const youtubeUrls = (project.video_urls || []).map((url) => ({ url, embed: youtubeEmbed(url) })).filter((item) => item.embed);
-        const hasMedia = (project.video_file_urls?.length || 0) + youtubeUrls.length > 0;
-        return <article className="youtube-project" key={project.id}>
-          <div className="youtube-project-heading"><p className="cms-kicker">{String(index + 1).padStart(2, "0")} / {project.project_date || "VIDEO PROJECT"}</p><h2>{project.title}</h2>{project.description && <p>{project.description}</p>}<Link className="text-link" href={`/projects/${project.slug}`}>View project details ↗</Link></div>
-          <div className="youtube-media-grid">
-            {project.video_file_urls?.map((video) => <video className={`youtube-uploaded-video ${project.video_orientation === "vertical" ? "is-vertical" : ""}`} key={video.path} controls playsInline preload="metadata"><source src={video.url} /></video>)}
-            {youtubeUrls.map((video) => <VideoEmbed key={video.url} src={video.embed} title={`${project.title} on YouTube`} vertical={project.video_orientation === "vertical"} />)}
-            {!hasMedia && project.cover_url && <Link className="youtube-project-cover" href={`/projects/${project.slug}`}><img src={project.cover_url} alt={`${project.title} cover`} /><span>Open project to view media ↗</span></Link>}
-          </div>
+        const thumbnail = project.cover_url || (youtubeUrls[0] && youtubeThumbnail(youtubeUrls[0].url));
+        const target = youtubeUrls[0]?.url || `/projects/${project.slug}`;
+        const external = Boolean(youtubeUrls[0]);
+        return <article className="youtube-featured-card" key={project.id}>
+          <a className={`youtube-card-media ${project.video_orientation === "vertical" ? "is-vertical" : ""}`} href={target} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} aria-label={`Open ${project.title}`}>
+            {thumbnail ? <img src={thumbnail} alt={`${project.title} video cover`} loading="lazy" /> : project.video_file_urls?.[0] ? <video src={project.video_file_urls[0].url} muted playsInline preload="metadata" /> : <span className="youtube-card-placeholder">{project.title}</span>}
+            <span>{external ? "PLAY VIDEO ↗" : "VIEW PROJECT ↗"}</span>
+          </a>
+          <p className="cms-kicker">{String(index + 1).padStart(2, "0")} / {project.project_date || "VIDEO PROJECT"}</p>
+          <h3>{project.title}</h3>
+          {project.description && <p className="youtube-card-description">{project.description}</p>}
+          <Link href={`/projects/${project.slug}`}>View project details ↗</Link>
         </article>;
-      })}
+      })}</div>
     </section> : <section className="youtube-empty"><p className="cms-kicker">PROJECTS / VIDEO &amp; YOUTUBE</p><p>Newly published video projects tagged “Video &amp; YouTube” will be added here automatically.</p></section>}
-    <footer className="youtube-footer"><Link className="text-link" href="/#work">← Back to all selected work</Link><p>© 2026 LUCY STUDIO® — By Shao Shiuan Wang</p></footer>
+    <footer className="youtube-footer"><Link className="text-link" href="/#work">← Back to all selected work</Link><p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p></footer>
   </main>;
 }
