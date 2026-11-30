@@ -26,8 +26,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **頁內詳情彈窗**：點擊 `View project` 時，無外部連結或獨立頁的專案改用頁內彈窗（Modal）展示詳細資訊，並支援點外部、`Esc` 與關閉按鈕關閉，不跳離原頁。
 - 僅在有明確外部目標（如 YouTube、Instagram Reel、LinkedIn）時使用外部連結與 `↗` 符號。
 
-### 4. Git Checkpoint Workflow
-- 當工作區已有未提交變更、且準備進行新一輪較大樣式或功能改動前，先確認或建立一個 Git checkpoint commit 保存當前狀態，方便隨時比對與還原。
+### 4. Git Checkpoint & Auto-Commit Workflow
+- **改動前留存點**：當工作區已有未提交變更、且準備進行新一輪較大樣式或功能改動前，先確認或建立一個 Git checkpoint commit 保存當前狀態，方便隨時比對與還原。
+- **完成後依功能自動 Commit**：每完成一項明確的功能、樣式調整或錯誤修正並確認驗證正常後，主動依功能建立清楚的本機 Git commit（採簡明 Conventional Commit 格式，如 `feat(...): ...`、`fix(...): ...`、`style(...): ...`）。
+- **多 Session 隔離與推送紀律**：只 `git add` 屬於本次任務異動的檔案（避免誤包其他分頁正在編輯的檔案，且絕不強制加入 `.git/info/exclude` 排除的本機檔如 `TODO.local.md`）；除非使用者明確要求，**不主動執行 `git push`**。
 
 ### 5. Business Card & Personal Info Privacy
 - **名片類作品個資一律霧化**：凡新增或整理名片（Business Card）等含個人聯絡資訊的作品圖檔時，必須在複製到 `public/` 的展示圖上，將個人姓名、手機／電話、Line／個人帳號、Email、地址、統編等個資區域以自然羽化柔焦霧化處理，僅保留品牌名稱、Logo、服務項目與設計排版細節（原始來源檔案維持不更動）。
