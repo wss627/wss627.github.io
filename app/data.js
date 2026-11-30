@@ -6,6 +6,7 @@ export const email = "shaoshiuan@gmail.com";
 
 export const imageDimensions = {
   "/about-portrait.jpg": { width: 1179, height: 1212 },
+  "/projects/brand-collaborations/collabs-showcase-cover.jpg": { width: 1200, height: 1200 },
   "/projects/brand-collaborations/coupang-cover.jpg": { width: 800, height: 1000 },
   "/projects/brand-collaborations/epop-cover.jpg": { width: 919, height: 1148 },
   "/projects/brand-collaborations/hellome-cover.jpg": { width: 919, height: 1148 },
@@ -845,7 +846,7 @@ export const projects = [
     client: "Toko Paid Partnership",
     url: "/brand-collaborations",
     external: false,
-    cover_url: "/projects/brand-collaborations/toko-vs-speak-cover.jpg",
+    cover_url: "/projects/brand-collaborations/collabs-showcase-cover.jpg",
     media_ratio: "square",
     graphic: "TOKO / PAID PARTNERSHIP",
     theme: "creator",
