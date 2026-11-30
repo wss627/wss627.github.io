@@ -201,7 +201,7 @@ export default async function BrandCollaborationsPage() {
           <span aria-hidden="true">←</span> Back to all selected work
         </Link>
         <p>
-          © 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang
+          © 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved. Brand logos &amp; trademarks belong to their respective owners and are shown for portfolio purposes only.
         </p>
       </footer>
     </div>

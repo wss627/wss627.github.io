@@ -247,7 +247,7 @@ export default async function YouTubePage() {
           <span aria-hidden="true">←</span> Back to all selected work
         </Link>
         <p>
-          © 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang
+          © 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved. Original video and visual content may not be reproduced without permission.
         </p>
       </footer>
     </div>

@@ -350,8 +350,11 @@ function Contact() {
           <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a>
           <a href="#home">Top <span aria-hidden="true" className="arrow">↑</span></a>
         </div>
-        <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang</p>
+        <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved.</p>
       </div>
+      <p className="copyright-notice">
+        All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission. Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+      </p>
       <a className="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   );

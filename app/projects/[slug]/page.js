@@ -149,7 +149,7 @@ export default async function ProjectPage({ params }) {
         </article>
       </main>
       <footer className="cms-foot">
-        © 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang
+        © 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved. Client logos &amp; trademarks belong to their respective owners and are shown for portfolio purposes only.
       </footer>
     </div>
   );
