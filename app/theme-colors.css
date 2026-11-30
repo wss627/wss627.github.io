@@ -302,8 +302,75 @@ html[data-theme="light"] .project-view-count { color: var(--accent); text-shadow
 html[data-theme="light"] .project-modal-case-card { border-color: var(--line); background: var(--panel); }
 html[data-theme="light"] .project-modal-case-card span { color: var(--accent); }
 html[data-theme="light"] .project-modal-channels em { border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
-html[data-theme="light"] .project-modal-ambient > img { opacity: .18; filter: saturate(.72); }
-html[data-theme="light"] .project-modal.has-ambient-backdrop { background: #FAF7F2; }
+html[data-theme="light"] .project-modal.has-ambient-backdrop {
+  background: linear-gradient(145deg, #7B2238 0%, #521324 100%);
+  border-color: #A34A5E;
+  color: #FFFFFF;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop > .project-modal-head {
+  background: rgb(74 17 33 / 74%);
+  border-bottom-color: rgb(247 176 192 / 24%);
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-ambient::after {
+  background:
+    linear-gradient(105deg, rgb(82 19 36 / 86%) 0%, rgb(82 19 36 / 54%) 54%, rgb(82 19 36 / 24%) 100%),
+    linear-gradient(180deg, rgb(82 19 36 / 48%) 0%, transparent 32%, rgb(82 19 36 / 72%) 100%);
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-ambient > img {
+  opacity: .24;
+  filter: saturate(.82);
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-kicker,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-meta dt,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-section li::before,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-stat-platform,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-case-card span,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-result span {
+  color: #F7B0C0;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-client,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-summary,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-meta dd,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-section li,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-stat-label,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-stat-detail,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-case-card p {
+  color: rgb(255 255 255 / 88%);
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop h3,
+html[data-theme="light"] .project-modal.has-ambient-backdrop h4,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-stat strong,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-result strong {
+  color: #FFFFFF;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-close {
+  border-color: rgb(255 255 255 / 32%);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-close:hover,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-close:focus-visible {
+  border-color: #FFFFFF;
+  background: #FFFFFF;
+  color: #521324;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-stat,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-case-card,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-result {
+  background: rgb(46 10 20 / 48%);
+  border-color: rgb(247 176 192 / 26%);
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-result {
+  border-left-color: #F7B0C0;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-channels em {
+  border-color: rgb(247 176 192 / 34%);
+  background: rgb(46 10 20 / 42%);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-meta,
+html[data-theme="light"] .project-modal.has-ambient-backdrop .project-modal-section {
+  border-color: rgb(247 176 192 / 22%);
+}
 html[data-theme="light"] .project-modal-reel:hover .project-modal-reel-frame,
 html[data-theme="light"] .project-modal-reel:focus-visible .project-modal-reel-frame { border-color: var(--accent); }
 html[data-theme="light"] .project-modal-reel-caption { color: var(--ink); }

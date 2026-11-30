@@ -1887,6 +1887,9 @@ button.editorial-project-media {
 .project-modal.has-ambient-backdrop {
   position: relative;
   isolation: isolate;
+  background: linear-gradient(145deg, #1B2F52 0%, #111D35 100%);
+  border-color: var(--accent-bright);
+  color: #FFFFFF;
 }
 .project-modal.has-ambient-backdrop > .project-modal-head,
 .project-modal.has-ambient-backdrop > .project-modal-body {
@@ -1894,7 +1897,8 @@ button.editorial-project-media {
   z-index: 1;
 }
 .project-modal.has-ambient-backdrop > .project-modal-head {
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  background: rgb(16 28 50 / 74%);
+  border-bottom-color: rgb(110 147 219 / 26%);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -1910,8 +1914,8 @@ button.editorial-project-media {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, color-mix(in srgb, var(--panel) 90%, transparent) 0%, color-mix(in srgb, var(--panel) 62%, transparent) 52%, color-mix(in srgb, var(--panel) 32%, transparent) 100%),
-    linear-gradient(180deg, color-mix(in srgb, var(--panel) 55%, transparent) 0%, transparent 32%, color-mix(in srgb, var(--panel) 72%, transparent) 100%);
+    linear-gradient(105deg, rgb(17 29 53 / 88%) 0%, rgb(17 29 53 / 56%) 54%, rgb(17 29 53 / 24%) 100%),
+    linear-gradient(180deg, rgb(17 29 53 / 50%) 0%, transparent 32%, rgb(17 29 53 / 72%) 100%);
 }
 .project-modal-ambient > img {
   position: absolute;
@@ -1923,14 +1927,15 @@ button.editorial-project-media {
   object-fit: cover;
   border-radius: 10px;
   transform: rotate(-11deg);
-  opacity: .22;
-  filter: saturate(.82);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 28%);
+  opacity: .26;
+  filter: saturate(.86);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 32%);
 }
 .project-modal.has-ambient-backdrop .project-modal-stat,
-.project-modal.has-ambient-backdrop .project-modal-case,
+.project-modal.has-ambient-backdrop .project-modal-case-card,
 .project-modal.has-ambient-backdrop .project-modal-result {
-  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  background: rgb(11 20 38 / 56%);
+  border-color: rgb(110 147 219 / 28%);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
