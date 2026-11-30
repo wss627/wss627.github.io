@@ -430,7 +430,7 @@ export const projects = [
     categories: ["social-media"],
     title: "Kilmainham Gaol Books & Gifts",
     english_title: "Instagram & TikTok Management · Short-Form Video Production",
-    client: "@kilmainhamgaolbooks · Dublin, Ireland",
+    client: "@kilmainhamgaolbooks",
     role: "Social Media Manager & Short-Form Video Creator",
     location: "Dublin, Ireland",
     period: "Sep 2023 - Feb 2026",
