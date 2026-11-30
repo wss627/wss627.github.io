@@ -1961,12 +1961,19 @@ button.editorial-project-media {
   text-align: center;
 }
 
-.contact-email-row {
+.contact-hero-row {
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 36px;
+  flex-wrap: wrap;
 }
-.contact-email {
+.contact-hero-row h2 {
+  margin: 0;
+}
+.contact-hero-row .contact-email {
   gap: 14px;
+  margin-bottom: 12px;
 }
 .contact-pulse-dot {
   position: relative;

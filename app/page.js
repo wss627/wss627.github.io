@@ -369,8 +369,8 @@ function Contact() {
   return (
     <footer className="contact" id="contact">
       <Eyebrow>Based in Dublin / Open to design and content roles</Eyebrow>
-      <h2>Let’s make<br /><em>it matter.</em></h2>
-      <div className="contact-email-row">
+      <div className="contact-hero-row">
+        <h2>Let’s make<br /><em>it matter.</em></h2>
         <a className="contact-email" href={"mailto:" + email}>
           <span className="contact-pulse-dot" aria-hidden="true" />
           {email} <Arrow diagonal />
