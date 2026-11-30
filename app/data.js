@@ -843,7 +843,7 @@ export const projects = [
     slug: "toko-vs-speak",
     categories: ["brand-collaborations"],
     title: "Commercial Content & Partnerships",
-    client: "Paid Brand Partnerships · @wss627",
+    client: "Social Media Campaigns & Brand Partnerships",
     url: "/brand-collaborations",
     external: false,
     cover_url: "/projects/brand-collaborations/collabs-showcase-cover.jpg",
