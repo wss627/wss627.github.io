@@ -76,7 +76,16 @@ function Hero({ cmsProjects = [] }) {
       return rankA - rankB;
     })
     .slice(0, 6)
-    .map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
+    .map((project, index) => ({
+      ...project,
+      ...(project.slug === "retail-product-and-campaign-design"
+        ? {
+            cover_url: "/projects/digital-marketing/california-umbrella-cover.jpg",
+            cover_url_light: "/projects/digital-marketing/california-umbrella-cover-light.jpg",
+          }
+        : {}),
+      n: String(index + 1).padStart(2, "0"),
+    }));
 
   const ietaiwanProject = allProjects.find((project) => project.slug === "ietaiwan-podcast");
   const lucyPersonalMedia = allProjects.find((project) => project.slug === "lucy-heading-to-the-world");
@@ -105,7 +114,16 @@ function Hero({ cmsProjects = [] }) {
     { slug: "wall-default-2-6", title: "Visual Systems", client: "SYSTEMS", graphic: "GRID / RHYTHM", n: "06" },
   ]
     .slice(0, 6)
-    .map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
+    .map((project, index) => ({
+      ...project,
+      ...(project.slug === "retail-product-and-campaign-design"
+        ? {
+            cover_url: "/projects/digital-marketing/california-umbrella-cover.jpg",
+            cover_url_light: "/projects/digital-marketing/california-umbrella-cover-light.jpg",
+          }
+        : {}),
+      n: String(index + 1).padStart(2, "0"),
+    }));
 
   const brandCollabWallCovers = {
     "/projects/brand-collaborations/toko-vs-speak-cover.jpg": "/projects/brand-collaborations/wall-toko.jpg",
