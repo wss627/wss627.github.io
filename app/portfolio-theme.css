@@ -552,6 +552,7 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   .hero-stage { position: static; min-height: 0; }
   .hero-art { position: relative; top: auto; right: auto; bottom: auto; width: auto; min-height: 0; padding: 12px 0 14px; }
   .hero-wall-topline, .hero-art .art-caption { margin-right: 0; }
+  .hero-wall-topline { justify-content: flex-start; margin-left: 0; }
   .hero-wall { height: 390px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px -2% 4px; }
   .hero-wall-lane-3, .hero-wall-lane-4 { display: none; }
   .hero-wall-lane-1 { transform: rotate(-2deg) translateY(8px); }
