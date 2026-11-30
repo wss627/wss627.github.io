@@ -494,6 +494,7 @@ export const projects = [
     ],
     result: "2.6M+ YouTube views (9.3K+ subscribers) · 855K+ views on a single paid Shorts campaign",
     links: [
+      { label: "Brand Collaborations", url: "/brand-collaborations" },
       { label: "YouTube (@wss627)", url: youtubeUrl },
       { label: "Instagram (@wss627)", url: instagramUrl },
     ],

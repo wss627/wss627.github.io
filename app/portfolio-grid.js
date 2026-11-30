@@ -892,12 +892,25 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
                 <div className="project-modal-links-section">
                   <h4>Platforms &amp; Links</h4>
                   <div className="project-modal-links">
-                    {selectedProject.links.map((link) => (
-                      <a key={link.url} className="project-modal-link" href={link.url} target="_blank" rel="noreferrer">
-                        <span>{link.label}</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    ))}
+                    {selectedProject.links.map((link) => {
+                      const isInternal = typeof link.url === "string" && link.url.startsWith("/");
+                      return isInternal ? (
+                        <Link
+                          key={link.url}
+                          className="project-modal-link"
+                          href={link.url}
+                          onClick={() => setSelectedProject(null)}
+                        >
+                          <span>{link.label}</span>
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      ) : (
+                        <a key={link.url} className="project-modal-link" href={link.url} target="_blank" rel="noreferrer">
+                          <span>{link.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      );
+                    })}
                   </div>
                 </div>
               )}
