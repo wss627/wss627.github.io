@@ -253,7 +253,7 @@ function Work({ cmsProjects = [], collabViewCounts = {} }) {
     ...project,
     n: project.n,
     url: project.url || null,
-    external: Boolean(project.url),
+    external: typeof project.external === "boolean" ? project.external : Boolean(project.url && /^https?:\/\//i.test(project.url)),
     media_ratio: project.media_ratio || (index % 3 === 1 ? "portrait" : index % 3 === 2 ? "square" : "landscape"),
   }));
   const managedProjects = cmsProjects.map((project, index) => {
