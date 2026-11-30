@@ -83,6 +83,11 @@ function Hero({ cmsProjects = [] }) {
             cover_url: "/projects/digital-marketing/california-umbrella-cover.jpg",
             cover_url_light: "/projects/digital-marketing/california-umbrella-cover-light.jpg",
           }
+        : project.slug === "investor-website-redesign"
+        ? {
+            cover_url: "/projects/digital-marketing/capital-futures-cover.jpg",
+            cover_url_light: "/projects/digital-marketing/capital-futures-cover-light.jpg",
+          }
         : {}),
       n: String(index + 1).padStart(2, "0"),
     }));
@@ -120,6 +125,11 @@ function Hero({ cmsProjects = [] }) {
         ? {
             cover_url: "/projects/digital-marketing/california-umbrella-cover.jpg",
             cover_url_light: "/projects/digital-marketing/california-umbrella-cover-light.jpg",
+          }
+        : project.slug === "investor-website-redesign"
+        ? {
+            cover_url: "/projects/digital-marketing/capital-futures-cover.jpg",
+            cover_url_light: "/projects/digital-marketing/capital-futures-cover-light.jpg",
           }
         : {}),
       n: String(index + 1).padStart(2, "0"),
