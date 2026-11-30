@@ -7,3 +7,28 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project Design & Interaction Conventions
+
+### 1. Theme Colors & Text Contrast
+- **Dark mode (`html[data-theme="dark"]`)**: 藍色系（深藍主色 `--accent: #263D68`、亮藍 `--accent-bright: #5476B8`）。UI 強調色、按鈕、邊框與 hover 狀態一律沿用藍色系。
+- **Light mode (`html[data-theme="light"]`)**: 酒紅色系（酒紅主色 `--accent: #81243A`、亮酒紅 `--accent-bright: #A34A5E`，主要文字 `--ink: #171717`）。UI 強調色、按鈕、邊框與 hover 狀態一律沿用酒紅色系。
+- **Light mode 文字規則**：連結與次要文字平時維持黑色（`var(--ink)`），hover／focus 時再轉為酒紅色（`var(--accent)`）；避免寫死暗色模式用的 `#FFFFFF` 導致淺色背景看不見文字（實心深色／酒紅底按鈕除外）。
+
+### 2. Thumbnail Overlays & Hover Behavior
+- **輕透遮罩原則**：圖片／縮圖未互動時偏好輕薄、高透度遮罩，不要用濃重黑影或高不透明度遮蓋畫面細節。
+  - **Dark mode 縮圖遮罩**：使用淡淡的深藍半透明遮罩（約 14%–26% 透明度）。
+  - **Light mode 縮圖遮罩**：圖片上不要疊濃酒紅遮罩，改用淡淡的灰白色半透明遮罩維持畫面乾淨明亮（酒紅保留給文字、標籤、邊框與按鈕等 UI 元素）。
+- **Hover 還原清晰**：滑鼠移上或鍵盤聚焦（`:hover` / `:focus-visible`）時，一律淡出遮罩並移除濾鏡（`filter: none`），呈現原始清晰的圖片。
+
+### 3. Project Cards & Link Discipline
+- **不塞預設外連**：專案若沒有實際要導向的外部網址，不要補上預設／佔位超連結或開新視窗（`target="_blank"`）。
+- **頁內詳情彈窗**：點擊 `View project` 時，無外部連結或獨立頁的專案改用頁內彈窗（Modal）展示詳細資訊，並支援點外部、`Esc` 與關閉按鈕關閉，不跳離原頁。
+- 僅在有明確外部目標（如 YouTube、Instagram Reel、LinkedIn）時使用外部連結與 `↗` 符號。
+
+### 4. Git Checkpoint Workflow
+- 當工作區已有未提交變更、且準備進行新一輪較大樣式或功能改動前，先確認或建立一個 Git checkpoint commit 保存當前狀態，方便隨時比對與還原。
+
+### 5. Business Card & Personal Info Privacy
+- **名片類作品個資一律霧化**：凡新增或整理名片（Business Card）等含個人聯絡資訊的作品圖檔時，必須在複製到 `public/` 的展示圖上，將個人姓名、手機／電話、Line／個人帳號、Email、地址、統編等個資區域以自然羽化柔焦霧化處理，僅保留品牌名稱、Logo、服務項目與設計排版細節（原始來源檔案維持不更動）。
+- **文字資料同步去個資**：`app/data.js` 等專案文字欄位（如 `client`、`summary`）亦不顯示當事人個人姓名或聯絡資訊，並於霧化後以目視或 OCR 確認已無法辨讀。
