@@ -837,6 +837,19 @@ export const projects = [
     graphic: "STORY / TRAVEL",
     theme: "travel",
   },
+  {
+    n: "12",
+    slug: "toko-vs-speak",
+    categories: ["brand-collaborations"],
+    title: "AI English Speaking App Review — Toko vs. Speak",
+    client: "Toko Paid Partnership",
+    url: "https://www.youtube.com/watch?v=LQRo86vdEdU&t=6s",
+    external_videos: ["https://www.youtube.com/watch?v=LQRo86vdEdU&t=6s"],
+    cover_url: "/projects/brand-collaborations/toko-vs-speak-cover.jpg",
+    media_ratio: "square",
+    graphic: "TOKO / PAID PARTNERSHIP",
+    theme: "creator",
+  },
 ];
 
 export const experience = [
