@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const countFormatter = new Intl.NumberFormat("en-US");
+
 export default function ViewCounter({
   count,
   className = "collab-reel-count",
@@ -11,7 +13,7 @@ export default function ViewCounter({
 }) {
   const target = Number.isFinite(Number(count)) && count !== null && count !== "" ? Number(count) : null;
   const elementRef = useRef(null);
-  const [value, setValue] = useState(target === null ? null : 0);
+  const [value, setValue] = useState(target);
 
   useEffect(() => {
     if (target === null) {
@@ -31,6 +33,7 @@ export default function ViewCounter({
     const runAnimation = () => {
       if (started) return;
       started = true;
+      setValue(0);
       timer = window.setTimeout(() => {
         const t0 = performance.now();
         const animate = (now) => {
@@ -76,7 +79,7 @@ export default function ViewCounter({
 
   return (
     <strong ref={elementRef} className={className}>
-      {value === null ? "—" : `${value.toLocaleString("en-US")}${suffix}`}
+      {value === null ? "—" : `${countFormatter.format(value)}${suffix}`}
     </strong>
   );
 }

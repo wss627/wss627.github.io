@@ -3,7 +3,8 @@ import { getPublishedProjects } from "../../lib/projects";
 import { resolveBrandCollabViewCounts } from "../../lib/youtube";
 import ViewCounter from "./view-counter";
 import ThemeSwitcher from "../theme-switcher";
-import { featuredBrandCollaborations } from "../data";
+import IdleSweepGrid from "../idle-sweep-grid";
+import { featuredBrandCollaborations, getImageDimensions } from "../data";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -52,9 +53,9 @@ export default async function BrandCollaborationsPage() {
     ...cmsItems,
     ...featuredBrandCollaborations
       .filter((reel) => !cmsReelUrls.has(reel.url))
-      .map((reel) => ({
+      .map((reel, index) => ({
         ...reel,
-        key: reel.url,
+        key: reel.slug || `${reel.url}-${index}`,
         href: reel.url,
         external: true,
         view_count: collabViewCounts[reel.url] ?? reel.view_count ?? null,
@@ -62,35 +63,147 @@ export default async function BrandCollaborationsPage() {
   ];
   const emptySlots = Array.from({ length: Math.max(0, 6 - wallItems.length) }, (_, index) => index);
 
-  return <main className="collab-page">
-    <header className="cms-header"><Link className="cms-brand" href="/">LUCY PORTFOLIO<sup>®</sup></Link><nav className="youtube-nav"><Link href="/#work">Selected work</Link><Link href="/youtube">Video &amp; YouTube</Link><Link href="/#about">About</Link><ThemeSwitcher /></nav></header>
-    <section className="collab-hero">
-      <p className="eyebrow">Selected work / Brand collaborations</p>
-      <h1>Made<br /><em>together.</em></h1>
-      <p className="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
-      <div className="collab-hero-meta"><span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span><span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span></div>
-    </section>
+  return (
+    <div className="page-shell collab-page">
+      <header className="cms-header">
+        <Link className="cms-brand" href="/" translate="no">
+          LUCY PORTFOLIO<sup>®</sup>
+        </Link>
+        <nav className="youtube-nav" aria-label="Main navigation">
+          <Link href="/#work">Selected work</Link>
+          <Link href="/youtube">Video &amp; YouTube</Link>
+          <Link href="/#about">About</Link>
+          <ThemeSwitcher />
+        </nav>
+      </header>
+      <main id="main-content">
+        <section className="collab-hero">
+          <p className="eyebrow">Selected work / Brand collaborations</p>
+          <h1>
+            Made
+            <br />
+            <em>together.</em>
+          </h1>
+          <p className="collab-intro">
+            Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
+          </p>
+          <div className="collab-hero-meta">
+            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
+            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
+          </div>
+        </section>
 
-    <section className="collab-featured" aria-label="Brand collaboration cover gallery">
-      <div className="collab-featured-heading"><p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p><h2>Reels<br /><em>in motion.</em></h2></div>
-      <div className="collab-wall">{wallItems.map((item, index) => {
-        const isYouTube = isYouTubeUrl(item.href);
-        return <article className="collab-wall-item" key={item.key}>
-          <a className="collab-wall-card" href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noreferrer" : undefined} aria-label={`${item.title}${item.external ? (isYouTube ? " — Watch video on YouTube" : " — Open Reel on Instagram") : " — View project"}`}>
-            <div className="collab-wall-media">
-              {item.cover_url ? <img style={item.cover_position ? { objectPosition: item.cover_position } : undefined} src={item.cover_url} alt={`${item.title} cover`} loading="lazy" /> : <div className="collab-wall-placeholder"><span>REEL / {item.brand}</span><strong>{item.title}</strong></div>}
-              <span className="collab-wall-index">{String(index + 1).padStart(2, "0")}</span>
-              <span className="collab-wall-play" aria-hidden="true">↗</span>
-              <div className="collab-wall-overlay"><span className="collab-wall-brand">{item.brand}</span><div><ViewCounter count={item.view_count} /><small>VIEWS</small></div></div>
-            </div>
-            <div className="collab-wall-caption"><h3>{item.title}</h3><span>{item.external ? (isYouTube ? "WATCH VIDEO ↗" : "OPEN REEL ↗") : "VIEW PROJECT ↗"}</span></div>
-          </a>
-        </article>;
-      })}{emptySlots.map((slot) => <article className="collab-wall-item collab-wall-empty" key={`empty-${slot}`} aria-label="Reserved space for a future collaboration Reel">
-        <div className="collab-wall-card collab-wall-empty-card"><div className="collab-wall-media collab-wall-empty-media"><span className="collab-wall-empty-plus" aria-hidden="true">+</span><div className="collab-wall-overlay"><span className="collab-wall-brand">NEXT REEL</span><span className="collab-wall-empty-label">COMING SOON</span></div></div></div>
-      </article>)}</div>
-    </section>
+        <section className="collab-featured" aria-label="Brand collaboration cover gallery">
+          <div className="collab-featured-heading">
+            <p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
+            <h2>
+              Reels
+              <br />
+              <em>in motion.</em>
+            </h2>
+          </div>
+          <IdleSweepGrid className="collab-wall" itemSelector=".collab-wall-item:not(.collab-wall-empty)" showPauseToggle>
+            {wallItems.map((item, index) => {
+              const isYouTube = isYouTubeUrl(item.href);
+              const dims = item.cover_url ? getImageDimensions(item.cover_url, { width: 1000, height: 1000 }) : null;
+              const cardInner = (
+                <>
+                  <div className="collab-wall-media">
+                    {item.cover_url ? (
+                      <img
+                        style={item.cover_position ? { objectPosition: item.cover_position } : undefined}
+                        src={item.cover_url}
+                        alt={`${item.title} cover`}
+                        width={dims.width}
+                        height={dims.height}
+                        loading={index < 4 ? "eager" : "lazy"}
+                        fetchPriority={index === 0 ? "high" : undefined}
+                      />
+                    ) : (
+                      <div className="collab-wall-placeholder">
+                        <span>REEL / {item.brand}</span>
+                        <strong>{item.title}</strong>
+                      </div>
+                    )}
+                    <span className="collab-wall-index">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="collab-wall-play" aria-hidden="true">
+                      {item.external ? "↗" : "→"}
+                    </span>
+                    <div className="collab-wall-overlay">
+                      <span className="collab-wall-brand">{item.brand}</span>
+                      <div>
+                        <ViewCounter count={item.view_count} />
+                        <small>VIEWS</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="collab-wall-caption">
+                    <h3>{item.title}</h3>
+                    <span>
+                      {item.external ? (
+                        <>
+                          {isYouTube ? "WATCH VIDEO " : "OPEN REEL "}
+                          <span aria-hidden="true">↗</span>
+                        </>
+                      ) : (
+                        <>
+                          VIEW PROJECT <span aria-hidden="true">→</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </>
+              );
 
-    <footer className="youtube-footer"><Link className="text-link" href="/#work">← Back to all selected work</Link><p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p></footer>
-  </main>;
+              const label = `${item.title}${
+                item.external ? (isYouTube ? " — Watch video on YouTube" : " — Open Reel on Instagram") : " — View project"
+              }`;
+
+              return (
+                <article className="collab-wall-item" key={item.key}>
+                  {item.external ? (
+                    <a className="collab-wall-card" href={item.href} target="_blank" rel="noreferrer" aria-label={label}>
+                      {cardInner}
+                    </a>
+                  ) : (
+                    <Link className="collab-wall-card" href={item.href} aria-label={label}>
+                      {cardInner}
+                    </Link>
+                  )}
+                </article>
+              );
+            })}
+            {emptySlots.map((slot) => (
+              <article
+                className="collab-wall-item collab-wall-empty"
+                key={`empty-${slot}`}
+                aria-label="Reserved space for a future collaboration Reel"
+              >
+                <div className="collab-wall-card collab-wall-empty-card">
+                  <div className="collab-wall-media collab-wall-empty-media">
+                    <span className="collab-wall-empty-plus" aria-hidden="true">
+                      +
+                    </span>
+                    <div className="collab-wall-overlay">
+                      <span className="collab-wall-brand">NEXT REEL</span>
+                      <span className="collab-wall-empty-label">COMING SOON</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </IdleSweepGrid>
+        </section>
+      </main>
+
+      <footer className="youtube-footer">
+        <Link className="text-link" href="/#work">
+          <span aria-hidden="true">←</span> Back to all selected work
+        </Link>
+        <p>
+          © 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang
+        </p>
+      </footer>
+    </div>
+  );
 }

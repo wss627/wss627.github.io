@@ -6,7 +6,7 @@
   --line: #303643;
   --panel: #11151D;
   --accent: #263D68;
-  --accent-bright: #5476B8;
+  --accent-bright: #6E93DB;
 }
 
 html,
@@ -15,7 +15,7 @@ body {
   color: var(--ink);
 }
 
-main {
+.page-shell {
   background: var(--paper);
 }
 
@@ -180,13 +180,7 @@ main {
 .cms-project-cover,
 .detail-cover,
 .detail-gallery img {
-  filter: grayscale(1) contrast(1.05);
-}
-
-.project-image:hover img,
-.project-image:focus-visible img,
-.case-cms:hover .cms-project-cover {
-  filter: grayscale(1) contrast(1.2);
+  filter: none;
 }
 
 .project-meta h3,
@@ -195,14 +189,30 @@ main {
 }
 
 .text-link:hover,
+.text-link:focus-visible,
 .topbar nav a:hover,
+.topbar nav a:focus-visible,
 .footer-social a:hover,
+.footer-social a:focus-visible,
 .social-links a:hover,
+.social-links a:focus-visible,
 .resume-link:hover,
+.resume-link:focus-visible,
 .contact-email:hover,
+.contact-email:focus-visible,
 .cms-text-button:hover,
-.cms-back:hover {
-  color: var(--ink);
+.cms-text-button:focus-visible,
+.cms-back:hover,
+.cms-back:focus-visible,
+.wordmark:hover,
+.wordmark:focus-visible,
+.cms-brand:hover,
+.cms-brand:focus-visible,
+.hero-bottom a:hover,
+.hero-bottom a:focus-visible,
+.back-top:hover,
+.back-top:focus-visible {
+  color: var(--accent-bright);
 }
 
 .project:hover .project-meta h3 {
@@ -229,7 +239,9 @@ main {
 }
 
 .text-link:hover,
-.contact-email:hover {
+.text-link:focus-visible,
+.contact-email:hover,
+.contact-email:focus-visible {
   border-color: var(--accent-bright);
 }
 
@@ -252,13 +264,18 @@ main {
 .cms-brand sup,
 .cms-login h1 em,
 .cms-title-row h1 em,
-.cms-error {
+.cms-accent {
   color: var(--accent-bright);
 }
 
-.cms-accent,
 .cms-error {
-  color: var(--muted);
+  color: #FF8A80;
+  border-left: 2px solid #FF8A80;
+  padding-left: 10px;
+}
+
+.cms-field-error {
+  color: #FF8A80;
 }
 
 .cms-kicker,
@@ -293,11 +310,12 @@ main {
   color: var(--ink);
 }
 
-.cms-form input:focus,
-.cms-form select:focus,
-.cms-form textarea:focus {
+.cms-form input:not([type=file]):not([type=checkbox]):focus-visible,
+.cms-form select:focus-visible,
+.cms-form textarea:focus-visible {
   border-color: var(--accent-bright);
-  box-shadow: 0 0 0 1px var(--accent-bright);
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 1px;
 }
 
 .cms-form small {
@@ -309,20 +327,19 @@ main {
 .cms-danger {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--ink);
-}
-
-.cms-primary:hover,
-.cms-secondary:hover,
-.cms-danger:hover {
-  border-color: var(--accent-bright);
-  background: var(--accent);
   color: #FFFFFF;
 }
 
-.cms-error {
-  border-left: 2px solid var(--accent-bright);
-  padding-left: 10px;
+.cms-primary:hover,
+.cms-primary:focus-visible,
+.cms-secondary:hover,
+.cms-secondary:focus-visible,
+.cms-danger:hover,
+.cms-danger:focus-visible,
+.cms-danger.is-solid {
+  border-color: var(--accent-bright);
+  background: var(--accent);
+  color: #FFFFFF;
 }
 
 .cms-secondary,
@@ -330,6 +347,19 @@ main {
 .cms-edit summary {
   background: transparent;
   color: var(--ink);
+  border-color: var(--line);
+}
+
+.cms-danger {
+  border-color: var(--accent-bright);
+  color: var(--accent-bright);
+}
+
+.cms-edit summary:hover,
+.cms-edit summary:focus-visible {
+  border-color: var(--accent-bright);
+  background: var(--accent);
+  color: #FFFFFF;
 }
 
 .cms-publish input {

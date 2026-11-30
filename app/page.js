@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import {
   education,
   email,
@@ -15,6 +17,7 @@ import { resolveBrandCollabViewCounts } from "../lib/youtube";
 import PortfolioGrid from "./portfolio-grid";
 import ThemeSwitcher from "./theme-switcher";
 import CvDownloadLink from "./cv-download-link";
+import { HeroWallStage } from "./hero-motion-stage";
 
 function Eyebrow({ children }) {
   return <p className="eyebrow">{children}</p>;
@@ -37,16 +40,18 @@ function Header() {
   return (
     <header className="topbar">
       <div className="brand-lockup">
-        <a className="wordmark" href="#home" aria-label="LUCY PORTFOLIO home">LUCY PORTFOLIO<span>®</span></a>
+        <a className="wordmark" href="#home" aria-label="LUCY PORTFOLIO home" translate="no">
+          LUCY PORTFOLIO<span>®</span>
+        </a>
         <span className="brand-owner">Creative &amp; Digital Portfolio</span>
       </div>
       <nav aria-label="Main navigation">
         <a href="#work">Work</a>
-        <a href="/youtube">Videos</a>
+        <Link href="/youtube">Videos</Link>
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>
-        <a href="#contact">Contact <Arrow diagonal /></a>
+        <a href="#contact">Contact <Arrow /></a>
         <ThemeSwitcher />
       </nav>
     </header>
@@ -74,15 +79,15 @@ function Hero({ cmsProjects = [] }) {
   const ietaiwanProject = allProjects.find((project) => project.slug === "ietaiwan-podcast");
   const lucyPersonalMedia = allProjects.find((project) => project.slug === "lucy-heading-to-the-world");
   const defaultLaneTwo = [
-    ...(ietaiwanProject ? [ietaiwanProject] : []),
+    ...(ietaiwanProject ? [{ ...ietaiwanProject, cover_url: "/projects/social-media/ietaiwan-podcast-logo.png", cover_fit: "contain", cover_bg: "#050505" }] : []),
     {
       slug: "ietaiwan-podcast-social-feed",
-      title: "愛台之音 ieTaiwan Podcast · Social Feed",
+      title: "ieTaiwan Podcast · Social Feed",
       client: "SOCIAL MEDIA",
       cover_url: "/projects/social-media/ietaiwan-podcast-social-feed.jpg",
       graphic: "PODCAST / FEED",
     },
-    ...(lucyPersonalMedia ? [{ ...lucyPersonalMedia, cover_fit: undefined, cover_position: "center 60%", wall_mask: "blue-bl" }] : []),
+    ...(lucyPersonalMedia ? [{ ...lucyPersonalMedia, cover_url: "/projects/social-media/lucy-heading-to-the-world-cover.jpg", cover_fit: undefined, cover_position: "center 60%", wall_mask: "blue-bl" }] : []),
     {
       slug: "lucy-youtube-channel-wall",
       title: "萱頭 Head The World · YouTube Channel",
@@ -147,42 +152,29 @@ function Hero({ cmsProjects = [] }) {
 
   const wallColumns = [graphicDesignLane, defaultLaneTwo, defaultLaneThree];
 
+  const heroCopy = (
+    <div key="hero-copy" className="hero-copy">
+      <Eyebrow>Creative &amp; Digital Portfolio / Based in Ireland</Eyebrow>
+      <h1>Hi, I’m<br /><em>Lucy.</em></h1>
+      <p className="hero-manifesto">I create.<br />I design.<br />I connect.</p>
+      <p className="hero-name">Shao Shiuan (Lucy) Wang</p>
+      <p className="hero-intro">An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.</p>
+      <div className="hero-actions">
+        <a className="text-link" href="#work">Explore selected work <Arrow /></a>
+        <CvDownloadLink className="text-link">Download CV <Arrow /></CvDownloadLink>
+      </div>
+    </div>
+  );
+
   return (
     <section className="hero" id="home">
-      <div className="hero-stage">
-        <div className="hero-copy">
-          <Eyebrow>Creative &amp; Digital Portfolio / Based in Ireland</Eyebrow>
-          <h1>Hi, I'm<br /><em>Lucy.</em></h1>
-          <p className="hero-manifesto">I create.<br />I design.<br />I connect.</p>
-          <p className="hero-name">Shao Shiuan (Lucy) Wang</p>
-          <p className="hero-intro">An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.</p>
-          <div className="hero-actions">
-            <a className="text-link" href="#work">Explore selected work <Arrow /></a>
-            <CvDownloadLink className="text-link">Download CV <Arrow /></CvDownloadLink>
-          </div>
-        </div>
-        <div className="hero-art" aria-label="A preview of Lucy's selected work">
-          <div className="hero-wall-topline"><span>Selected work / {String(allProjects.length).padStart(2, "0")} projects</span><a href="#work">Explore all projects ↘</a></div>
-          <div className="hero-wall" aria-label="Moving preview of selected projects">
-            {wallColumns.map((column, columnIndex) => <div className={`hero-wall-lane hero-wall-lane-${columnIndex + 1}`} key={`lane-${columnIndex}`}>
-              <div className="hero-wall-track">
-                {[0, 1].map((copy) => <div className="hero-wall-sequence" aria-hidden={copy === 1 ? "true" : undefined} key={`sequence-${copy}`}>
-                  {column.map((project, projectIndex) => <a className={`hero-wall-tile hero-wall-tile-${(projectIndex + columnIndex) % 4 + 1} ${project.cover_url ? "has-cover" : ""} ${project.cover_fit === "contain" ? "is-contain" : ""} ${project.wall_mask === "blue-bl" ? "has-blue-corner-mask" : ""}`} style={project.cover_bg ? { background: project.cover_bg } : undefined} key={`${copy}-${project.id || project.slug}`} href={project.href || "#work"} tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `Explore ${project.title}`}>
-                    {project.cover_url ? <img style={project.cover_position ? { objectPosition: project.cover_position } : undefined} src={project.cover_url} alt="" loading="lazy" /> : <span className="hero-wall-art"><i>{project.client || project.category || "LUCY WANG"}</i><strong>{project.graphic || project.title}</strong><b>{project.n || String(projectIndex + 1).padStart(2, "0")}</b></span>}
-                    <span className="hero-wall-title">{project.title}</span>
-                  </a>)}
-                </div>)}
-              </div>
-            </div>)}
-          </div>
-          <div className="art-caption"><span>Ideas across image, story and strategy</span><span>Shao Shiuan (Lucy) Wang</span></div>
-        </div>
+      <HeroWallStage wallColumns={wallColumns} totalProjects={allProjects.length}>
+        {heroCopy}
+      </HeroWallStage>
+      <div className="hero-bottom">
+        <span>Good ideas, made clear.</span>
+        <a href="#about">Scroll to explore <span className="scroll-dot" aria-hidden="true">↓</span></a>
       </div>
-      <div className="hero-role-strip" aria-label="Professional expertise">
-        <span className="hero-role-label">Areas of expertise</span>
-        <div className="hero-role-track"><span>Graphic Designer <i>✳</i> Content Creator <i>✳</i> Social Media Executive <i>✳</i> Digital Marketing <i>✳</i></span><span aria-hidden="true">Graphic Designer <i>✳</i> Content Creator <i>✳</i> Social Media Executive <i>✳</i> Digital Marketing <i>✳</i></span></div>
-      </div>
-      <div className="hero-bottom"><span>Good ideas, made clear.</span><a href="#about">Scroll to explore <span className="scroll-dot">↓</span></a></div>
     </section>
   );
 }
@@ -193,14 +185,22 @@ function About() {
       <div className="section-top"><Eyebrow>About Me</Eyebrow><SectionHeading number="02">Ideas across<br /><em>disciplines.</em></SectionHeading></div>
       <div className="about-body">
         <figure className="about-portrait">
-          <img src="/about-portrait.jpg" alt="Shao Shiuan (Lucy) Wang outdoors beside a waterfall" />
+          <div className="about-portrait-frame">
+            <img
+              src="/about-portrait.jpg"
+              alt="Shao Shiuan (Lucy) Wang outdoors beside a waterfall"
+              width={1179}
+              height={1212}
+              loading="lazy"
+            />
+            <details className="about-role-disclosure">
+              <summary aria-label="Show Lucy’s four professional roles"><span aria-hidden="true">+</span></summary>
+              <div className="about-role-popover"><span>Areas of expertise</span><ul>
+                <li>Graphic Designer</li><li>Content Creator</li><li>Social Media Executive</li><li>Digital Marketing</li>
+              </ul></div>
+            </details>
+          </div>
           <figcaption>Shao Shiuan (Lucy) Wang</figcaption>
-          <details className="about-role-disclosure">
-            <summary aria-label="Show Lucy’s four professional roles">↗</summary>
-            <div className="about-role-popover"><span>Areas of expertise</span><ul>
-              <li>Graphic Designer</li><li>Content Creator</li><li>Social Media Executive</li><li>Digital Marketing</li>
-            </ul></div>
-          </details>
         </figure>
         <div className="about-text">
           <p className="about-origin"><span>Taiwan roots.</span><span>Ireland based.</span><span>Ideas in motion.</span></p>
@@ -238,15 +238,14 @@ function Work({ cmsProjects = [], collabViewCounts = {} }) {
       theme: legacy?.theme || "cms",
       categories: project.categories?.length ? project.categories : [project.category],
       cover_url: project.cover_url || legacy?.cover_url,
+      cover_url_light: project.cover_url_light || legacy?.cover_url_light,
       cover_position: project.cover_position || legacy?.cover_position,
       modal_cover_url: project.modal_cover_url || legacy?.modal_cover_url,
       video_files: project.video_file_urls || [],
-    external_videos: project.video_urls || project.external_videos || (project.video_url ? [project.video_url] : []),
+      external_videos: project.video_urls || project.external_videos || (project.video_url ? [project.video_url] : []),
       media_ratio: project.media_ratio || "landscape",
     };
   });
-  // Alternate the existing case studies with CMS work so video projects aren't
-  // visually pushed to the end of an otherwise design-only grid.
   const allProjects = [];
   const legacyQueue = [...remainingLegacy];
   const managedQueue = [...managedProjects];
@@ -260,7 +259,9 @@ function Work({ cmsProjects = [], collabViewCounts = {} }) {
         <div><Eyebrow>Portfolio / Multidisciplinary work</Eyebrow><SectionHeading number="01">Selected<br /><em>works.</em></SectionHeading></div>
         <div className="work-summary"><p>Visual identities, graphic design, campaigns, social content and video, brought together in one creative practice.</p><span className="portfolio-disciplines">{portfolioCategories.map((category) => category.label).join(" / ")}</span></div>
       </div>
-      <PortfolioGrid projects={allProjects} collabViewCounts={collabViewCounts} />
+      <Suspense fallback={null}>
+        <PortfolioGrid projects={allProjects} collabViewCounts={collabViewCounts} />
+      </Suspense>
     </section>
   );
 }
@@ -275,7 +276,6 @@ function Experience() {
             <span className="exp-date">{item.dates}</span>
             <div><h3>{item.role}</h3><p className="exp-place">{item.company}</p></div>
             <p className="exp-desc">{item.location}</p>
-            <span className="exp-plus" aria-hidden="true">↗</span>
           </article>
         ))}
       </div>
@@ -307,7 +307,7 @@ function Skills() {
       <div className="section-top"><Eyebrow>Tools and skills</Eyebrow><SectionHeading number="05">A versatile<br /><em>toolkit.</em></SectionHeading></div>
       <div className="skills-body">
         {skillGroups.map((group, index) => (
-          <div className="skill" key={group.title}><span>0{index + 1}</span><strong>{group.title}</strong><p>{group.tools}</p><Arrow diagonal /></div>
+          <div className="skill" key={group.title}><span>0{index + 1}</span><strong>{group.title}</strong><p>{group.tools}</p></div>
         ))}
       </div>
     </section>
@@ -317,12 +317,16 @@ function Skills() {
 function Content() {
   return (
     <section className="content-band" id="creator">
-      <div className="content-mark">↗</div>
+      <div className="content-mark" aria-hidden="true">↗</div>
       <div>
         <Eyebrow>Creator work</Eyebrow>
         <h2>Stories<br />that <em>travel.</em></h2>
-        <p>I founded and produce Lucy Heading to The World, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.</p>
-        <div className="social-links"><a href="/youtube">Watch my videos <Arrow diagonal /></a><a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a><a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a></div>
+        <p>I founded and produce <span translate="no">Lucy Heading to The World</span>, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.</p>
+        <div className="social-links">
+          <Link href="/youtube">Watch my videos <Arrow /></Link>
+          <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <Arrow diagonal /></a>
+          <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <Arrow diagonal /></a>
+        </div>
       </div>
       <div className="content-stat"><span>YouTube audience</span><strong>9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong>7M+</strong><span>Views on one Instagram Reel</span></div>
     </section>
@@ -337,10 +341,14 @@ function Contact() {
       <a className="contact-email" href={"mailto:" + email}>{email} <Arrow diagonal /></a>
       <div className="contact-bottom">
         <CvDownloadLink className="resume-link">Download CV <span>PDF / Updated 2026</span><Arrow /></CvDownloadLink>
-        <div className="footer-social"><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a><a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a href="#home">Top <span aria-hidden="true" className="arrow">↑</span></a></div>
-        <p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p>
+        <div className="footer-social">
+          <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a>
+          <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a>
+          <a href="#home">Top <span aria-hidden="true" className="arrow">↑</span></a>
+        </div>
+        <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — By Shao Shiuan Wang</p>
       </div>
-      <a className="back-top" href="#home">Back to top ↑</a>
+      <a className="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   );
 }
@@ -350,5 +358,19 @@ export default async function Home() {
     getPublishedProjects(),
     resolveBrandCollabViewCounts(featuredBrandCollaborations),
   ]);
-  return <main className="min-h-screen"><Header /><Hero cmsProjects={cmsProjects} /><Work cmsProjects={cmsProjects} collabViewCounts={collabViewCounts} /><About /><Experience /><Education /><Skills /><Content /><Contact /></main>;
+  return (
+    <div className="page-shell min-h-screen">
+      <Header />
+      <main id="main-content">
+        <Hero cmsProjects={cmsProjects} />
+        <Work cmsProjects={cmsProjects} collabViewCounts={collabViewCounts} />
+        <About />
+        <Experience />
+        <Education />
+        <Skills />
+        <Content />
+      </main>
+      <Contact />
+    </div>
+  );
 }
