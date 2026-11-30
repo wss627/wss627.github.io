@@ -313,10 +313,10 @@
 .editorial-project.ratio-portrait .editorial-project-media { aspect-ratio: 4 / 5; }
 .editorial-project.ratio-square .editorial-project-media { aspect-ratio: 1 / 1; }
 .editorial-project-cover { filter: blur(1.5px) brightness(.9) saturate(.92); transform: scale(1.03); }
-.editorial-project-media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(24 52 104 / 16%) 0%, rgb(14 33 72 / 24%) 100%); opacity: 1; transition: opacity .45s ease; pointer-events: none; }
-.editorial-project.is-auto-focus .editorial-project-cover { filter: brightness(.95) saturate(.95); transform: scale(1.015); }
+.editorial-project-media::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(24 52 104 / 16%) 0%, rgb(14 33 72 / 24%) 100%); opacity: 1; transition: opacity .95s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
+.editorial-project.is-auto-focus .editorial-project-cover { filter: blur(0px) brightness(.96) saturate(.96); transform: scale(1.015); }
 .editorial-project.is-auto-focus .editorial-project-media::after { opacity: .5; }
-.editorial-project-media:hover .editorial-project-cover, .editorial-project-media:focus-visible .editorial-project-cover { filter: none; transform: scale(1.04); }
+.editorial-project-media:hover .editorial-project-cover, .editorial-project-media:focus-visible .editorial-project-cover { filter: blur(0px) brightness(1) saturate(1); transform: scale(1.04); }
 .editorial-project-media:hover::after, .editorial-project-media:focus-visible::after { opacity: 0; }
 .editorial-project-media:hover .editorial-artwork, .editorial-project-media:focus-visible .editorial-artwork { filter: none; transform: scale(1.035); }
 .editorial-artwork { filter: none; transform: scale(1); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
@@ -730,9 +730,9 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
 .collab-wall:has(.collab-wall-item:hover) .collab-wall-item:not(:hover) > .collab-wall-card,
 .collab-wall:has(.collab-wall-item:focus-within) .collab-wall-item:not(:focus-within) > .collab-wall-card { opacity: .62; }
 .collab-wall-item.is-auto-focus .collab-wall-media { border-color: var(--accent-bright); }
-.collab-wall-item.is-auto-focus .collab-wall-media > img { filter: brightness(.95) saturate(.95); transform: scale(1.015); }
+.collab-wall-item.is-auto-focus .collab-wall-media > img { filter: blur(0px) brightness(.96) saturate(.96); transform: scale(1.015); }
 .collab-wall-card:hover .collab-wall-media, .collab-wall-card:focus-visible .collab-wall-media { border-color: var(--accent-bright); transform: translateY(-6px) scale(1.025); box-shadow: 0 22px 52px rgb(0 0 0 / 42%); }
-.collab-wall-card:hover .collab-wall-media > img, .collab-wall-card:focus-visible .collab-wall-media > img { filter: none; transform: scale(1.04); }
+.collab-wall-card:hover .collab-wall-media > img, .collab-wall-card:focus-visible .collab-wall-media > img { filter: blur(0px) brightness(1) saturate(1); transform: scale(1.04); }
 .collab-wall-card:hover .collab-wall-placeholder, .collab-wall-card:focus-visible .collab-wall-placeholder { filter: none; transform: scale(1.02); }
 .collab-wall-card:hover .collab-wall-overlay, .collab-wall-card:focus-visible .collab-wall-overlay { background: linear-gradient(180deg, transparent 0%, transparent 52%, rgb(5 10 22 / 56%) 100%); }
 .collab-wall-card:hover .collab-wall-play, .collab-wall-card:focus-visible .collab-wall-play { opacity: 1; background: var(--accent); color: #FFFFFF; transform: translate(-50%, -50%) scale(1.06); }

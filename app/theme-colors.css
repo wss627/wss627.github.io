@@ -234,24 +234,24 @@ html[data-theme="light"] .youtube-card-media:focus-visible img,
 html[data-theme="light"] .youtube-card-media:focus-visible video { filter: none; }
 html[data-theme="light"] .youtube-card-media::after { background: linear-gradient(180deg, rgb(244 244 242 / 22%) 0%, rgb(228 228 226 / 32%) 100%); }
 
-html[data-theme="light"] .editorial-project-cover { filter: blur(1.5px) saturate(.92) contrast(.96); transform: scale(1.03); }
-html[data-theme="light"] .editorial-project-media::after { background: linear-gradient(180deg, rgb(248 247 245 / 20%) 0%, rgb(236 234 230 / 28%) 100%); opacity: 1; }
-html[data-theme="light"] .editorial-project.is-auto-focus .editorial-project-cover { filter: saturate(.95) contrast(.98); transform: scale(1.015); }
+html[data-theme="light"] .editorial-project-cover { filter: blur(1.5px) saturate(.92) contrast(.96); transform: scale(1.03); will-change: transform, filter; transition: filter 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-theme="light"] .editorial-project-media::after { background: linear-gradient(180deg, rgb(248 247 245 / 20%) 0%, rgb(236 234 230 / 28%) 100%); opacity: 1; will-change: opacity; transition: opacity .95s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-theme="light"] .editorial-project.is-auto-focus .editorial-project-cover { filter: blur(0px) saturate(.96) contrast(.98); transform: scale(1.015); }
 html[data-theme="light"] .editorial-project.is-auto-focus .editorial-project-media::after { opacity: .55; }
 html[data-theme="light"] .editorial-project-media:hover .editorial-project-cover,
-html[data-theme="light"] .editorial-project-media:focus-visible .editorial-project-cover { filter: none; transform: scale(1.04); }
+html[data-theme="light"] .editorial-project-media:focus-visible .editorial-project-cover { filter: blur(0px) saturate(1) contrast(1); transform: scale(1.04); transition: filter .42s cubic-bezier(0.22, 1, 0.36, 1), transform .52s cubic-bezier(0.22, 1, 0.36, 1); }
 html[data-theme="light"] .editorial-project-media:hover::after,
-html[data-theme="light"] .editorial-project-media:focus-visible::after { opacity: 0; }
+html[data-theme="light"] .editorial-project-media:focus-visible::after { opacity: 0; transition: opacity .38s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Light mode Brand Collaborations wall (C5) */
-html[data-theme="light"] .collab-wall-media { border-color: var(--line); }
+html[data-theme="light"] .collab-wall-media { border-color: var(--line); transition: border-color .85s cubic-bezier(0.22, 1, 0.36, 1), transform .65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .65s cubic-bezier(0.22, 1, 0.36, 1); }
 html[data-theme="light"] .collab-wall-item.is-auto-focus .collab-wall-media { border-color: var(--accent); }
 html[data-theme="light"] .collab-wall-card:hover .collab-wall-media,
 html[data-theme="light"] .collab-wall-card:focus-visible .collab-wall-media { border-color: var(--accent); box-shadow: 0 20px 48px rgb(23 23 23 / 16%); }
-html[data-theme="light"] .collab-wall-media > img { filter: blur(1.5px) saturate(.92) contrast(.97); transform: scale(1.03); }
-html[data-theme="light"] .collab-wall-item.is-auto-focus .collab-wall-media > img { filter: saturate(.95) contrast(.98); transform: scale(1.015); }
+html[data-theme="light"] .collab-wall-media > img { filter: blur(1.5px) saturate(.92) contrast(.97); transform: scale(1.03); will-change: transform, filter; transition: filter 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1); }
+html[data-theme="light"] .collab-wall-item.is-auto-focus .collab-wall-media > img { filter: blur(0px) saturate(.96) contrast(.98); transform: scale(1.015); }
 html[data-theme="light"] .collab-wall-card:hover .collab-wall-media > img,
-html[data-theme="light"] .collab-wall-card:focus-visible .collab-wall-media > img { filter: none; transform: scale(1.04); }
+html[data-theme="light"] .collab-wall-card:focus-visible .collab-wall-media > img { filter: blur(0px) saturate(1) contrast(1); transform: scale(1.04); transition: filter .42s cubic-bezier(0.22, 1, 0.36, 1), transform .52s cubic-bezier(0.22, 1, 0.36, 1); }
 html[data-theme="light"] .collab-wall-overlay { background: linear-gradient(180deg, rgb(248 247 245 / 22%) 0%, rgb(245 243 240 / 12%) 46%, rgb(23 23 23 / 54%) 100%); }
 html[data-theme="light"] .collab-wall-card:hover .collab-wall-overlay,
 html[data-theme="light"] .collab-wall-card:focus-visible .collab-wall-overlay { background: linear-gradient(180deg, transparent 0%, transparent 54%, rgb(23 23 23 / 50%) 100%); }
