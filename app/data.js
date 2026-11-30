@@ -527,7 +527,7 @@ export const projects = [
     categories: ["graphic-design"],
     title: "California Umbrella — US Retail & E-Commerce Graphics",
     english_title: "Multi-Platform PDP Visuals · Amazon, Wayfair, Target & The Home Depot",
-    client: "California Umbrella · Amazon, Wayfair, Target, The Home Depot & Official Site",
+    client: "California Umbrella",
     role: "Graphic Designer",
     location: "Remote / USA",
     period: "Sep 2020 - Present",
