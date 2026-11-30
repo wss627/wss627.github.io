@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getPublishedProjects } from "../../lib/projects";
+import { resolveBrandCollabViewCounts } from "../../lib/youtube";
 import ViewCounter from "./view-counter";
 import ThemeSwitcher from "../theme-switcher";
 import { featuredBrandCollaborations } from "../data";
@@ -19,8 +20,21 @@ function isInstagramUrl(url) {
   }
 }
 
+function isYouTubeUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === "youtu.be" || parsed.hostname.endsWith("youtube.com");
+  } catch {
+    return false;
+  }
+}
+
 export default async function BrandCollaborationsPage() {
-  const projects = (await getPublishedProjects()).filter((project) => project.categories?.includes("brand-collaborations"));
+  const [publishedProjects, collabViewCounts] = await Promise.all([
+    getPublishedProjects(),
+    resolveBrandCollabViewCounts(featuredBrandCollaborations),
+  ]);
+  const projects = publishedProjects.filter((project) => project.categories?.includes("brand-collaborations"));
   const cmsItems = projects.map((project) => {
     const reelUrl = (project.video_urls || []).find(isInstagramUrl);
     return {
@@ -38,7 +52,13 @@ export default async function BrandCollaborationsPage() {
     ...cmsItems,
     ...featuredBrandCollaborations
       .filter((reel) => !cmsReelUrls.has(reel.url))
-      .map((reel) => ({ ...reel, key: reel.url, href: reel.url, external: true })),
+      .map((reel) => ({
+        ...reel,
+        key: reel.url,
+        href: reel.url,
+        external: true,
+        view_count: collabViewCounts[reel.url] ?? reel.view_count ?? null,
+      })),
   ];
   const emptySlots = Array.from({ length: Math.max(0, 6 - wallItems.length) }, (_, index) => index);
 
@@ -53,20 +73,22 @@ export default async function BrandCollaborationsPage() {
 
     <section className="collab-featured" aria-label="Brand collaboration cover gallery">
       <div className="collab-featured-heading"><p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p><h2>Reels<br /><em>in motion.</em></h2></div>
-      <div className="collab-wall">{wallItems.map((item, index) => <article className="collab-wall-item" key={item.key}>
-        <a className="collab-wall-card" href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noreferrer" : undefined} aria-label={`${item.title}${item.external ? " — Open Reel on Instagram" : " — View project"}`}>
-          <div className="collab-wall-media">
-            {item.cover_url ? <img src={item.cover_url} alt={`${item.title} cover`} loading="lazy" /> : <div className="collab-wall-placeholder"><span>REEL / {item.brand}</span><strong>{item.title}</strong></div>}
-            <span className="collab-wall-index">{String(index + 1).padStart(2, "0")}</span>
-            <span className="collab-wall-play" aria-hidden="true">↗</span>
-            <div className="collab-wall-overlay"><span className="collab-wall-brand">{item.brand}</span><div><ViewCounter count={item.view_count} /><small>VIEWS</small></div></div>
-          </div>
-          <div className="collab-wall-caption"><h3>{item.title}</h3><span>{item.external ? "OPEN REEL ↗" : "VIEW PROJECT ↗"}</span></div>
-        </a>
-      </article>)}{emptySlots.map((slot) => <article className="collab-wall-item collab-wall-empty" key={`empty-${slot}`} aria-label="Reserved space for a future collaboration Reel">
+      <div className="collab-wall">{wallItems.map((item, index) => {
+        const isYouTube = isYouTubeUrl(item.href);
+        return <article className="collab-wall-item" key={item.key}>
+          <a className="collab-wall-card" href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noreferrer" : undefined} aria-label={`${item.title}${item.external ? (isYouTube ? " — Watch video on YouTube" : " — Open Reel on Instagram") : " — View project"}`}>
+            <div className="collab-wall-media">
+              {item.cover_url ? <img style={item.cover_position ? { objectPosition: item.cover_position } : undefined} src={item.cover_url} alt={`${item.title} cover`} loading="lazy" /> : <div className="collab-wall-placeholder"><span>REEL / {item.brand}</span><strong>{item.title}</strong></div>}
+              <span className="collab-wall-index">{String(index + 1).padStart(2, "0")}</span>
+              <span className="collab-wall-play" aria-hidden="true">↗</span>
+              <div className="collab-wall-overlay"><span className="collab-wall-brand">{item.brand}</span><div><ViewCounter count={item.view_count} /><small>VIEWS</small></div></div>
+            </div>
+            <div className="collab-wall-caption"><h3>{item.title}</h3><span>{item.external ? (isYouTube ? "WATCH VIDEO ↗" : "OPEN REEL ↗") : "VIEW PROJECT ↗"}</span></div>
+          </a>
+        </article>;
+      })}{emptySlots.map((slot) => <article className="collab-wall-item collab-wall-empty" key={`empty-${slot}`} aria-label="Reserved space for a future collaboration Reel">
         <div className="collab-wall-card collab-wall-empty-card"><div className="collab-wall-media collab-wall-empty-media"><span className="collab-wall-empty-plus" aria-hidden="true">+</span><div className="collab-wall-overlay"><span className="collab-wall-brand">NEXT REEL</span><span className="collab-wall-empty-label">COMING SOON</span></div></div></div>
       </article>)}</div>
-      {!projects.length && <p className="collab-wall-note">Add each Reel cover and confirmed view count to its Brand Collaborations project in <Link href="/admin">Admin</Link>.</p>}
     </section>
 
     <footer className="youtube-footer"><Link className="text-link" href="/#work">← Back to all selected work</Link><p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p></footer>
