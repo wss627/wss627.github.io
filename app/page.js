@@ -2,17 +2,19 @@ import {
   education,
   email,
   experience,
+  featuredBrandCollaborations,
   instagramUrl,
   linkedinUrl,
-  portfolioUrl,
   projects,
   portfolioCategories,
   skillGroups,
   youtubeUrl,
 } from "./data";
 import { getPublishedProjects } from "../lib/projects";
+import { resolveBrandCollabViewCounts } from "../lib/youtube";
 import PortfolioGrid from "./portfolio-grid";
 import ThemeSwitcher from "./theme-switcher";
+import CvDownloadLink from "./cv-download-link";
 
 function Eyebrow({ children }) {
   return <p className="eyebrow">{children}</p>;
@@ -53,14 +55,97 @@ function Header() {
 
 function Hero({ cmsProjects = [] }) {
   const managedSlugs = new Set(cmsProjects.map((project) => project.slug));
-  const wallProjects = [
+  const allProjects = [
     ...cmsProjects.map((project) => ({ ...project, graphic: project.title?.toUpperCase() })),
     ...projects.filter((project) => !managedSlugs.has(project.slug)),
-  ].slice(0, 8);
-  const wallColumns = Array.from({ length: 4 }, (_, columnIndex) => {
-    const offset = wallProjects.length ? columnIndex % wallProjects.length : 0;
-    return [...wallProjects.slice(offset), ...wallProjects.slice(0, offset)];
-  });
+  ];
+
+  const graphicPinnedOrder = ["donut-postcard", "cafe-humble", "mushroom-farm", "shiny-handmade"];
+  const graphicDesignLane = allProjects
+    .filter((project) => project.categories?.includes("graphic-design") || project.slug === "shiny-handmade")
+    .sort((a, b) => {
+      const rankA = graphicPinnedOrder.includes(a.slug) ? graphicPinnedOrder.indexOf(a.slug) : graphicPinnedOrder.length;
+      const rankB = graphicPinnedOrder.includes(b.slug) ? graphicPinnedOrder.indexOf(b.slug) : graphicPinnedOrder.length;
+      return rankA - rankB;
+    })
+    .slice(0, 6)
+    .map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
+
+  const ietaiwanProject = allProjects.find((project) => project.slug === "ietaiwan-podcast");
+  const lucyPersonalMedia = allProjects.find((project) => project.slug === "lucy-heading-to-the-world");
+  const defaultLaneTwo = [
+    ...(ietaiwanProject ? [ietaiwanProject] : []),
+    {
+      slug: "ietaiwan-podcast-social-feed",
+      title: "愛台之音 ieTaiwan Podcast · Social Feed",
+      client: "SOCIAL MEDIA",
+      cover_url: "/projects/social-media/ietaiwan-podcast-social-feed.jpg",
+      graphic: "PODCAST / FEED",
+    },
+    ...(lucyPersonalMedia ? [{ ...lucyPersonalMedia, cover_fit: undefined, cover_position: "center 60%", wall_mask: "blue-bl" }] : []),
+    {
+      slug: "lucy-youtube-channel-wall",
+      title: "萱頭 Head The World · YouTube Channel",
+      client: "YOUTUBE · @WSS627",
+      cover_url: "/projects/youtube/youtube-channel-wall.jpg",
+      graphic: "YOUTUBE / WALL",
+    },
+    { slug: "wall-default-2-1", title: "Branding & Visual Identity", client: "BRANDING", graphic: "BRAND / IDENTITY", n: "01" },
+    { slug: "wall-default-2-2", title: "Brand Collaborations", client: "COLLABORATIONS", graphic: "BRAND / COLLAB", n: "02" },
+    { slug: "wall-default-2-3", title: "Campaign Direction", client: "STRATEGY", graphic: "VISUAL / STORY", n: "03" },
+    { slug: "wall-default-2-4", title: "Packaging & Print", client: "PRINT MEDIA", graphic: "FORM / CRAFT", n: "04" },
+    { slug: "wall-default-2-5", title: "Art Direction", client: "CREATIVE", graphic: "COLOR / SHAPE", n: "05" },
+    { slug: "wall-default-2-6", title: "Visual Systems", client: "SYSTEMS", graphic: "GRID / RHYTHM", n: "06" },
+  ]
+    .slice(0, 6)
+    .map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
+
+  const brandCollabWallCovers = {
+    "/projects/brand-collaborations/toko-vs-speak-cover.jpg": "/projects/brand-collaborations/wall-toko.jpg",
+    "/projects/brand-collaborations/lccnet-cover.jpg": "/projects/brand-collaborations/wall-lccnet.jpg",
+    "/projects/brand-collaborations/skyscanner-cover.jpg": "/projects/brand-collaborations/wall-skyscanner.jpg",
+    "/projects/brand-collaborations/coupang-cover.jpg": "/projects/brand-collaborations/wall-coupang.jpg",
+  };
+  const brandCollabWallTiles = [
+    ...featuredBrandCollaborations
+      .filter((item) => Boolean(brandCollabWallCovers[item.cover_url]))
+      .map((item, index) => ({
+        slug: `wall-collab-${index + 1}`,
+        title: item.title,
+        client: item.brand,
+        cover_url: brandCollabWallCovers[item.cover_url] || item.cover_url,
+        cover_position: "center center",
+        graphic: item.graphic,
+        href: "/brand-collaborations",
+      })),
+    {
+      slug: "wall-collab-italki",
+      title: "italki — 1-on-1 Online Language Learning",
+      client: "italki · Paid Partnership",
+      cover_url: "/projects/brand-collaborations/wall-italki.jpg",
+      cover_position: "center center",
+      graphic: "ITALKI / PAID PARTNERSHIP",
+      href: "/brand-collaborations",
+    },
+  ];
+
+  const laneThreeGraphics = [
+    { slug: "wall-default-3-2", title: "Social Media Content", client: "SOCIAL", graphic: "REEL / CONTENT", n: "02" },
+    { slug: "wall-default-3-3", title: "Digital Marketing", client: "DIGITAL", graphic: "GROWTH / MEDIA", n: "03" },
+    { slug: "wall-default-3-4", title: "Content Strategy", client: "NARRATIVE", graphic: "IDEA / VOICE", n: "04" },
+    { slug: "wall-default-3-1", title: "Video & YouTube", client: "VIDEO", graphic: "MOTION / FRAME", n: "01" },
+    { slug: "wall-default-3-5", title: "Short-Form Stories", client: "CREATOR", graphic: "CUT / PACE", n: "05" },
+    { slug: "wall-default-3-6", title: "Selected Archive", client: "LUCY PORTFOLIO", graphic: "WORK / ARCHIVE", n: "06" },
+  ];
+
+  const defaultLaneThree = [];
+  const maxLaneThreePairs = Math.max(brandCollabWallTiles.length, laneThreeGraphics.length);
+  for (let i = 0; i < maxLaneThreePairs; i += 1) {
+    if (brandCollabWallTiles[i]) defaultLaneThree.push(brandCollabWallTiles[i]);
+    if (laneThreeGraphics[i]) defaultLaneThree.push(laneThreeGraphics[i]);
+  }
+
+  const wallColumns = [graphicDesignLane, defaultLaneTwo, defaultLaneThree];
 
   return (
     <section className="hero" id="home">
@@ -73,17 +158,17 @@ function Hero({ cmsProjects = [] }) {
           <p className="hero-intro">An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.</p>
           <div className="hero-actions">
             <a className="text-link" href="#work">Explore selected work <Arrow /></a>
-            <a className="text-link" href="/shao-shiuan-lucy-wang-cv-2026.pdf" download>Download CV <Arrow /></a>
+            <CvDownloadLink className="text-link">Download CV <Arrow /></CvDownloadLink>
           </div>
         </div>
         <div className="hero-art" aria-label="A preview of Lucy's selected work">
-          <div className="hero-wall-topline"><span>Selected work / {String(wallProjects.length).padStart(2, "0")} projects</span><a href="#work">Explore all projects ↘</a></div>
+          <div className="hero-wall-topline"><span>Selected work / {String(allProjects.length).padStart(2, "0")} projects</span><a href="#work">Explore all projects ↘</a></div>
           <div className="hero-wall" aria-label="Moving preview of selected projects">
             {wallColumns.map((column, columnIndex) => <div className={`hero-wall-lane hero-wall-lane-${columnIndex + 1}`} key={`lane-${columnIndex}`}>
               <div className="hero-wall-track">
                 {[0, 1].map((copy) => <div className="hero-wall-sequence" aria-hidden={copy === 1 ? "true" : undefined} key={`sequence-${copy}`}>
-                  {column.map((project, projectIndex) => <a className={`hero-wall-tile hero-wall-tile-${projectIndex % 4 + 1} ${project.cover_url ? "has-cover" : ""}`} key={`${copy}-${project.id || project.slug}`} href="#work" tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `Explore ${project.title}`}>
-                    {project.cover_url ? <img src={project.cover_url} alt="" loading="lazy" /> : <span className="hero-wall-art"><i>{project.client || project.category || "LUCY WANG"}</i><strong>{project.graphic || project.title}</strong><b>{project.n || String(projectIndex + 1).padStart(2, "0")}</b></span>}
+                  {column.map((project, projectIndex) => <a className={`hero-wall-tile hero-wall-tile-${(projectIndex + columnIndex) % 4 + 1} ${project.cover_url ? "has-cover" : ""} ${project.cover_fit === "contain" ? "is-contain" : ""} ${project.wall_mask === "blue-bl" ? "has-blue-corner-mask" : ""}`} style={project.cover_bg ? { background: project.cover_bg } : undefined} key={`${copy}-${project.id || project.slug}`} href={project.href || "#work"} tabIndex={copy ? -1 : undefined} aria-label={copy ? undefined : `Explore ${project.title}`}>
+                    {project.cover_url ? <img style={project.cover_position ? { objectPosition: project.cover_position } : undefined} src={project.cover_url} alt="" loading="lazy" /> : <span className="hero-wall-art"><i>{project.client || project.category || "LUCY WANG"}</i><strong>{project.graphic || project.title}</strong><b>{project.n || String(projectIndex + 1).padStart(2, "0")}</b></span>}
                     <span className="hero-wall-title">{project.title}</span>
                   </a>)}
                 </div>)}
@@ -131,13 +216,13 @@ function About() {
   );
 }
 
-function Work({ cmsProjects = [] }) {
+function Work({ cmsProjects = [], collabViewCounts = {} }) {
   const cmsSlugs = new Set(cmsProjects.map((project) => project.slug));
   const remainingLegacy = projects.filter((project) => !cmsSlugs.has(project.slug)).map((project, index) => ({
     ...project,
     n: project.n,
-    url: project.url || portfolioUrl,
-    external: true,
+    url: project.url || null,
+    external: Boolean(project.url),
     media_ratio: project.media_ratio || (index % 3 === 1 ? "portrait" : index % 3 === 2 ? "square" : "landscape"),
   }));
   const managedProjects = cmsProjects.map((project, index) => {
@@ -153,6 +238,8 @@ function Work({ cmsProjects = [] }) {
       theme: legacy?.theme || "cms",
       categories: project.categories?.length ? project.categories : [project.category],
       cover_url: project.cover_url || legacy?.cover_url,
+      cover_position: project.cover_position || legacy?.cover_position,
+      modal_cover_url: project.modal_cover_url || legacy?.modal_cover_url,
       video_files: project.video_file_urls || [],
     external_videos: project.video_urls || project.external_videos || (project.video_url ? [project.video_url] : []),
       media_ratio: project.media_ratio || "landscape",
@@ -173,7 +260,7 @@ function Work({ cmsProjects = [] }) {
         <div><Eyebrow>Portfolio / Multidisciplinary work</Eyebrow><SectionHeading number="01">Selected<br /><em>works.</em></SectionHeading></div>
         <div className="work-summary"><p>Visual identities, graphic design, campaigns, social content and video, brought together in one creative practice.</p><span className="portfolio-disciplines">{portfolioCategories.map((category) => category.label).join(" / ")}</span></div>
       </div>
-      <PortfolioGrid projects={allProjects} />
+      <PortfolioGrid projects={allProjects} collabViewCounts={collabViewCounts} />
     </section>
   );
 }
@@ -249,7 +336,7 @@ function Contact() {
       <h2>Let’s make<br /><em>it matter.</em></h2>
       <a className="contact-email" href={"mailto:" + email}>{email} <Arrow diagonal /></a>
       <div className="contact-bottom">
-        <a className="resume-link" href="/shao-shiuan-lucy-wang-cv-2026.pdf" download>Download CV <span>PDF / Updated 2026</span><Arrow /></a>
+        <CvDownloadLink className="resume-link">Download CV <span>PDF / Updated 2026</span><Arrow /></CvDownloadLink>
         <div className="footer-social"><a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <Arrow diagonal /></a><a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <Arrow diagonal /></a><a href="#home">Top <span aria-hidden="true" className="arrow">↑</span></a></div>
         <p>© 2026 LUCY PORTFOLIO® — By Shao Shiuan Wang</p>
       </div>
@@ -259,6 +346,9 @@ function Contact() {
 }
 
 export default async function Home() {
-  const cmsProjects = await getPublishedProjects();
-  return <main className="min-h-screen"><Header /><Hero cmsProjects={cmsProjects} /><Work cmsProjects={cmsProjects} /><About /><Experience /><Education /><Skills /><Content /><Contact /></main>;
+  const [cmsProjects, collabViewCounts] = await Promise.all([
+    getPublishedProjects(),
+    resolveBrandCollabViewCounts(featuredBrandCollaborations),
+  ]);
+  return <main className="min-h-screen"><Header /><Hero cmsProjects={cmsProjects} /><Work cmsProjects={cmsProjects} collabViewCounts={collabViewCounts} /><About /><Experience /><Education /><Skills /><Content /><Contact /></main>;
 }
