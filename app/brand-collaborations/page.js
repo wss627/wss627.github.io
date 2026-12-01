@@ -87,10 +87,6 @@ export default async function BrandCollaborationsPage() {
           <p className="collab-intro">
             Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
           </p>
-          <div className="collab-hero-meta">
-            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
-            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
-          </div>
         </section>
 
         <section className="collab-featured" aria-label="Brand collaboration cover gallery">
