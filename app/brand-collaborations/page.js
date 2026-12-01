@@ -77,6 +77,22 @@ export default async function BrandCollaborationsPage() {
         </nav>
       </header>
       <main id="main-content">
+        <section className="collab-hero">
+          <p className="eyebrow">Selected work / Brand collaborations</p>
+          <h1>
+            Made
+            <br />
+            <em>together.</em>
+          </h1>
+          <p className="collab-intro">
+            Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
+          </p>
+          <div className="collab-hero-meta">
+            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
+            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
+          </div>
+        </section>
+
         <section className="collab-featured" aria-label="Brand collaboration cover gallery">
           <div className="collab-featured-heading">
             <p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
@@ -185,22 +201,6 @@ export default async function BrandCollaborationsPage() {
               </Link>
             </article>
           </IdleSweepGrid>
-        </section>
-
-        <section className="collab-hero">
-          <p className="eyebrow">Selected work / Brand collaborations</p>
-          <h1>
-            Made
-            <br />
-            <em>together.</em>
-          </h1>
-          <p className="collab-intro">
-            Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
-          </p>
-          <div className="collab-hero-meta">
-            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
-            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
-          </div>
         </section>
       </main>
 
