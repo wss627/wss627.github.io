@@ -1963,7 +1963,7 @@ button.editorial-project-media {
 
 .contact-hero-row {
   display: flex;
-  align-items: flex-end;
+  align-items: last baseline;
   justify-content: space-between;
   gap: 24px 36px;
   flex-wrap: wrap;
@@ -1973,7 +1973,8 @@ button.editorial-project-media {
 }
 .contact-hero-row .contact-email {
   gap: 14px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
+  transform: translateY(-13px);
 }
 .contact-pulse-dot {
   position: relative;
