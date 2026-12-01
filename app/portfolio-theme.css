@@ -655,6 +655,12 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   padding: 56px 0 72px;
 }
 .collab-page .collab-featured-heading { margin-bottom: 34px; }
+.collab-page-eyebrow {
+  padding-top: 20px;
+  padding-bottom: 18px;
+  margin: 0 0 26px;
+  border-top: 1px solid var(--line);
+}
 .collab-page .collab-wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

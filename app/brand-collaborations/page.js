@@ -79,6 +79,7 @@ export default async function BrandCollaborationsPage() {
       <main id="main-content">
         <section className="collab-featured" aria-label="Brand collaboration cover gallery">
           <div className="collab-featured-heading">
+            <p className="eyebrow collab-page-eyebrow">Selected work / Brand collaborations</p>
             <p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
             <h2>
               <span className="collab-featured-accent">Reels</span>
@@ -188,7 +189,6 @@ export default async function BrandCollaborationsPage() {
         </section>
 
         <section className="collab-hero">
-          <p className="eyebrow">Selected work / Brand collaborations</p>
           <h1>
             Made
             <br />
