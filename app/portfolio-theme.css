@@ -654,38 +654,12 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   display: block;
   padding: 56px 0 72px;
 }
-.collab-page .collab-featured-heading { margin-bottom: 22px; }
-.collab-page .collab-hero {
-  min-height: 0;
-  padding: 34px 0 26px;
-}
-.collab-page .collab-hero .eyebrow {
-  margin-bottom: 12px;
-}
-.collab-page .collab-hero h1 {
-  margin: 0 0 14px;
-  font-size: clamp(44px, 5.2vw, 72px);
-  line-height: .94;
-}
-.collab-page .collab-intro {
-  margin: 0;
-  max-width: 560px;
-  font-size: 14px;
-  line-height: 1.6;
-}
-.collab-page .collab-hero-meta {
-  margin-top: 20px;
-  padding-top: 10px;
-}
-.collab-page .collab-featured {
-  padding-top: 28px;
-}
-.collab-page .collab-featured-heading .cms-kicker {
-  margin-bottom: 8px;
-}
-.collab-page .collab-featured-heading h2 {
-  font-size: clamp(26px, 3vw, 42px);
-  line-height: 1;
+.collab-page .collab-featured-heading { margin-bottom: 34px; }
+.collab-page-eyebrow {
+  padding-top: 20px;
+  padding-bottom: 18px;
+  margin: 0 0 26px;
+  border-top: 1px solid var(--line);
 }
 .collab-page .collab-wall {
   display: grid;
