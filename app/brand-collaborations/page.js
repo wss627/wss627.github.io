@@ -77,13 +77,27 @@ export default async function BrandCollaborationsPage() {
         </nav>
       </header>
       <main id="main-content">
+        <section className="collab-hero">
+          <p className="eyebrow">Selected work / Brand collaborations</p>
+          <h1>
+            Made
+            <br />
+            <em>together.</em>
+          </h1>
+          <p className="collab-intro">
+            Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
+          </p>
+          <div className="collab-hero-meta">
+            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
+            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
+          </div>
+        </section>
+
         <section className="collab-featured" aria-label="Brand collaboration cover gallery">
           <div className="collab-featured-heading">
-            <p className="eyebrow collab-page-eyebrow">Selected work / Brand collaborations</p>
             <p className="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
             <h2>
-              <span className="collab-featured-accent">Reels</span>
-              <br />
+              <span className="collab-featured-accent">Reels</span>{" "}
               <em>in motion.</em>
             </h2>
           </div>
@@ -186,21 +200,6 @@ export default async function BrandCollaborationsPage() {
               </Link>
             </article>
           </IdleSweepGrid>
-        </section>
-
-        <section className="collab-hero">
-          <h1>
-            Made
-            <br />
-            <em>together.</em>
-          </h1>
-          <p className="collab-intro">
-            Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
-          </p>
-          <div className="collab-hero-meta">
-            <span>{String(projects.length).padStart(2, "0")} PUBLISHED PROJECTS</span>
-            <span>BRAND COLLABORATIONS / MULTIDISCIPLINARY WORK</span>
-          </div>
         </section>
       </main>
 
