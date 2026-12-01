@@ -98,7 +98,7 @@ export default async function BrandCollaborationsPage() {
               <em>in motion.</em>
             </h2>
           </div>
-          <IdleSweepGrid className="collab-wall" itemSelector=".collab-wall-item:not(.collab-wall-empty)" showPauseToggle>
+          <IdleSweepGrid className="collab-wall" itemSelector=".collab-wall-item:not(.collab-wall-empty)">
             {wallItems.map((item, index) => {
               const isYouTube = isYouTubeUrl(item.href);
               const dims = item.cover_url ? getImageDimensions(item.cover_url, { width: 1000, height: 1000 }) : null;
