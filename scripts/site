@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# The only entry point for this site. Every verb runs inside a container, so the host
+# needs only Git and Docker or Podman. Run ./scripts/site help for the list.
+# Works with the bash 3.2 that ships with macOS as well as current Linux bash.
+#
+# Environment:
+#   SITE_ENGINE=docker|podman   pick the container engine (default: auto-detect)
+#   SITE_DRYRUN=1               print each engine command line instead of running it
+#   SITE_URL, BASE_PATH         passed through to Astro when set (see astro.config.mjs)
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd -P)
+cd "$ROOT"
+
+ENG=""
+IMAGE=""
+IMAGE_READY=0
+DRYRUN=${SITE_DRYRUN:-0}
+# Inside the volume; holds the sha256 of the package-lock.json the last npm ci installed.
+STAMP=node_modules/.site-lock-sha256
+
+sha256() { # sha256 hex of stdin (sha256sum on Linux, shasum on macOS)
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1
+}
+
+# node_modules lives in a named volume, not in the bind-mounted work tree, so Linux
+# binaries never land in the host folder. One volume per checkout path.
+NM_VOL="portfolio-nm-$(printf '%s' "$ROOT" | sha256 | cut -c1-12)"
+
+engine() {
+  case "${SITE_ENGINE:-}" in
+    docker|podman) echo "$SITE_ENGINE"; return ;;
+    "") ;;
+    *) echo "site: SITE_ENGINE must be docker or podman, not '$SITE_ENGINE'" >&2; exit 2 ;;
+  esac
+  if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then echo docker; return; fi
+  if command -v podman >/dev/null 2>&1; then echo podman; return; fi
+  echo "site: no container engine found. Install Docker Desktop or Podman, then retry." >&2
+  exit 2
+}
+
+ensure_engine() {
+  if [ -z "$ENG" ]; then
+    ENG=$(engine)
+    IMAGE="portfolio-dev:$(sha256 < container/Dockerfile | cut -c1-12)"
+  fi
+}
+
+eng() { # run the engine with these arguments, or print the command line under SITE_DRYRUN=1
+  if [ "$DRYRUN" = 1 ]; then
+    { printf '+ %s' "$ENG"; printf ' %q' "$@"; printf '\n'; } >&2
+    return 0
+  fi
+  "$ENG" "$@"
+}
+
+ensure_image() {
+  ensure_engine
+  if [ "$IMAGE_READY" = 1 ]; then return; fi
+  # Under SITE_DRYRUN=1 the image counts as missing, so the build line is printed too.
+  if [ "$DRYRUN" = 1 ] || ! "$ENG" image inspect "$IMAGE" >/dev/null 2>&1; then
+    echo "site: building $IMAGE (first run only)" >&2
+    eng build -q -t "$IMAGE" -f container/Dockerfile container >/dev/null
+  fi
+  IMAGE_READY=1
+}
+
+run() { # run <extra engine args...> -- <command...>
+  local extra=()
+  while [ "$#" -gt 0 ] && [ "$1" != "--" ]; do extra+=("$1"); shift; done
+  shift
+  ensure_image
+  local user=(-u "$(id -u):$(id -g)")
+  local nm="$NM_VOL:/site/node_modules"
+  if [ "$ENG" = podman ]; then
+    user=(--userns=keep-id)
+    nm="$nm:U" # podman hands the volume to the container user
+  fi
+  local tty=()
+  if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
+  # ${a[@]+"${a[@]}"} keeps an empty array from failing under set -u in bash 3.2.
+  eng run --rm ${tty[@]+"${tty[@]}"} "${user[@]}" \
+    -e HOME=/tmp -e NEXT_TELEMETRY_DISABLED=1 -e SITE_URL -e BASE_PATH \
+    -v "$ROOT":/site -v "$nm" -w /site \
+    ${extra[@]+"${extra[@]}"} "$IMAGE" "$@"
+}
+
+install_deps() { # npm ci into the volume, then record which lockfile it installed
+  ensure_image
+  if [ "$ENG" = docker ]; then
+    # Docker creates a new named volume owned by root; npm ci as the calling user
+    # would fail with EACCES. A one-off root container hands it over first.
+    eng run --rm -u 0:0 -v "$NM_VOL:/site/node_modules" "$IMAGE" \
+      chown -R "$(id -u):$(id -g)" /site/node_modules
+  fi
+  echo "site: npm ci into volume $NM_VOL" >&2
+  # shellcheck disable=SC2016 # $1 expands in the container shell
+  run -- sh -c 'npm ci && sha256sum package-lock.json | cut -d" " -f1 > "$1"' sh "$STAMP"
+}
+
+deps() { # install only when package-lock.json changed since the last npm ci
+  ensure_image
+  local want have
+  want=$(sha256 < package-lock.json)
+  # shellcheck disable=SC2016 # $1 expands in the container shell
+  have=$(run -- sh -c 'cat "$1" 2>/dev/null || true' sh "$STAMP")
+  if [ "$want" != "$have" ]; then install_deps; fi
+}
+
+usage() {
+  cat <<'EOF'
+usage: ./scripts/site <verb>
+
+  setup         first-time setup: git hooks, container image, npm ci
+  dev           live preview of the Astro site at http://127.0.0.1:4321 (Ctrl+C to stop)
+  build         build the Astro site into dist/
+  preview       build, then serve dist/ at http://127.0.0.1:4322 with the production
+                site and base (Ctrl+C to stop)
+  verify        the gate: build, then links, images, outside requests, private patterns
+  shots         desktop and phone screenshots of the Astro pages, into shots/
+  shots legacy  the same for the old Next.js site, into shots/legacy/
+  legacy        the old Next.js site at http://127.0.0.1:3000 (Ctrl+C to stop)
+  clean-deps    remove the node_modules volume; the next verb reinstalls it
+  shell         a shell inside the container
+  help          this list
+
+node_modules lives in the container volume portfolio-nm-<hash of this folder's path>.
+Set SITE_DRYRUN=1 to print the container commands instead of running them.
+Exit codes: 0 ok, 1 a check failed, 2 usage or environment error.
+EOF
+}
+
+verb=${1:-help}
+if [ "$#" -gt 0 ]; then shift; fi
+case "$verb" in
+  setup)
+    git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main
+    git config core.hooksPath .githooks
+    chmod +x .githooks/* scripts/site scripts/*.sh 2>/dev/null || true
+    install_deps
+    echo "site: setup done. Next: ./scripts/site dev"
+    ;;
+  dev) deps; run -p 127.0.0.1:4321:4321 -- npx astro dev --host 0.0.0.0 --port 4321 ;;
+  build) deps; run -- npx astro build ;;
+  preview)
+    deps
+    run -p 127.0.0.1:4322:4322 -- sh -c 'npx astro build && npx astro preview --host 0.0.0.0 --port 4322'
+    ;;
+  verify) deps; run -- npm run verify ;;
+  shots)
+    if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != legacy ]; }; then usage >&2; exit 2; fi
+    deps; run -- sh scripts/shots.sh "$@"
+    ;;
+  legacy) deps; run -p 127.0.0.1:3000:3000 -- npx next dev -H 0.0.0.0 -p 3000 ;;
+  clean-deps)
+    ensure_engine
+    if [ "$DRYRUN" != 1 ] && ! "$ENG" volume inspect "$NM_VOL" >/dev/null 2>&1; then
+      echo "site: no volume $NM_VOL, nothing to remove"
+    else
+      eng volume rm "$NM_VOL" >/dev/null
+      echo "site: removed $NM_VOL; the next verb runs npm ci again"
+    fi
+    ;;
+  shell) run -- bash ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
