@@ -1,0 +1,9 @@
+# Copy this file to .private-patterns (git ignores it) and list what must never be published.
+# One regular expression per line, case-insensitive. Lines starting with # are comments.
+# The pre-commit hook and ./scripts/site verify both refuse a match.
+#
+# Examples (replace with your own):
+# 0912[-\s]?345[-\s]?678
+# your-home-street-name
+# client-under-nda
+# A123456789

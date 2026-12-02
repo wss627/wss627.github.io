@@ -1,0 +1,32 @@
+#!/bin/sh
+# Fast checks on what is about to be committed. The full gate runs at pre-push.
+set -eu
+fail=0
+list=$(mktemp)
+pat=$(mktemp)
+trap 'rm -f "$list" "$pat"' EXIT
+git diff --cached --name-only --diff-filter=ACM > "$list"
+[ -s "$list" ] || exit 0
+
+while IFS= read -r f; do
+  case "$f" in
+    .private-patterns|.env|.env.*|*.pem|*.key|id_rsa*|*.p12)
+      echo "pre-commit: refusing to commit $f"; fail=1 ;;
+    dist/*|node_modules/*)
+      echo "pre-commit: $f is a build output; do not commit it"; fail=1 ;;
+  esac
+  if [ -f "$f" ] && [ "$(wc -c < "$f" | tr -d ' ')" -gt 5242880 ]; then
+    echo "pre-commit: $f is larger than 5 MB; resize it first"; fail=1
+  fi
+done < "$list"
+
+if [ -f .private-patterns ]; then
+  grep -vE '^[[:space:]]*(#|$)' .private-patterns > "$pat" || true
+  if [ -s "$pat" ]; then
+    if git diff --cached -U0 --no-color --diff-filter=ACM | grep '^+' | grep -v '^+++' | grep -qiEf "$pat"; then
+      echo "pre-commit: a staged line matches .private-patterns; remove it before committing"; fail=1
+    fi
+  fi
+fi
+
+[ "$fail" = 0 ] || { echo "pre-commit: commit stopped"; exit 1; }
