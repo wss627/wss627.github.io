@@ -1,0 +1,109 @@
+{
+  "note": "Local copies of YouTube thumbnails, so pages load nothing from img.youtube.com. Refreshed by hand until Phase 4 automates it.",
+  "items": [
+    {
+      "id": "24mzBIzw8aE",
+      "file": "24mzBIzw8aE.jpg",
+      "source": "https://img.youtube.com/vi/24mzBIzw8aE/hqdefault.jpg",
+      "bytes": 34762,
+      "sha256": "aca8c9df125c9d3c30a69d30231ec46f67f1ae08b38b56d6f33585f517b69168",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "5qn7WHEp-4k",
+      "file": "5qn7WHEp-4k.jpg",
+      "source": "https://img.youtube.com/vi/5qn7WHEp-4k/hqdefault.jpg",
+      "bytes": 10526,
+      "sha256": "bbac6536aee842256b9034dd15cf844dda313b2f0f95e8ed66631afd1d6de45a",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "69tDSHop_9A",
+      "file": "69tDSHop_9A.jpg",
+      "source": "https://img.youtube.com/vi/69tDSHop_9A/hqdefault.jpg",
+      "bytes": 19477,
+      "sha256": "6d0fdec1463a6a2cce5f7feac0c0c3854558356cf4979c33a08429b64ed07389",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "AAh4wzVX2bg",
+      "file": "AAh4wzVX2bg.jpg",
+      "source": "https://img.youtube.com/vi/AAh4wzVX2bg/hqdefault.jpg",
+      "bytes": 18113,
+      "sha256": "54c053577361178f33cc4045e063e3353f5175924d89f0f8b9a1e85ac9782f42",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "DuiyXhKGMzw",
+      "file": "DuiyXhKGMzw.jpg",
+      "source": "https://img.youtube.com/vi/DuiyXhKGMzw/hqdefault.jpg",
+      "bytes": 12423,
+      "sha256": "39b3df98665a610124ef5896c846f5bfd7703c6ad394b5a91793f5548313ace1",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "LQRo86vdEdU",
+      "file": "LQRo86vdEdU.jpg",
+      "source": "https://img.youtube.com/vi/LQRo86vdEdU/hqdefault.jpg",
+      "bytes": 28131,
+      "sha256": "ce1797685ef4ba31f9ad6b51b8e5a2cf5727c8805af10d77aa5de8bbc7f51e95",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "PRMvw1YzuIM",
+      "file": "PRMvw1YzuIM.jpg",
+      "source": "https://img.youtube.com/vi/PRMvw1YzuIM/hqdefault.jpg",
+      "bytes": 16053,
+      "sha256": "963af901d960566448fd673a369bed62736708f5b8a8c2a2e887972b24ec284d",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "PhKqolTie7M",
+      "file": "PhKqolTie7M.jpg",
+      "source": "https://img.youtube.com/vi/PhKqolTie7M/hqdefault.jpg",
+      "bytes": 19746,
+      "sha256": "f3c9f35b79bf1f1910bc1a8e3c3ae0a52345e3983af4870c63b4e9b7a29c46ce",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "V7lVeDnq1ms",
+      "file": "V7lVeDnq1ms.jpg",
+      "source": "https://img.youtube.com/vi/V7lVeDnq1ms/hqdefault.jpg",
+      "bytes": 14613,
+      "sha256": "357bf7d412a80bae21afd1a8224e35ff56f23ebc25e3897ea83ccaeee2271d64",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "abvzCyFeviY",
+      "file": "abvzCyFeviY.jpg",
+      "source": "https://img.youtube.com/vi/abvzCyFeviY/hqdefault.jpg",
+      "bytes": 31512,
+      "sha256": "d7ecdf7c8a60b0f642347df46c5e7eb2def35466c4f550684dd21c26df238e5c",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "g8bnEy-pCOA",
+      "file": "g8bnEy-pCOA.jpg",
+      "source": "https://img.youtube.com/vi/g8bnEy-pCOA/hqdefault.jpg",
+      "bytes": 30574,
+      "sha256": "c6873591a3b3ce33f34c9f9604d5e22aa364aa767c921bab8e2318744dd7f106",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "ggjQ5LN-99s",
+      "file": "ggjQ5LN-99s.jpg",
+      "source": "https://img.youtube.com/vi/ggjQ5LN-99s/hqdefault.jpg",
+      "bytes": 27358,
+      "sha256": "d17f949b8c59edaa5cb189309ba1ac91f502c40a33ad79e4761afa16026f41e2",
+      "fetched": "2026-12-02T23:06:07Z"
+    },
+    {
+      "id": "mdsfK2o74C4",
+      "file": "mdsfK2o74C4.jpg",
+      "source": "https://img.youtube.com/vi/mdsfK2o74C4/hqdefault.jpg",
+      "bytes": 24243,
+      "sha256": "6a19d075f4ea680e7969e1cc4f0875c4861a1f8e2888c8ae4c931aefd89537b0",
+      "fetched": "2026-12-02T23:06:07Z"
+    }
+  ]
+}
