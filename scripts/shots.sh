@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs inside the container (./scripts/site shots [legacy]). Takes a desktop (1440x900)
-# and a phone-width (390x844) screenshot of each page.
+# and a phone-width (390x844) screenshot of each page, in the light and the dark theme,
+# named <desktop|phone>-<light|dark>-<page>.png.
 #   sh scripts/shots.sh          build the Astro site, serve dist/, write shots/
 #   sh scripts/shots.sh legacy   build and start the old Next.js site, write shots/legacy/
 set -eu
@@ -43,13 +44,40 @@ esac
 
 wait_for "$PREFIX/" /tmp/server.log
 mkdir -p "$OUT"
+
+# Theme: both sites pick the theme in the same inline head script. With nothing saved
+# under the lucy-studio-theme localStorage key, it follows prefers-color-scheme. Each
+# Chromium run gets a new empty profile (--user-data-dir), so forcing the color scheme decides
+# the theme for both sites with no page script: --force-dark-mode reports "dark", and
+# without it headless Chromium reports "light".
+# Motion: --force-prefers-reduced-motion makes the shared CSS turn animations off, so
+# the shots do not depend on when Chromium captures the frame.
+same=0
+pairs=$(mktemp)
+trap 'rm -f "$pairs"; [ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null || true' EXIT
 echo "$PAGES" | while read -r name path; do
   [ -n "$name" ] || continue
   for size in desktop:1440,900 phone:390,844; do
     label=${size%%:*}; wh=${size#*:}
-    chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-      --window-size="$wh" --screenshot="$OUT/$label-$name.png" "$PREFIX$path" >/dev/null 2>&1
+    for theme in light dark; do
+      dark_flag=""
+      [ "$theme" = dark ] && dark_flag=--force-dark-mode
+      profile=$(mktemp -d)
+      # $dark_flag is unquoted on purpose: when empty it must add no argument.
+      # shellcheck disable=SC2086
+      chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
+        --user-data-dir="$profile" --force-prefers-reduced-motion $dark_flag \
+        --window-size="$wh" --screenshot="$OUT/$label-$theme-$name.png" "$PREFIX$path" >/dev/null 2>&1
+      rm -rf "$profile"
+    done
+    echo "$OUT/$label-light-$name.png $OUT/$label-dark-$name.png" >> "$pairs"
   done
   echo "shots: $name"
 done
+
+# Identical light and dark files mean the color scheme was not forced.
+while read -r light dark; do
+  if cmp -s "$light" "$dark"; then echo "shots: $light and $dark are identical"; same=$((same+1)); fi
+done < "$pairs"
+if [ "$same" -gt 0 ]; then echo "shots: $same light/dark pairs are identical; the theme was not applied"; exit 1; fi
 echo "shots: done, files in $OUT/"
