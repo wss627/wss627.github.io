@@ -1,20 +1,172 @@
 ---
-// Placeholder until the pages are ported from the Next.js site in app/.
-const home = import.meta.env.BASE_URL;
+// Static port of app/page.js. Class names and DOM structure match the Next.js page so
+// the shared CSS in app/ applies unchanged. Client components are Phase 3 placeholders.
+// Without Supabase the CMS project list is empty, so only app/data.js content renders.
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import {
+  education,
+  email,
+  experience,
+  facebookUrl,
+  instagramUrl,
+  linkedinUrl,
+  portfolioCategories,
+  skillGroups,
+  youtubeUrl,
+} from '../../app/data.js';
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LUCY PORTFOLIO</title>
-  </head>
-  <body>
-    <main>
-      <h1>LUCY PORTFOLIO</h1>
-      <p>The Astro version of this site is being built.</p>
-      <p><a href={home}>Home</a></p>
+<Base>
+  <div class="page-shell min-h-screen">
+    <Header />
+    <main id="main-content">
+      <section class="hero" id="home">
+        <!-- Phase 3: HeroWallStage (wraps the hero copy, which includes CvDownloadLink) -->
+        <div class="hero-bottom">
+          <span>Good ideas, made clear.</span>
+          <a href="#about">Scroll to explore <span class="scroll-dot" aria-hidden="true">↓</span></a>
+        </div>
+      </section>
+
+      <section class="section work" id="work">
+        <div class="work-heading">
+          <div>
+            <p class="eyebrow">Portfolio / Multidisciplinary work</p>
+            <div class="section-heading"><span class="section-number">01</span><h2>Selected<br /><em>works.</em></h2></div>
+          </div>
+          <div class="work-summary">
+            <p>Visual identities, graphic design, campaigns, social content and video, brought together in one creative practice.</p>
+            <span class="portfolio-disciplines">{portfolioCategories.map((category) => category.label).join(' / ')}</span>
+          </div>
+        </div>
+        <!-- Phase 3: PortfolioGrid (inside Suspense) -->
+      </section>
+
+      <section class="section about" id="about">
+        <!-- Phase 3: AboutWorldMap -->
+        <div class="section-top">
+          <p class="eyebrow">About Me</p>
+          <div class="section-heading"><span class="section-number">02</span><h2>Ideas across<br /><em>disciplines.</em></h2></div>
+        </div>
+        <div class="about-body">
+          <figure class="about-portrait">
+            <div class="about-portrait-frame">
+              <img
+                src={`${base}about-portrait.jpg`}
+                alt="Shao Shiuan (Lucy) Wang outdoors beside a waterfall"
+                width="1179"
+                height="1212"
+                loading="lazy"
+              />
+              <details class="about-role-disclosure">
+                <summary aria-label="Show Lucy’s four professional roles"><span aria-hidden="true">+</span></summary>
+                <div class="about-role-popover"><span>Areas of expertise</span><ul><li>Graphic Designer</li><li>Content Creator</li><li>Social Media Executive</li><li>Digital Marketing</li></ul></div>
+              </details>
+            </div>
+            <figcaption>Shao Shiuan (Lucy) Wang</figcaption>
+          </figure>
+          <div class="about-text">
+            <p class="about-origin"><span>Taiwan roots.</span><span>Ireland based.</span><span>Ideas in motion.</span></p>
+            <p class="about-coordinates">Dublin, Ireland / 53.35° N · 6.26° W</p>
+            <p class="large-copy">I’m Shao Shiuan Wang, also known as Lucy.</p>
+            <p>I’m an independent multidisciplinary creative based in Dublin, Ireland. My work connects graphic design and visual identity with content creation, video production, social media management, and digital marketing.</p>
+            <p>I studied Art and Design in Taiwan, completed an exchange in Quebec, and have worked with teams and clients across Taiwan, Canada, and the United States.</p>
+            <p>I’m currently studying a postgraduate diploma in Management and Marketing at TU Dublin (TUD), building on years of hands-on creative work.</p>
+            <a class="text-link" href={linkedinUrl} target="_blank" rel="noreferrer">Connect on LinkedIn <span aria-hidden="true" class="arrow">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section experience" id="experience">
+        <div class="section-top">
+          <p class="eyebrow">Professional experience</p>
+          <div class="section-heading"><span class="section-number">03</span><h2>Different places.<br /><em>One practice.</em></h2></div>
+        </div>
+        <div class="experience-list">
+          {experience.map((item) => (
+            <article class="experience-row">
+              <span class="exp-date">{item.dates}</span>
+              <div><h3>{item.role}</h3><p class="exp-place">{item.company}</p></div>
+              <p class="exp-desc">{item.location}</p>
+            </article>
+          ))}
+        </div>
+        <div class="additional-experience"><span>Additional Ireland experience</span><strong>Bookseller / Kilmainham Gaol, Dublin</strong><span>Dublin / Sep 2023 - Feb 2026</span></div>
+      </section>
+
+      <section class="section education" id="education">
+        <div class="section-top">
+          <p class="eyebrow">Education</p>
+          <div class="section-heading"><span class="section-number">04</span><h2>Learning<br /><em>in motion.</em></h2></div>
+        </div>
+        <div class="education-list">
+          {education.map((item) => (
+            <article class="education-row">
+              <span class="education-date">{item.dates}</span>
+              <div><h3>{item.qualification}</h3><p>{item.school}</p></div>
+              <span class="education-note">{item.note}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="section skills" id="skills">
+        <div class="section-top">
+          <p class="eyebrow">Tools &amp; skills</p>
+          <div class="section-heading"><span class="section-number">05</span><h2>A versatile<br /><em>toolkit.</em></h2></div>
+        </div>
+        <div class="skills-body">
+          {skillGroups.map((group, index) => (
+            <div class="skill"><span>0{index + 1}</span><strong>{group.title}</strong><p>{group.tools}</p></div>
+          ))}
+        </div>
+      </section>
+
+      <section class="content-band" id="creator">
+        <div class="content-mark" aria-hidden="true">↗</div>
+        <div>
+          <p class="eyebrow">Creator work</p>
+          <h2>Stories<br />that <em>travel.</em></h2>
+          <p>I founded and produce <span translate="no">Lucy Heading to The World</span>, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.</p>
+          <div class="social-links">
+            <!-- Phase 3: "Watch my videos" gets href="/youtube/" when that page is ported -->
+            <a>Watch my videos <span aria-hidden="true" class="arrow">→</span></a>
+            <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <span aria-hidden="true" class="arrow">↗</span></a>
+            <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <span aria-hidden="true" class="arrow">↗</span></a>
+            <a href={facebookUrl} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true" class="arrow">↗</span></a>
+          </div>
+        </div>
+        <div class="content-stat"><span>YouTube audience</span><strong>9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong>7M+</strong><span>Views on one Instagram Reel</span></div>
+      </section>
     </main>
-  </body>
-</html>
+
+    <footer class="contact" id="contact">
+      <p class="eyebrow">Based in Dublin / Open to design and content roles</p>
+      <div class="contact-hero-row">
+        <h2>Let’s make<br /><em>it matter.</em></h2>
+        <a class="contact-email" href={`mailto:${email}`}>
+          <span class="contact-pulse-dot" aria-hidden="true"></span>
+          {email} <span aria-hidden="true" class="arrow">↗</span>
+        </a>
+      </div>
+      <div class="contact-bottom">
+        <!-- Phase 3: CvDownloadLink (resume-link) -->
+        <div class="footer-social">
+          <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true" class="arrow">↗</span></a>
+          <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <span aria-hidden="true" class="arrow">↗</span></a>
+          <a href="#home">Top <span aria-hidden="true" class="arrow">↑</span></a>
+        </div>
+        <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved.</p>
+      </div>
+      <p class="copyright-notice">
+        All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission.
+        <br />
+        Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+      </p>
+      <a class="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
+    </footer>
+  </div>
+</Base>

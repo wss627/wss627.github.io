@@ -1,0 +1,25 @@
+---
+// The site header from app/page.js (Header). `home` prefixes the in-page anchors, so
+// pages other than the home page can link back to its sections.
+interface Props {
+  home?: string;
+}
+const { home = '' } = Astro.props;
+---
+
+<header class="topbar">
+  <div class="brand-lockup">
+    <a class="wordmark" href={`${home}#home`} aria-label="LUCY PORTFOLIO home" translate="no">LUCY PORTFOLIO<span>®</span></a>
+    <span class="brand-owner">Creative &amp; Digital Portfolio</span>
+  </div>
+  <nav aria-label="Main navigation">
+    <a href={`${home}#work`}>Work</a>
+    <!-- Phase 3: Videos link gets href="/youtube/" when that page is ported -->
+    <a>Videos</a>
+    <a href={`${home}#about`}>About</a>
+    <a href={`${home}#experience`}>Experience</a>
+    <a href={`${home}#education`}>Education</a>
+    <a href={`${home}#contact`}>Contact <span aria-hidden="true" class="arrow">→</span></a>
+    <!-- Phase 3: ThemeSwitcher -->
+  </nav>
+</header>
