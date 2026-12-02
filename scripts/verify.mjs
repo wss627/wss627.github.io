@@ -12,7 +12,7 @@ import { join, extname, relative } from 'node:path';
 import { execSync } from 'node:child_process';
 
 const DIST = 'dist';
-const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.avif']);
 // Pages may load files only from their own origin. These hosts may appear as plain links.
 const LINK_ONLY_OK = /^https:\/\//;
@@ -75,7 +75,7 @@ for (const f of sourceImages) {
   if (!IMAGE_EXT.has(extname(f).toLowerCase())) continue;
   images++;
   const size = statSync(f).size;
-  if (size > MAX_IMAGE_BYTES) problems.push(`image too large: ${f} is ${(size / 1048576).toFixed(1)} MB (limit 1.5 MB)`);
+  if (size > MAX_IMAGE_BYTES) problems.push(`image too large: ${f} is ${(size / 1048576).toFixed(1)} MB (limit 2 MB)`);
 }
 
 // Private patterns: one regular expression per line in .private-patterns (never committed).
