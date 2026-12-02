@@ -29,8 +29,8 @@ const {
 
 // Copied verbatim from app/layout.js. It sets data-theme before first paint.
 const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-theme");const theme=saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=theme;const color=theme==="light"?"#F5F0E8":"#090B10";let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta);}meta.content=color;}catch{document.documentElement.dataset.theme="dark";}})();`;
-// layout.js also preconnects to img.youtube.com. That is left out on purpose: the
-// Astro site loads nothing from other origins, and Phase 3 makes the thumbnails local.
+// layout.js also preconnects to the YouTube thumbnail host. That is left out on purpose:
+// the Astro site loads nothing from other origins, and the thumbnails are local files.
 ---
 
 <!doctype html>
@@ -46,7 +46,79 @@ const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <!-- Phase 3: StickyHeaderController -->
+    <script>
+      // Port of app/sticky-header-controller.js: the same data-header-hidden attribute on
+      // <html>, thresholds and passive listeners. The React version ran once after mount
+      // and never unmounted, so its cleanup function has no counterpart here.
+      const TOP_REVEAL_OFFSET = 72;
+      const SCROLL_DELTA_THRESHOLD = 3;
+      const SCROLL_IDLE_MS = 220;
+
+      const root = document.documentElement;
+      let lastY = Math.max(0, window.scrollY);
+      let idleTimer: number | null = null;
+
+      const showHeader = () => {
+        if (root.dataset.headerHidden) {
+          delete root.dataset.headerHidden;
+        }
+      };
+
+      const hideHeader = () => {
+        if (root.dataset.headerHidden !== 'true') {
+          root.dataset.headerHidden = 'true';
+        }
+      };
+
+      const scheduleReveal = () => {
+        if (idleTimer !== null) {
+          window.clearTimeout(idleTimer);
+        }
+        idleTimer = window.setTimeout(() => {
+          idleTimer = null;
+          showHeader();
+        }, SCROLL_IDLE_MS);
+      };
+
+      const onScroll = () => {
+        const currentY = Math.max(0, window.scrollY);
+        const delta = currentY - lastY;
+        lastY = currentY;
+
+        if (currentY <= TOP_REVEAL_OFFSET) {
+          if (idleTimer !== null) {
+            window.clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+          showHeader();
+          return;
+        }
+
+        if (delta > SCROLL_DELTA_THRESHOLD) {
+          hideHeader();
+          scheduleReveal();
+        } else if (delta < -SCROLL_DELTA_THRESHOLD) {
+          if (idleTimer !== null) {
+            window.clearTimeout(idleTimer);
+            idleTimer = null;
+          }
+          showHeader();
+        } else if (root.dataset.headerHidden === 'true') {
+          scheduleReveal();
+        }
+      };
+
+      const onScrollEnd = () => {
+        if (idleTimer !== null) {
+          window.clearTimeout(idleTimer);
+          idleTimer = null;
+        }
+        showHeader();
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('scrollend', onScrollEnd, { passive: true });
+    </script>
     <slot />
   </body>
 </html>
