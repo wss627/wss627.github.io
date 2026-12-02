@@ -187,7 +187,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
       const slug = params.get("project");
       setSelectedProject(slug ? projects.find((item) => item.slug === slug && !item.cms && !item.url) || null : null);
     };
-    // Initial state from the URL (useSearchParams in the Next version). It does not change
+    // Initial state from the URL (the search params hook in the Next version). It does not change
     // the URL, the same as the Next version on first load.
     handlePopState();
     window.addEventListener("popstate", handlePopState);

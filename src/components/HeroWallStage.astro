@@ -35,7 +35,7 @@ const lanes = wallColumns.map((column, columnIndex) => ({
         }`,
         style: project.cover_bg ? `background:${project.cover_bg}` : undefined,
         imgStyle: project.cover_position ? `object-position:${project.cover_position}` : undefined,
-        // next/link became a plain <a>. Routes not ported yet get no href (see routes.js).
+        // The Next.js Link became a plain <a>. Routes not ported yet get no href (see routes.js).
         href: targetHref.startsWith('/') ? pageHref(targetHref) : targetHref,
         ariaLabel: copy ? undefined : `Explore ${project.title}`,
         dims,

@@ -1,6 +1,6 @@
 ---
 // Port of app/layout.js. Shared CSS and data stay in app/ until the Next.js app retires.
-// Fonts: self-hosted Fontsource files (latin subset), the same weights next/font loaded.
+// Fonts: self-hosted Fontsource files (latin subset), the same weights the Next.js font loader used.
 import '@fontsource/space-grotesk/latin-400.css';
 import '@fontsource/space-grotesk/latin-500.css';
 import '@fontsource/space-grotesk/latin-600.css';
@@ -124,7 +124,7 @@ const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-
 </html>
 
 <style is:global>
-  /* next/font set these through a class on <html>. */
+  /* The Next.js font loader set these through a class on <html>. */
   :root {
     --font-sans: 'Space Grotesk';
     --font-display: 'Plus Jakarta Sans';

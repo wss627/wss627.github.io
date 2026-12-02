@@ -1,5 +1,5 @@
-// Local YouTube thumbnails (src/assets/youtube/<id>.jpg), so built pages load nothing
-// from img.youtube.com. Call thumbFor() from .astro files only: islands get the URLs as
+// Local YouTube thumbnails (src/assets/youtube/<id>.jpg), so built pages load no
+// thumbnail from YouTube. Call thumbFor() from .astro files only: islands get the URLs as
 // a plain { [id]: url } prop and never call import.meta.glob themselves.
 const files = import.meta.glob('../assets/youtube/*.jpg', { eager: true, import: 'default' });
 
