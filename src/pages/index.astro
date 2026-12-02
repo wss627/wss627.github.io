@@ -1,9 +1,17 @@
 ---
-// Static port of app/page.js. Class names and DOM structure match the Next.js page so
-// the shared CSS in app/ applies unchanged. Client components are Phase 3 placeholders.
-// Without Supabase the CMS project list is empty, so only app/data.js content renders.
+// Port of app/page.js. Class names and DOM structure match the Next.js page so the shared
+// CSS in app/ applies unchanged. Without Supabase the CMS project list is empty, so only
+// app/data.js content renders.
+// Islands: PortfolioGrid uses client:load, not client:visible, because a ?project= deep link
+// must open its modal on page load, before the user scrolls down to the grid.
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
+import HeroWallStage from '../components/HeroWallStage.astro';
+import AboutWorldMap from '../components/AboutWorldMap.astro';
+import CvDownloadLink from '../islands/cv-download-link.jsx';
+import PortfolioGrid from '../islands/portfolio-grid.jsx';
+import { heroWall, workProjects, collabViewCounts } from '../lib/home.js';
+import { thumbsFor } from '../lib/youtube-thumbs.js';
 import {
   education,
   email,
@@ -13,8 +21,12 @@ import {
   linkedinUrl,
   portfolioCategories,
   skillGroups,
+  youtubeFeaturedVideos,
   youtubeUrl,
 } from '../../app/data.js';
+
+const { wallColumns, totalProjects } = heroWall();
+const youtubeThumbs = thumbsFor(youtubeFeaturedVideos.map((video) => video.id));
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -24,7 +36,19 @@ const base = import.meta.env.BASE_URL;
     <Header />
     <main id="main-content">
       <section class="hero" id="home">
-        <!-- Phase 3: HeroWallStage (wraps the hero copy, which includes CvDownloadLink) -->
+        <HeroWallStage wallColumns={wallColumns} totalProjects={totalProjects}>
+          <div class="hero-copy">
+            <p class="eyebrow">Creative &amp; Digital Portfolio / Based in Ireland</p>
+            <h1>Hi, I’m<br /><em>Lucy.</em></h1>
+            <p class="hero-manifesto">I create.<br />I design.<br />I connect.</p>
+            <p class="hero-name">Shao Shiuan (Lucy) Wang</p>
+            <p class="hero-intro">An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.</p>
+            <div class="hero-actions">
+              <a class="text-link" href="#work">Explore selected work <span aria-hidden="true" class="arrow">→</span></a>
+              <CvDownloadLink client:visible className="text-link" label="Download CV" />
+            </div>
+          </div>
+        </HeroWallStage>
         <div class="hero-bottom">
           <span>Good ideas, made clear.</span>
           <a href="#about">Scroll to explore <span class="scroll-dot" aria-hidden="true">↓</span></a>
@@ -42,11 +66,11 @@ const base = import.meta.env.BASE_URL;
             <span class="portfolio-disciplines">{portfolioCategories.map((category) => category.label).join(' / ')}</span>
           </div>
         </div>
-        <!-- Phase 3: PortfolioGrid (inside Suspense) -->
+        <PortfolioGrid client:load projects={workProjects()} collabViewCounts={collabViewCounts()} youtubeThumbs={youtubeThumbs} />
       </section>
 
       <section class="section about" id="about">
-        <!-- Phase 3: AboutWorldMap -->
+        <AboutWorldMap />
         <div class="section-top">
           <p class="eyebrow">About Me</p>
           <div class="section-heading"><span class="section-number">02</span><h2>Ideas across<br /><em>disciplines.</em></h2></div>
@@ -153,7 +177,7 @@ const base = import.meta.env.BASE_URL;
         </a>
       </div>
       <div class="contact-bottom">
-        <!-- Phase 3: CvDownloadLink (resume-link) -->
+        <CvDownloadLink client:visible className="resume-link" label="Download CV" note="PDF / Updated 2026" />
         <div class="footer-social">
           <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true" class="arrow">↗</span></a>
           <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube <span aria-hidden="true" class="arrow">↗</span></a>
