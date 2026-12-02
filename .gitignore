@@ -3,3 +3,7 @@ node_modules/
 work/
 .DS_Store
 .env*.local
+dist/
+.astro/
+shots/
+.private-patterns
