@@ -1,0 +1,61 @@
+---
+// Port of app/layout.js. Shared CSS and data stay in app/ until the Next.js app retires.
+// Fonts: self-hosted Fontsource files (latin subset), the same weights next/font loaded.
+import '@fontsource/space-grotesk/latin-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-600.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-400.css';
+import '@fontsource/plus-jakarta-sans/latin-500.css';
+import '@fontsource/plus-jakarta-sans/latin-600.css';
+import '@fontsource/plus-jakarta-sans/latin-700.css';
+import '@fontsource/plus-jakarta-sans/latin-800.css';
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
+import '../../app/globals.css';
+import '../../app/dark-theme.css';
+import '../../app/portfolio-theme.css';
+import '../../app/theme-colors.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Lucy Wang | LUCY PORTFOLIO® – Creative Portfolio',
+  description = 'Creative & digital portfolio of Shao Shiuan Wang (Lucy), an independent multidisciplinary creative based in Dublin, Ireland.',
+} = Astro.props;
+
+// Copied verbatim from app/layout.js. It sets data-theme before first paint.
+const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-theme");const theme=saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=theme;const color=theme==="light"?"#F5F0E8":"#090B10";let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta);}meta.content=color;}catch{document.documentElement.dataset.theme="dark";}})();`;
+// layout.js also preconnects to img.youtube.com. That is left out on purpose: the
+// Astro site loads nothing from other origins, and Phase 3 makes the thumbnails local.
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline set:html={themeBootstrap} />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F0E8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090B10" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <!-- Phase 3: StickyHeaderController -->
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* next/font set these through a class on <html>. */
+  :root {
+    --font-sans: 'Space Grotesk';
+    --font-display: 'Plus Jakarta Sans';
+    --font-mono: 'DM Mono';
+  }
+</style>
