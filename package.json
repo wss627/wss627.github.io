@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify": "astro build && node scripts/verify.mjs",
+    "legacy:dev": "next dev",
+    "legacy:build": "next build",
+    "legacy:start": "next start"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
