@@ -1,0 +1,72 @@
+name: Deploy to GitHub Pages
+
+# Builds the Astro site and publishes dist/ to GitHub Pages.
+# - push to main: publish the new commit.
+# - schedule: rebuild once a day so the YouTube view counts stay current. The counts are
+#   fetched inside the runner and never committed back, so this workflow needs no write
+#   access to the repository.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Same base image and digest as container/Dockerfile.
+  NODE_IMAGE: node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Private patterns
+        env:
+          PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
+        run: |
+          if [ -n "$PRIVATE_PATTERNS" ]; then
+            printf '%s\n' "$PRIVATE_PATTERNS" > .private-patterns
+            echo "private patterns: $(grep -cvE '^[[:space:]]*(#|$)' .private-patterns) lines"
+          else
+            echo "::warning::secret PRIVATE_PATTERNS is not set; verify skips the private-pattern check"
+          fi
+
+      - name: Refresh YouTube counts, build and verify
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e ASTRO_TELEMETRY_DISABLED=1 -e npm_config_update_notifier=false \
+            -v "$PWD":/site -w /site "$NODE_IMAGE" sh scripts/ci-build.sh
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
