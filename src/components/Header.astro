@@ -2,6 +2,7 @@
 // The site header from app/page.js (Header). `home` prefixes the in-page anchors, so
 // pages other than the home page can link back to its sections.
 import ThemeSwitcher from '../islands/theme-switcher.jsx';
+import { pageHref } from '../lib/routes.js';
 
 interface Props {
   home?: string;
@@ -16,8 +17,7 @@ const { home = '' } = Astro.props;
   </div>
   <nav aria-label="Main navigation">
     <a href={`${home}#work`}>Work</a>
-    <!-- Phase 3: Videos link gets href="/youtube/" when that page is ported -->
-    <a>Videos</a>
+    <a href={pageHref('/youtube')}>Videos</a>
     <a href={`${home}#about`}>About</a>
     <a href={`${home}#experience`}>Experience</a>
     <a href={`${home}#education`}>Education</a>

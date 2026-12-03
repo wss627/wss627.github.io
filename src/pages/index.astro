@@ -13,6 +13,7 @@ import AboutWorldMap from '../components/AboutWorldMap.astro';
 import CvDownloadLink from '../islands/cv-download-link.jsx';
 import PortfolioGrid from '../islands/portfolio-grid.jsx';
 import { heroWall, workProjects, collabViewCounts } from '../lib/home.js';
+import { pageHref } from '../lib/routes.js';
 import { thumbsFor } from '../lib/youtube-thumbs.js';
 import {
   education,
@@ -158,8 +159,7 @@ const base = import.meta.env.BASE_URL;
           <h2>Stories<br />that <em>travel.</em></h2>
           <p>I founded and produce <span translate="no">Lucy Heading to The World</span>, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.</p>
           <div class="social-links">
-            <!-- Phase 3: "Watch my videos" gets href="/youtube/" when that page is ported -->
-            <a>Watch my videos <span aria-hidden="true" class="arrow">→</span></a>
+            <a href={pageHref('/youtube')}>Watch my videos <span aria-hidden="true" class="arrow">→</span></a>
             <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <span aria-hidden="true" class="arrow">↗</span></a>
             <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <span aria-hidden="true" class="arrow">↗</span></a>
             <a href={facebookUrl} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true" class="arrow">↗</span></a>

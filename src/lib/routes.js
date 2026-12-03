@@ -1,8 +1,8 @@
-// Internal page links for .astro files and islands. Pages of the Next.js app that are not
-// ported yet are Phase 3b placeholders: their links render as <a> without href (the same
-// placeholder Phase 2 uses for "Videos"), so dist/ has no broken links. Delete a path from
-// PENDING when its page is ported.
-const PENDING = new Set(['/youtube', '/brand-collaborations']);
+// Internal page links for .astro files and islands. A path of the Next.js app that has no
+// page here yet goes in PENDING: its links render as <a> without href, so dist/ has no
+// broken links. Delete the path from PENDING when its page is ported. Every page is
+// ported, so the set is empty.
+const PENDING = new Set();
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
