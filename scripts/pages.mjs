@@ -5,6 +5,7 @@
 // slugs from app/data.js at run time, so they follow the data without edits here.
 // The project page is the home page modal deep link (/?project=), because /projects/<slug>
 // only exists with Supabase and renders a 404 without it.
+// Category shots end in #work, so the capture shows the filtered grid, not the hero.
 const mode = process.argv[2] || 'site';
 
 const first = (list) => (Array.isArray(list) && list.length ? list[0].slug : '');
@@ -16,7 +17,7 @@ async function addDeepLinks(pages, home) {
   if (slug) pages.push([`project-${slug}`, `${home}?project=${encodeURIComponent(slug)}`]);
   else console.error('pages: app/data.js has no projects; skipping the project modal');
   const category = first(portfolioCategories);
-  if (category) pages.push([`category-${category}`, `${home}?category=${encodeURIComponent(category)}`]);
+  if (category) pages.push([`category-${category}`, `${home}?category=${encodeURIComponent(category)}#work`]);
   else console.error('pages: app/data.js has no portfolioCategories; skipping the category filter');
   return pages;
 }
