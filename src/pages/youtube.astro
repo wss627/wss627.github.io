@@ -8,10 +8,10 @@
 import Base from '../layouts/Base.astro';
 import ThemeSwitcher from '../islands/theme-switcher.jsx';
 import { thumbFor } from '../lib/youtube-thumbs.js';
+import { youtubeUpdatedIso } from '../lib/youtube-data.js';
 import {
   getImageDimensions,
   youtubeFeaturedVideos,
-  youtubeLastUpdatedIso,
   youtubeLatestVideos,
   youtubeUrl,
 } from '../../app/data.js';
@@ -80,7 +80,7 @@ const base = import.meta.env.BASE_URL;
       </section>
       <section class="youtube-featured youtube-latest" aria-label="Latest six public videos from Lucy’s YouTube channel">
         <div class="youtube-section-heading">
-          <p class="cms-kicker">LATEST UPLOADS / UPDATED {formatIsoDate(youtubeLastUpdatedIso)}</p>
+          <p class="cms-kicker">LATEST UPLOADS / UPDATED {formatIsoDate(youtubeUpdatedIso())}</p>
           <h2>Latest Videos</h2>
         </div>
         <div class="youtube-featured-grid youtube-latest-grid">

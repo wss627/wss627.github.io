@@ -3,6 +3,7 @@
 // the code keeps the same steps so the result matches what the Next.js page renders
 // without Supabase.
 import { featuredBrandCollaborations, projects } from '../../app/data.js';
+import { viewCountFor } from './youtube-data.js';
 
 const cmsProjects = [];
 
@@ -136,11 +137,9 @@ export function workProjects() {
 }
 
 // resolveBrandCollabViewCounts() without the network, for the home page grid and the
-// /brand-collaborations wall: every count is the data.js value,
-// the fallback the Next.js page used when YouTube could not be reached. Phase 4 fills
-// these at build time.
+// /brand-collaborations wall: YouTube counts come from src/data/youtube.json (written by
+// scripts/refresh-youtube.mjs); any id it lacks, and every non-YouTube link, keeps the
+// data.js value, the fallback the Next.js page used when YouTube could not be reached.
 export function collabViewCounts() {
-  return Object.fromEntries(
-    featuredBrandCollaborations.map((item) => [item.url, Number.isFinite(Number(item.view_count)) ? Number(item.view_count) : null])
-  );
+  return Object.fromEntries(featuredBrandCollaborations.map((item) => [item.url, viewCountFor(item.url, item.view_count)]));
 }
