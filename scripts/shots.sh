@@ -52,6 +52,8 @@ mkdir -p "$OUT"
 # without it headless Chromium reports "light".
 # Motion: --force-prefers-reduced-motion makes the shared CSS turn animations off, so
 # the shots do not depend on when Chromium captures the frame.
+# Timing: --virtual-time-budget=5000 lets page scripts run before the capture (island
+# hydration, the ?project= and ?category= deep links), so both sites are shot settled.
 same=0
 pairs=$(mktemp)
 trap 'rm -f "$pairs"; [ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null || true' EXIT
@@ -66,7 +68,7 @@ echo "$PAGES" | while read -r name path; do
       # $dark_flag is unquoted on purpose: when empty it must add no argument.
       # shellcheck disable=SC2086
       chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
-        --user-data-dir="$profile" --force-prefers-reduced-motion $dark_flag \
+        --user-data-dir="$profile" --force-prefers-reduced-motion --virtual-time-budget=5000 $dark_flag \
         --window-size="$wh" --screenshot="$OUT/$label-$theme-$name.png" "$PREFIX$path" >/dev/null 2>&1
       rm -rf "$profile"
     done
