@@ -135,7 +135,8 @@ export function workProjects() {
   return remainingLegacy;
 }
 
-// resolveBrandCollabViewCounts() without the network: every count is the data.js value,
+// resolveBrandCollabViewCounts() without the network, for the home page grid and the
+// /brand-collaborations wall: every count is the data.js value,
 // the fallback the Next.js page used when YouTube could not be reached. Phase 4 fills
 // these at build time.
 export function collabViewCounts() {

@@ -1,0 +1,134 @@
+---
+// Port of app/brand-collaborations/page.js. Class names, DOM structure, title and
+// description match the Next.js page so the shared CSS in app/ applies unchanged.
+// Without Supabase the CMS project list is [], so the wall is the app/data.js reels only.
+// The Next.js page also mapped CMS projects to /projects/<slug> cards; with no CMS
+// projects that branch never rendered, so it is left out.
+// Islands: ThemeSwitcher uses client:load. IdleSweepGrid and the ViewCounters use
+// client:visible: the static HTML already shows every count, and both only start their
+// motion once the wall is in view.
+import Base from '../layouts/Base.astro';
+import ThemeSwitcher from '../islands/theme-switcher.jsx';
+import IdleSweepGrid from '../islands/idle-sweep-grid.jsx';
+import ViewCounter from '../islands/view-counter.jsx';
+import { collabViewCounts } from '../lib/home.js';
+import { pageHref } from '../lib/routes.js';
+import { featuredBrandCollaborations, getImageDimensions } from '../../app/data.js';
+
+function isYouTubeUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === 'youtu.be' || parsed.hostname.endsWith('youtube.com');
+  } catch {
+    return false;
+  }
+}
+
+const viewCounts = collabViewCounts();
+const wallItems = featuredBrandCollaborations.map((reel) => {
+  const isYouTube = isYouTubeUrl(reel.url);
+  return {
+    ...reel,
+    href: reel.url,
+    isYouTube,
+    view_count: viewCounts[reel.url] ?? reel.view_count ?? null,
+    label: `${reel.title}${isYouTube ? ' — Watch video on YouTube' : ' — Open Reel on Instagram'}`,
+    dims: reel.cover_url ? getImageDimensions(reel.cover_url, { width: 1000, height: 1000 }) : null,
+  };
+});
+const nextCollabNumber = String(wallItems.length + 1).padStart(2, '0');
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Base
+  title="Brand Collaborations | LUCY PORTFOLIO® — Lucy Wang"
+  description="Selected brand collaboration projects by Shao Shiuan (Lucy) Wang."
+>
+  <div class="page-shell collab-page">
+    <header class="cms-header">
+      <a class="cms-brand" href={base} translate="no">LUCY PORTFOLIO<sup>®</sup></a>
+      <nav class="youtube-nav" aria-label="Main navigation">
+        <a href={`${base}#work`}>Selected work</a>
+        <a href={pageHref('/youtube')}>Video &amp; YouTube</a>
+        <a href={`${base}#about`}>About</a>
+        <ThemeSwitcher client:load />
+      </nav>
+    </header>
+    <main id="main-content">
+      <section class="collab-hero">
+        <p class="eyebrow">Selected work / Brand collaborations</p>
+        <h1>Made<br /><em>together.</em></h1>
+        <p class="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
+      </section>
+
+      <section class="collab-featured" aria-label="Brand collaboration cover gallery">
+        <div class="collab-featured-heading">
+          <p class="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
+          <h2><span class="collab-featured-accent">Reels</span><br /><em>in motion.</em></h2>
+        </div>
+        <IdleSweepGrid client:visible className="collab-wall" itemSelector=".collab-wall-item:not(.collab-wall-empty)">
+          {wallItems.map((item, index) => (
+            <article class="collab-wall-item">
+              <a class="collab-wall-card" href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
+                <div class="collab-wall-media">
+                  {item.cover_url ? (
+                    <img
+                      style={item.cover_position ? `object-position:${item.cover_position}` : undefined}
+                      src={item.cover_url}
+                      alt={`${item.title} cover`}
+                      width={item.dims.width}
+                      height={item.dims.height}
+                      loading={index < 4 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : undefined}
+                    />
+                  ) : (
+                    <div class="collab-wall-placeholder"><span>REEL / {item.brand}</span><strong>{item.title}</strong></div>
+                  )}
+                  <span class="collab-wall-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="collab-wall-play" aria-hidden="true">↗</span>
+                  <div class="collab-wall-overlay">
+                    <span class="collab-wall-brand">{item.brand}</span>
+                    <div>
+                      <ViewCounter client:visible count={item.view_count} />
+                      <small>VIEWS</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="collab-wall-caption">
+                  <h3>{item.title}</h3>
+                  <span>{item.isYouTube ? 'WATCH VIDEO ' : 'OPEN REEL '}<span aria-hidden="true">↗</span></span>
+                </div>
+              </a>
+            </article>
+          ))}
+          <article class="collab-wall-item collab-wall-empty" aria-label="Open for future brand collaborations">
+            <a
+              class="collab-wall-card collab-wall-empty-card"
+              href={`${base}#contact`}
+              aria-label="Your brand could be next — Get in touch to collaborate"
+            >
+              <div class="collab-wall-media collab-wall-empty-media">
+                <span class="collab-wall-index">{nextCollabNumber}</span>
+                <span class="collab-wall-empty-plus" aria-hidden="true">+</span>
+                <div class="collab-wall-overlay">
+                  <span class="collab-wall-brand">NEXT COLLABORATION</span>
+                  <span class="collab-wall-empty-label">OPEN FOR PARTNERSHIPS</span>
+                </div>
+              </div>
+              <div class="collab-wall-caption">
+                <h3>Your Brand Could Be Next</h3>
+                <span>LET’S COLLABORATE <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          </article>
+        </IdleSweepGrid>
+      </section>
+    </main>
+
+    <footer class="youtube-footer">
+      <a class="text-link" href={`${base}#work`}><span aria-hidden="true">←</span> Back to all selected work</a>
+      <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved. Brand logos &amp; trademarks belong to their respective owners and are shown for portfolio purposes only.</p>
+    </footer>
+  </div>
+</Base>
