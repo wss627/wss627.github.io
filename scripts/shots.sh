@@ -54,6 +54,10 @@ mkdir -p "$OUT"
 # the shots do not depend on when Chromium captures the frame.
 # Timing: --virtual-time-budget=5000 lets page scripts run before the capture (island
 # hydration, the ?project= and ?category= deep links), so both sites are shot settled.
+# Anchors: a path with a #fragment (the category shots end in #work) is shot by
+# scripts/shot-scroll.mjs instead. The CLI run captured those as one flat background
+# colour on both sites. That script launches Chromium with the same flags, loads the page
+# in real time, scrolls to the anchor in steps and captures over the DevTools protocol.
 same=0
 pairs=$(mktemp)
 trap 'rm -f "$pairs"; [ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null || true' EXIT
@@ -62,6 +66,13 @@ echo "$PAGES" | while read -r name path; do
   for size in desktop:1440,900 phone:390,844; do
     label=${size%%:*}; wh=${size#*:}
     for theme in light dark; do
+      shot="$OUT/$label-$theme-$name.png"
+      case "$path" in
+        *'#'*)
+          node scripts/shot-scroll.mjs "$PREFIX$path" "$shot" "$wh" "$theme"
+          continue
+          ;;
+      esac
       dark_flag=""
       [ "$theme" = dark ] && dark_flag=--force-dark-mode
       profile=$(mktemp -d)
@@ -69,7 +80,7 @@ echo "$PAGES" | while read -r name path; do
       # shellcheck disable=SC2086
       chromium --headless=new --no-sandbox --disable-gpu --hide-scrollbars --force-device-scale-factor=1 \
         --user-data-dir="$profile" --force-prefers-reduced-motion --virtual-time-budget=5000 $dark_flag \
-        --window-size="$wh" --screenshot="$OUT/$label-$theme-$name.png" "$PREFIX$path" >/dev/null 2>&1
+        --window-size="$wh" --screenshot="$shot" "$PREFIX$path" >/dev/null 2>&1
       rm -rf "$profile"
     done
     echo "$OUT/$label-light-$name.png $OUT/$label-dark-$name.png" >> "$pairs"
