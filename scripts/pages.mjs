@@ -27,6 +27,8 @@ async function site() {
   return addDeepLinks(
     [
       ['home', ''],
+      ['brand-collaborations', 'brand-collaborations/'],
+      ['youtube', 'youtube/'],
       ['404', 'this-page-does-not-exist/'], // any missing path is answered by 404.html
     ],
     ''
