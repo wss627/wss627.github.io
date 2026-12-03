@@ -37,6 +37,7 @@ cd <repo 資料夾>
 | `./scripts/site build` | 把 Astro 網站 build 到 `dist/` |
 | `./scripts/site preview` | 先 build，再用正式上線的 `site` 和 `base` 設定，在 http://127.0.0.1:4322 提供 `dist/` |
 | `./scripts/site verify` | 上線前的檢查：build 後檢查壞掉的內部連結、圖片、對外請求和個資字串。有問題就回傳 1 |
+| `./scripts/site refresh-youtube` | 抓 YouTube 觀看數寫進 `src/data/youtube.json`，並下載缺少的縮圖。需要網路，見下方「YouTube 觀看數」 |
 | `./scripts/site shots` | 幫 Astro 網站的每一頁截桌機寬（1440）和手機寬（390）的圖，淺色和深色各一張 |
 | `./scripts/site shots legacy` | 在同一個 container 裡 build 並啟動舊的 Next.js 網站，截一樣的圖，截完自動關掉 |
 | `./scripts/site legacy` | 跑舊的 Next.js 網站，網址 http://127.0.0.1:3000，按 Ctrl+C 停止。只在搬遷期間使用 |
@@ -47,6 +48,38 @@ cd <repo 資料夾>
 回傳值：`0` 代表成功，`1` 代表有檢查沒過，`2` 代表指令用錯或環境有問題（例如找不到 container engine）。
 
 `legacy` 和 `shots legacy` 跑舊網站時，不會帶 Supabase 的設定，所以只會顯示 `app/data.js` 裡的內容。
+
+## YouTube 觀看數
+
+build 本身從不連網，只讀 repo 裡已經 commit 的檔案。要更新觀看數，另外跑：
+
+```sh
+./scripts/site refresh-youtube
+git diff src/data/youtube.json src/assets/youtube/
+```
+
+這個指令在 container 裡跑 `npm run youtube:refresh`（`scripts/refresh-youtube.mjs`），需要網路。它會：
+
+1. 從 `app/data.js` 找出所有 YouTube 影片 id，並列出來。
+2. 對網站有顯示觀看數的影片（`featuredBrandCollaborations` 裡的 YouTube 連結），一支一支抓 YouTube 的影片頁，每支最多等 10 秒，解析方式跟舊網站的 `lib/youtube.js` 一樣。
+3. `src/assets/youtube/` 裡沒有縮圖的 id，下載 `hqdefault.jpg`，確認是 JPEG 後存檔，並加進 `manifest.json`。
+
+`src/data/youtube.json` 的內容：
+
+```json
+{
+  "counts": {
+    "<影片 id>": { "fetched": "<第一次抓到這個數字的時間，ISO 格式；沒抓過是 null>", "views": 16481 }
+  },
+  "updated": "<最後一次有數字變動的日期，YYYY-MM-DD，/youtube 頁的 UPDATED 顯示這個>"
+}
+```
+
+- 某支影片抓失敗時，保留它上一次的數字，不會變成 0 或 null。
+- 數字都沒變時，檔案一個 byte 都不會動，所以每日排程沒有新數字就不會產生 commit。
+- 檔案裡沒有的影片，網站顯示 `app/data.js` 裡的 `view_count`。`updated` 沒有時，顯示 `youtubeLastUpdatedIso`。
+- 回傳值：`0` 至少抓到一個數字，或沒有要抓的影片；`3` 全部都抓失敗，檔案維持原樣；`2` 參數用錯。
+- 最後一行會印出摘要，例如 `refresh-youtube: 5 ok, 0 failed (kept previous), 0 new thumbnails, file unchanged`。
 
 ## 截圖放在哪裡
 
