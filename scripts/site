@@ -117,6 +117,9 @@ usage: ./scripts/site <verb>
   preview       build, then serve dist/ at http://127.0.0.1:4322 with the production
                 site and base (Ctrl+C to stop)
   verify        the gate: build, then links, images, outside requests, private patterns
+  refresh-youtube
+                fetch YouTube view counts into src/data/youtube.json and any missing
+                thumbnail into src/assets/youtube/ (needs network; the build never does)
   shots         desktop and phone screenshots of the Astro pages, into shots/
   shots legacy  the same for the old Next.js site, into shots/legacy/
   legacy        the old Next.js site at http://127.0.0.1:3000 (Ctrl+C to stop)
@@ -126,7 +129,8 @@ usage: ./scripts/site <verb>
 
 node_modules lives in the container volume portfolio-nm-<hash of this folder's path>.
 Set SITE_DRYRUN=1 to print the container commands instead of running them.
-Exit codes: 0 ok, 1 a check failed, 2 usage or environment error.
+Exit codes: 0 ok, 1 a check failed, 2 usage or environment error,
+3 refresh-youtube fetched no count at all (src/data/youtube.json is left as it was).
 EOF
 }
 
@@ -147,6 +151,8 @@ case "$verb" in
     run -p 127.0.0.1:4322:4322 -- sh -c 'npx astro build && npx astro preview --host 0.0.0.0 --port 4322'
     ;;
   verify) deps; run -- npm run verify ;;
+  # Uses only Node built-ins, so it needs no npm ci; it does need the network.
+  refresh-youtube) run -- npm run --silent youtube:refresh ;;
   shots)
     if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != legacy ]; }; then usage >&2; exit 2; fi
     deps; run -- sh scripts/shots.sh "$@"
