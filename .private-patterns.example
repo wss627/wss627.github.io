@@ -19,7 +19,7 @@
 # "private pattern #12: unsupported syntax", and fails.
 #
 # Examples (replace with your own):
-# 0912[- ]?345[- ]?678
+# 0900[- ]?000[- ]?000
 # your-home-street-name
 # client-under-nda
 # A123456789

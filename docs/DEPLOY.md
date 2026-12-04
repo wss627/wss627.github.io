@@ -17,6 +17,31 @@ YouTube 全部抓不到時，build 會用 repo 裡現有的數字照常部署，
 1. 在 GitHub repo 的 **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
 2. 選擇性：在 **Settings → Secrets and variables → Actions** 新增 secret `PRIVATE_PATTERNS`，內容跟本機的 `.private-patterns` 一樣，每行一個不能出現在網站上的字串。沒設的話，部署照常進行，只是 CI 不會做個資字串檢查。
 
+## build job 的步驟
+
+1. **Check out**：取出 repo。
+2. **Refresh YouTube counts and build**：在固定版本的 node image 裡跑 `scripts/ci-build.sh`，依序執行 `npm ci`、更新觀看數、`npx astro build`。這一步拿不到 `PRIVATE_PATTERNS`，因為 `npm ci` 會執行依賴套件的 install script，而且這時有網路。
+3. **Private patterns**：把 secret 寫到 `$RUNNER_TEMP/private-patterns`，不寫進 checkout，log 只印行數。沒設 secret 時留一個 warning。
+4. **Verify**：另開一個 container 跑 `node scripts/verify.mjs`。這個 container 沒有網路（`--network none`），checkout 以唯讀掛載，patterns 檔以唯讀掛在 `/secrets/private-patterns`，並用 `PRIVATE_PATTERNS_FILE` 指過去。`verify.mjs` 只用 Node 內建模組，不載入任何 npm 套件。
+5. **Upload the site**：上傳 `dist/`，交給 deploy job 部署。
+
+本機的 `npm run verify` 跟以前一樣，讀的是 repo 根目錄的 `.private-patterns`。
+
+## pattern 的寫法
+
+pre-commit hook 用 `grep -E` 比對，`verify.mjs` 用 JavaScript 的 `RegExp` 比對。兩邊的語法不完全一樣，所以 pattern 只能用兩邊讀起來意思相同的寫法：
+
+- 一般字元。中文等非 ASCII 字元只能照字面寫，後面不能接 `?`、`*`、`+`、`{n}`。
+- `.`、`^`、`$`、`|`、`( )`、`?`、`*`、`+`、`{n}`、`{n,m}`（n、m 最大 255）。
+- 方括號，例如 `[- ]`、`[0-9]`、`[^a-z]`。裡面不能有反斜線，也不能用 `[:space:]` 這類寫法。只能放 ASCII 字元，範圍只能在 `0-9`、`a-z`、`A-Z` 之內。
+- 反斜線只能放在一個標點符號前面，讓它變成一般字元，例如 `\.`、`\+`、`\(`。
+
+不能用 `\s`、`\d`、`\w`、`\b` 這類寫法，也不能用 `\1` 這種 backreference、`(?` 開頭的 group、`*?` 這種 lazy 量詞，以及 `a|`、`()` 這種空的選項。分隔符號可能是空白或 `-` 時，寫成 `[- ]?`，例如 `0900[- ]?000[- ]?000`。完整規則寫在 `.private-patterns.example` 的開頭。
+
+比對時不分大小寫，而且檔案是一行一行比對的，所以 `^`、`$` 代表一行的開頭和結尾。
+
+有一行不符合規則時，`verify.mjs` 只印行號，例如 `private pattern #3: unsupported syntax`，然後以 exit 1 結束，不會印出 pattern 內容。pre-commit hook 讀不懂 pattern 檔時會擋下 commit，請你跑 `./scripts/site verify` 找出是哪一行。
+
 ## workflow 的權限
 
 - build job 只有 `contents: read`，checkout 時不保留 token（`persist-credentials: false`）。
