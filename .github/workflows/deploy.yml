@@ -34,22 +34,35 @@ jobs:
         with:
           persist-credentials: false
 
+      # npm ci runs dependency install scripts with network access, so this step gets no
+      # secret: the pattern file is written only after it, and outside the checkout.
+      - name: Refresh YouTube counts and build
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+            -e ASTRO_TELEMETRY_DISABLED=1 -e npm_config_update_notifier=false \
+            -v "$PWD":/site -w /site "$NODE_IMAGE" sh scripts/ci-build.sh
+
       - name: Private patterns
         env:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
         run: |
           if [ -n "$PRIVATE_PATTERNS" ]; then
-            printf '%s\n' "$PRIVATE_PATTERNS" > .private-patterns
-            echo "private patterns: $(grep -cvE '^[[:space:]]*(#|$)' .private-patterns) lines"
+            printf '%s\n' "$PRIVATE_PATTERNS" > "$RUNNER_TEMP/private-patterns"
+            echo "private patterns: $(grep -cvE '^[[:space:]]*(#|$)' "$RUNNER_TEMP/private-patterns") lines"
           else
             echo "::warning::secret PRIVATE_PATTERNS is not set; verify skips the private-pattern check"
           fi
 
-      - name: Refresh YouTube counts, build and verify
+      # Runs only Node built-ins, with no network and a read-only checkout.
+      - name: Verify
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
-            -e ASTRO_TELEMETRY_DISABLED=1 -e npm_config_update_notifier=false \
-            -v "$PWD":/site -w /site "$NODE_IMAGE" sh scripts/ci-build.sh
+          set -- -v "$PWD":/site:ro
+          if [ -f "$RUNNER_TEMP/private-patterns" ]; then
+            set -- "$@" -v "$RUNNER_TEMP/private-patterns":/secrets/private-patterns:ro \
+              -e PRIVATE_PATTERNS_FILE=/secrets/private-patterns
+          fi
+          docker run --rm --network none --user "$(id -u):$(id -g)" "$@" \
+            -w /site "$NODE_IMAGE" node scripts/verify.mjs
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

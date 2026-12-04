@@ -8,7 +8,7 @@
 const OUTSIDE_REQUEST_ALLOWLIST = [];
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, extname, relative } from 'node:path';
+import { join, extname, relative, resolve } from 'node:path';
 import { execSync } from 'node:child_process';
 
 const DIST = 'dist';
@@ -175,11 +175,18 @@ function inSharedSubset(p) {
   return depth === 0 && !emptyBranch;
 }
 
+// PRIVATE_PATTERNS_FILE names the pattern file when it is not .private-patterns in the tree,
+// for example the CI secret mounted read-only outside the checkout.
+const patternsFile = process.env.PRIVATE_PATTERNS_FILE || '.private-patterns';
+if (process.env.PRIVATE_PATTERNS_FILE && !existsSync(patternsFile)) {
+  console.error('verify: PRIVATE_PATTERNS_FILE is set but that file does not exist');
+  process.exit(2);
+}
 let privateChecked = 'skipped (no .private-patterns file)';
-if (existsSync('.private-patterns')) {
+if (existsSync(patternsFile)) {
   const patterns = [];
   let rejected = 0;
-  readFileSync('.private-patterns', 'utf8').split('\n').forEach((raw, i) => {
+  readFileSync(patternsFile, 'utf8').split('\n').forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith('#')) return;
     if (!inSharedSubset(line)) {
@@ -207,7 +214,7 @@ if (existsSync('.private-patterns')) {
   tracked.push(...htmlFiles);
   let hits = 0;
   for (const f of tracked) {
-    if (f === '.private-patterns' || !existsSync(f) || statSync(f).size > 5 * 1048576) continue;
+    if (f === '.private-patterns' || resolve(f) === resolve(patternsFile) || !existsSync(f) || statSync(f).size > 5 * 1048576) continue;
     if (IMAGE_EXT.has(extname(f).toLowerCase())) continue;
     const lines = readFileSync(f, 'utf8').split('\n');
     for (const { n, re } of patterns) {
