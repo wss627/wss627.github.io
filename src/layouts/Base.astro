@@ -20,12 +20,21 @@ import '../../app/theme-colors.css';
 interface Props {
   title?: string;
   description?: string;
+  // For pages search engines should not list, such as the 404 page. Adds robots noindex
+  // and leaves out the canonical link and og:url, since the page has no address of its own.
+  noindex?: boolean;
 }
 
 const {
   title = 'Lucy Wang | LUCY PORTFOLIO® – Creative Portfolio',
   description = 'Creative & digital portfolio of Shao Shiuan Wang (Lucy), an independent multidisciplinary creative based in Dublin, Ireland.',
+  noindex = false,
 } = Astro.props;
+
+const SITE_NAME = 'LUCY PORTFOLIO®';
+// astro.config.mjs always sets `site`. Astro.url.pathname already includes the base path
+// and ends in a slash (trailingSlash: 'always'), the same form as dist/ and the sitemap.
+const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 
 // Copied verbatim from app/layout.js. It sets data-theme before first paint.
 const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-theme");const theme=saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=theme;const color=theme==="light"?"#F5F0E8":"#090B10";let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta);}meta.content=color;}catch{document.documentElement.dataset.theme="dark";}})();`;
@@ -41,6 +50,14 @@ const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F0E8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090B10" />
   </head>
