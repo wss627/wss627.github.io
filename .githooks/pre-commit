@@ -20,12 +20,21 @@ while IFS= read -r f; do
   fi
 done < "$list"
 
+# Read .private-patterns the way scripts/verify.mjs does: trim each line, skip blank lines
+# and comments, and match each added line on its own (without the diff's leading +).
+# Never print pattern text: grep's own error messages may quote it, so they are dropped.
 if [ -f .private-patterns ]; then
-  grep -vE '^[[:space:]]*(#|$)' .private-patterns > "$pat" || true
+  sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^#/d' -e '/^$/d' .private-patterns > "$pat"
   if [ -s "$pat" ]; then
-    if git diff --cached -U0 --no-color --diff-filter=ACM | grep '^+' | grep -v '^+++' | grep -qiEf "$pat"; then
-      echo "pre-commit: a staged line matches .private-patterns; remove it before committing"; fail=1
-    fi
+    rc=0
+    git diff --cached -U0 --no-color --diff-filter=ACM | sed -n -e '/^+++/d' -e 's/^+//p' \
+      | grep -qiEf "$pat" 2>/dev/null || rc=$?
+    case "$rc" in
+      0) echo "pre-commit: a staged line matches .private-patterns; remove it before committing"; fail=1 ;;
+      1) ;;
+      *) echo "pre-commit: grep cannot read .private-patterns (exit $rc)."
+         echo "pre-commit: run ./scripts/site verify to see which line has unsupported syntax"; fail=1 ;;
+    esac
   fi
 fi
 
