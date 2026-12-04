@@ -78,10 +78,117 @@ for (const f of sourceImages) {
   if (size > MAX_IMAGE_BYTES) problems.push(`image too large: ${f} is ${(size / 1048576).toFixed(1)} MB (limit 2 MB)`);
 }
 
-// Private patterns: one regular expression per line in .private-patterns (never committed).
+// Private patterns: one pattern per line in .private-patterns (never committed). The
+// pre-commit hook reads the same file with grep -E, so a pattern may use only the syntax that
+// node RegExp, GNU grep and BSD grep read the same way (the rules are in
+// .private-patterns.example). Both sides match each line of a file on its own, so ^ and $ mean
+// the start and end of a line. Problems name a pattern only by its line number in the file.
+
+// A backslash may make one of these characters literal, and nothing else.
+const ESCAPABLE = new Set('.^$|()?*+{}[]\\');
+
+function sameRangeClass(a, b) {
+  return [/^[0-9]$/, /^[a-z]$/, /^[A-Z]$/].some((r) => r.test(a) && r.test(b));
+}
+
+// Returns the index of the ']' that closes the bracket expression opened at p[start], or -1
+// when the expression is outside the shared subset.
+function bracketEnd(p, start) {
+  let i = start + 1;
+  if (p[i] === '^') i++;
+  const items = [];
+  for (; i < p.length; i++) {
+    const c = p[i];
+    // A leading ']' is a literal in grep but closes an empty class in RegExp.
+    if (c === ']') return items.length ? i : -1;
+    // No escapes, no [:class:] [=x=] [.x.] forms, ASCII only (grep may read bytes).
+    if (c === '\\' || c === '[' || c < ' ' || c > '~') return -1;
+    if (c === '-' && items.length && p[i + 1] !== ']') {
+      const a = items[items.length - 1];
+      const b = p[i + 1];
+      // Ranges only inside 0-9, a-z or A-Z, in order, and never chained like a-c-e.
+      if (a.length !== 1 || !sameRangeClass(a, b) || a > b) return -1;
+      items[items.length - 1] = `${a}-${b}`;
+      i++;
+      continue;
+    }
+    items.push(c);
+  }
+  return -1;
+}
+
+function inSharedSubset(p) {
+  let depth = 0;
+  let canRepeat = false; // the item before may take a quantifier
+  let emptyBranch = true; // nothing yet since the start, a '(' or a '|'
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === '\\') {
+      if (!ESCAPABLE.has(p[++i])) return false;
+      canRepeat = true;
+      emptyBranch = false;
+    } else if (c === '(') {
+      depth++;
+      canRepeat = false;
+      emptyBranch = true;
+    } else if (c === ')') {
+      if (depth === 0 || emptyBranch) return false;
+      depth--;
+      canRepeat = true;
+    } else if (c === '|') {
+      if (emptyBranch) return false;
+      canRepeat = false;
+      emptyBranch = true;
+    } else if (c === '?' || c === '*' || c === '+') {
+      // Also rejects (?, lazy *? and stacked quantifiers.
+      if (!canRepeat) return false;
+      canRepeat = false;
+    } else if (c === '{') {
+      const m = /^\{(\d{1,3})(?:,(\d{1,3}))?\}/.exec(p.slice(i));
+      if (!canRepeat || !m) return false;
+      const lo = Number(m[1]);
+      const hi = m[2] === undefined ? lo : Number(m[2]);
+      if (lo > hi || hi > 255) return false;
+      i += m[0].length - 1;
+      canRepeat = false;
+    } else if (c === '}' || c === ']') {
+      return false;
+    } else if (c === '[') {
+      i = bracketEnd(p, i);
+      if (i < 0) return false;
+      canRepeat = true;
+      emptyBranch = false;
+    } else if (c === '^' || c === '$') {
+      canRepeat = false;
+      emptyBranch = false;
+    } else if (c === '.') {
+      canRepeat = true;
+      emptyBranch = false;
+    } else {
+      if (c < ' ' || c === '\x7f') return false;
+      // grep without a UTF-8 locale reads a non-ASCII character as several bytes, so a
+      // quantifier after one would repeat only its last byte.
+      canRepeat = c < '\x7f';
+      emptyBranch = false;
+    }
+  }
+  return depth === 0 && !emptyBranch;
+}
+
 let privateChecked = 'skipped (no .private-patterns file)';
 if (existsSync('.private-patterns')) {
-  const patterns = readFileSync('.private-patterns', 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+  const patterns = [];
+  let rejected = 0;
+  readFileSync('.private-patterns', 'utf8').split('\n').forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) return;
+    if (!inSharedSubset(line)) {
+      problems.push(`private pattern #${i + 1}: unsupported syntax`);
+      rejected++;
+      return;
+    }
+    patterns.push({ n: i + 1, re: new RegExp(line, 'i') });
+  });
   let tracked = [];
   try {
     tracked = execSync('git ls-files -co --exclude-standard', { encoding: 'utf8' }).split('\n').filter(Boolean);
@@ -93,15 +200,15 @@ if (existsSync('.private-patterns')) {
   for (const f of tracked) {
     if (f === '.private-patterns' || !existsSync(f) || statSync(f).size > 5 * 1048576) continue;
     if (IMAGE_EXT.has(extname(f).toLowerCase())) continue;
-    const text = readFileSync(f, 'utf8');
-    for (const p of patterns) {
-      if (new RegExp(p, 'i').test(text)) {
+    const lines = readFileSync(f, 'utf8').split('\n');
+    for (const { n, re } of patterns) {
+      if (lines.some((l) => re.test(l))) {
         hits++;
-        problems.push(`private pattern #${patterns.indexOf(p) + 1} found in ${f}`);
+        problems.push(`private pattern #${n} found in ${f}`);
       }
     }
   }
-  privateChecked = `${patterns.length} patterns, ${hits} hits`;
+  privateChecked = `${patterns.length + rejected} patterns${rejected ? `, ${rejected} rejected` : ''}, ${hits} hits`;
 }
 
 for (const p of problems) console.log(p);

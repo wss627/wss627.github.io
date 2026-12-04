@@ -1,9 +1,25 @@
 # Copy this file to .private-patterns (git ignores it) and list what must never be published.
-# One regular expression per line, case-insensitive. Lines starting with # are comments.
-# The pre-commit hook and ./scripts/site verify both refuse a match.
+# One pattern per line, case-insensitive. Lines starting with # are comments, and spaces at the
+# start and end of a line are ignored. Each line of a file is checked on its own, so ^ and $
+# mean the start and end of a line.
+#
+# The pre-commit hook (grep -E) and ./scripts/site verify (node) both refuse a match, so a
+# pattern may use only the syntax both read the same way:
+#   - plain characters; non-ASCII text such as Chinese only as plain characters, with no
+#     ? * + or {n} right after it
+#   - .  ^  $  |  ( )  ?  *  +  {n}  {n,m}   (n and m at most 255)
+#   - bracket expressions such as [- ]  [0-9]  [^a-z]: no backslash and no [ inside (so no
+#     [:space:] forms), ASCII only, ranges only inside 0-9, a-z or A-Z, and - only in a range or as the first
+#     or last item; ] may not be the first item
+#   - a backslash only right before one of  . ^ $ | ( ) ? * + { } [ ] \  to make it literal
+# Not allowed: \s \d \w \b and every other backslash letter, backreferences such as \1, (?
+# groups, lazy or stacked quantifiers such as *? or +*, empty alternatives such as a| or (),
+# {n,} and {,m}. For a separator that may be a space or a dash, write [- ]?.
+# ./scripts/site verify names a rejected line only by its number, for example
+# "private pattern #12: unsupported syntax", and fails.
 #
 # Examples (replace with your own):
-# 0912[-\s]?345[-\s]?678
+# 0912[- ]?345[- ]?678
 # your-home-street-name
 # client-under-nda
 # A123456789
