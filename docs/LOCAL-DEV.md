@@ -40,14 +40,13 @@ cd <repo 資料夾>
 | `./scripts/site refresh-youtube` | 抓 YouTube 觀看數寫進 `src/data/youtube.json`，並下載缺少的縮圖。需要網路，見下方「YouTube 觀看數」 |
 | `./scripts/site shots` | 幫 Astro 網站的每一頁截桌機寬（1440）和手機寬（390）的圖，淺色和深色各一張 |
 | `./scripts/site shots legacy` | 在同一個 container 裡 build 並啟動舊的 Next.js 網站，截一樣的圖，截完自動關掉 |
-| `./scripts/site legacy` | 跑舊的 Next.js 網站，網址 http://127.0.0.1:3000，按 Ctrl+C 停止。只在搬遷期間使用 |
 | `./scripts/site clean-deps` | 刪掉放 `node_modules` 的 container volume，下次執行任何指令時會重新 `npm ci` |
 | `./scripts/site shell` | 進入 container 的 shell |
 | `./scripts/site help` | 列出所有指令 |
 
 回傳值：`0` 代表成功，`1` 代表有檢查沒過，`2` 代表指令用錯或環境有問題（例如找不到 container engine）。
 
-`legacy` 和 `shots legacy` 跑舊網站時，不會帶 Supabase 的設定，所以只會顯示 `app/data.js` 裡的內容。
+`shots legacy` 跑舊網站時，不會帶 Supabase 的設定，所以只會顯示 `app/data.js` 裡的內容。
 
 ## YouTube 觀看數
 

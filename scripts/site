@@ -122,7 +122,6 @@ usage: ./scripts/site <verb>
                 thumbnail into src/assets/youtube/ (needs network; the build never does)
   shots         desktop and phone screenshots of the Astro pages, into shots/
   shots legacy  the same for the old Next.js site, into shots/legacy/
-  legacy        the old Next.js site at http://127.0.0.1:3000 (Ctrl+C to stop)
   clean-deps    remove the node_modules volume; the next verb reinstalls it
   shell         a shell inside the container
   help          this list
@@ -157,7 +156,6 @@ case "$verb" in
     if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != legacy ]; }; then usage >&2; exit 2; fi
     deps; run -- sh scripts/shots.sh "$@"
     ;;
-  legacy) deps; run -p 127.0.0.1:3000:3000 -- npx next dev -H 0.0.0.0 -p 3000 ;;
   clean-deps)
     ensure_engine
     if [ "$DRYRUN" != 1 ] && ! "$ENG" volume inspect "$NM_VOL" >/dev/null 2>&1; then
