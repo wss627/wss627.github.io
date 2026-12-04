@@ -251,7 +251,8 @@ async function main() {
 
   // `updated` is the UTC date of the last successful run that changed a count. A run that
   // finds only the numbers already stored, or fetches nothing, leaves the file
-  // byte-identical, so a scheduled run with no news makes no commit.
+  // byte-identical, so a local run with no news leaves nothing to commit. Scheduled runs
+  // refresh inside the CI runner for that build only and never commit (scripts/ci-build.sh).
   let fileState = 'unchanged';
   if (changed) {
     const text = serialize({ ...previous, counts, updated: isoSeconds().slice(0, 10) });
