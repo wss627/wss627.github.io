@@ -187,7 +187,16 @@ if (existsSync('.private-patterns')) {
       rejected++;
       return;
     }
-    patterns.push({ n: i + 1, re: new RegExp(line, 'i') });
+    // A RegExp SyntaxError quotes the whole pattern, so never let it reach the output.
+    let re;
+    try {
+      re = new RegExp(line, 'i');
+    } catch {
+      problems.push(`private pattern #${i + 1}: invalid`);
+      rejected++;
+      return;
+    }
+    patterns.push({ n: i + 1, re });
   });
   let tracked = [];
   try {
