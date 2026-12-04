@@ -78,6 +78,41 @@ for (const f of sourceImages) {
   if (size > MAX_IMAGE_BYTES) problems.push(`image too large: ${f} is ${(size / 1048576).toFixed(1)} MB (limit 2 MB)`);
 }
 
+// Sitemap: every <loc> is an absolute https URL in the trailing-slash form that maps to a
+// built <path>/index.html under the base path, and every built index.html is listed. The
+// 404 page is dist/404.html, not an index.html, so it is never expected in the list.
+const SITEMAP = join(DIST, 'sitemap.xml');
+let sitemapUrls = 0;
+if (!existsSync(SITEMAP)) {
+  problems.push('sitemap: dist/sitemap.xml is missing');
+} else {
+  const listed = new Set();
+  for (const [, raw] of readFileSync(SITEMAP, 'utf8').matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/g)) {
+    sitemapUrls++;
+    const loc = raw.replace(/&amp;/g, '&');
+    let url;
+    try {
+      url = new URL(loc);
+    } catch {
+      problems.push(`sitemap: not an absolute URL: ${loc}`);
+      continue;
+    }
+    if (url.protocol !== 'https:') problems.push(`sitemap: not https: ${loc}`);
+    if (url.search || url.hash) problems.push(`sitemap: URL has a query or fragment: ${loc}`);
+    const path = decodeURI(url.pathname);
+    if (!path.startsWith(base) || !path.endsWith('/')) {
+      problems.push(`sitemap: URL is not a trailing-slash path under ${base}: ${loc}`);
+      continue;
+    }
+    const page = join(DIST, path.slice(base.length), 'index.html');
+    if (!existsSync(page)) problems.push(`sitemap: no built page for ${loc}`);
+    else listed.add(page);
+  }
+  for (const f of htmlFiles) {
+    if (/(^|[\\/])index\.html$/.test(f) && !listed.has(f)) problems.push(`sitemap: built page not listed: ${relative(DIST, f)}`);
+  }
+}
+
 // Private patterns: one pattern per line in .private-patterns (never committed). The
 // pre-commit hook reads the same file with grep -E, so a pattern may use only the syntax that
 // node RegExp, GNU grep and BSD grep read the same way (the rules are in
@@ -228,5 +263,5 @@ if (existsSync(patternsFile)) {
 }
 
 for (const p of problems) console.log(p);
-console.log(`verify: ${htmlFiles.length} pages, ${links} internal links, ${images} source images, private check ${privateChecked}, ${problems.length} problems`);
+console.log(`verify: ${htmlFiles.length} pages, ${links} internal links, ${images} source images, ${sitemapUrls} sitemap URLs, private check ${privateChecked}, ${problems.length} problems`);
 process.exit(problems.length ? 1 : 0);
