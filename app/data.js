@@ -876,7 +876,7 @@ export const projects = [
 
 export const experience = [
   { dates: "Sep 2020 - Present", role: "Graphic Designer", company: "California Umbrella", location: "Remote / USA" },
-  { dates: "Sep 2023 - Feb 2026", role: "Bookseller", company: "Kilmainham Gaol", location: "Dublin, Ireland" },
+  { dates: "Sep 2023 - Feb 2026", role: "Bookseller & Social Media Manager", company: "Kilmainham Gaol Books & Gifts", location: "Dublin, Ireland" },
   { dates: "2019 - Ongoing", role: "Content Creator & Founder", company: "Lucy Heading to The World (@wss627)", location: "Remote / International" },
   { dates: "Sep - Oct 2019", role: "Marketing Assistant", company: "North Star Adventures", location: "Yellowknife, Canada" },
   { dates: "Sep 2017 - Mar 2019", role: "Website Designer", company: "Capital Futures", location: "Taipei, Taiwan" },
