@@ -162,7 +162,10 @@
 .youtube-intro { max-width: 510px; color: var(--muted); font-size: 15px; line-height: 1.7; }
 .youtube-channel-link { display: inline-block; margin-top: 18px; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; transition: background-color .2s; }
 .youtube-channel-link:hover, .youtube-channel-link:focus-visible { background: var(--accent-bright); color: #FFFFFF; }
-.youtube-issue { position: absolute; right: 0; bottom: 28px; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.youtube-hero-bar { position: absolute; right: 0; bottom: 24px; display: inline-flex; align-items: center; gap: 14px; }
+.youtube-issue { position: static; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.youtube-back-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; line-height: 1; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
+.youtube-back-btn:hover, .youtube-back-btn:focus-visible { border-color: var(--accent-bright); background: var(--accent); color: #FFFFFF; transform: translateX(-2px); }
 .youtube-featured { padding: 55px 0 70px; border-bottom: 1px solid var(--line); }
 .youtube-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
 .youtube-section-heading .cms-kicker { margin: 0; }
@@ -219,7 +222,8 @@
 @media (max-width: 600px) {
   .youtube-hero { min-height: 390px; padding: 70px 0 80px; }
   .youtube-hero h1 { font-size: clamp(66px, 17vw, 100px); }
-  .youtube-issue { left: 0; right: auto; bottom: 25px; }
+  .youtube-hero-bar { left: 0; right: 0; bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .youtube-issue { position: static; }
   .youtube-media-grid { grid-template-columns: 1fr; }
   .youtube-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
   .youtube-section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
