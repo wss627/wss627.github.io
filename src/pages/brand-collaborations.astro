@@ -18,7 +18,7 @@ import { featuredBrandCollaborations, getImageDimensions } from '../../app/data.
 function isYouTubeUrl(url) {
   try {
     const parsed = new URL(url);
-    return parsed.hostname === 'youtu.be' || parsed.hostname.endsWith('youtube.com');
+    return parsed.hostname === 'youtu.be' || parsed.hostname === 'youtube.com' || parsed.hostname.endsWith('.youtube.com');
   } catch {
     return false;
   }

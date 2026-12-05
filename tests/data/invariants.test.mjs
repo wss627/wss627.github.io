@@ -1,12 +1,12 @@
-// Data invariants on app/data.js: the rules the unified data format will enforce. Each rule
-// is one test with one subtest per entry, so a failure names the entry. A subtest marked
-// todo is a known break in the current data, listed by entry in KNOWN; every other entry is
-// held to the rule. Paths resolve from this file, so a copy of the repository tests itself.
+// Data invariants on app/data.js: the rules enforced by the unified data format and
+// build-time schema. Each rule is one test with one subtest per entry, so a failure names
+// the entry. Paths resolve from this file, so a copy of the repository tests itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import * as data from '../../app/data.js';
+import { LINK_KINDS, classifyLinks, isCalendarDate, linkKey, validatePortfolioData } from '../../src/lib/data-schema.js';
 import { extractYouTubeVideoId } from '../../src/lib/youtube-ids.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -16,58 +16,17 @@ const ident = (entry) => entry.slug ?? entry.id ?? entry.url;
 const label = (list, index, entry) => `${list}[${index}] ${ident(entry)}`;
 const entriesOf = (lists) => lists.flatMap((list) => data[list].map((entry, index) => ({ list, entry, name: label(list, index, entry) })));
 
-// Known breaks: rule -> { '<list> <ident>': reason }.
-const known = (keys, reason) => Object.fromEntries(keys.map((key) => [key, reason]));
-const KNOWN = {
-  slug: known(
-    [
-      'featuredBrandCollaborations https://www.youtube.com/watch?v=LQRo86vdEdU&t=6s',
-      'featuredBrandCollaborations https://www.youtube.com/shorts/5qn7WHEp-4k',
-      'featuredBrandCollaborations https://www.instagram.com/p/DbVOxPABjVA/',
-      'featuredBrandCollaborations https://www.youtube.com/shorts/DuiyXhKGMzw',
-      'featuredBrandCollaborations https://www.instagram.com/reel/DdGkYKCIbUh/',
-      'featuredBrandCollaborations https://www.instagram.com/reel/DfZBSJNBm-D/',
-      'featuredBrandCollaborations https://www.instagram.com/reel/DaNm0hyqc6s/',
-      'featuredBrandCollaborations https://www.youtube.com/watch?v=V7lVeDnq1ms',
-      'featuredBrandCollaborations https://youtu.be/g8bnEy-pCOA',
-    ],
-    'no slug yet; the brand-collaborations grid falls back to `${url}-${index}`'
-  ),
-  link: {
-    'projects lucy-heading-to-the-world':
-      'shares the YouTube and Instagram channel links with organic-content-growth',
-    'projects toko-vs-speak': 'its url /brand-collaborations is also a link in organic-content-growth',
-    'projects organic-content-growth':
-      'shares the YouTube and Instagram channel links with lucy-heading-to-the-world, and /brand-collaborations with toko-vs-speak',
-  },
-  // In app/data.js `category` is display text for the project modal on every project that
-  // has it; lib/projects.js reads `category` as a slug only for CMS rows.
-  category: known(
-    [
-      'donut-postcard',
-      'cafe-humble',
-      'mushroom-farm',
-      'shiny-handmade',
-      'ietaiwan-podcast',
-      'lucy-heading-to-the-world',
-      'kilmainham-gaol-books',
-      'organic-content-growth',
-      'retail-product-and-campaign-design',
-      'investor-website-redesign',
-      'travel-campaign-content',
-    ].map((slug) => `projects ${slug}`),
-    'category is display text for the modal, not a portfolioCategories slug'
-  ),
-};
-const todoFor = (rule, list, entry) => KNOWN[rule]?.[`${list} ${ident(entry)}`];
+test('schema: validatePortfolioData(data) passes with zero errors', () => {
+  assert.deepEqual(validatePortfolioData(data), []);
+});
 
 test('slug: unique within each list, and across projects and featuredBrandCollaborations', async (t) => {
   for (const lists of [['projects', 'featuredBrandCollaborations'], ['portfolioCategories']]) {
     const entries = entriesOf(lists);
     const owners = new Map();
     for (const { entry, name } of entries) owners.set(entry.slug, [...(owners.get(entry.slug) ?? []), name]);
-    for (const { list, entry, name } of entries) {
-      await t.test(name, { todo: todoFor('slug', list, entry) }, () => {
+    for (const { entry, name } of entries) {
+      await t.test(name, () => {
         assert.equal(typeof entry.slug, 'string', 'slug is missing');
         assert.notEqual(entry.slug.trim(), '', 'slug is empty');
         assert.deepEqual(owners.get(entry.slug), [name], `slug "${entry.slug}" is used by more than one entry`);
@@ -76,60 +35,32 @@ test('slug: unique within each list, and across projects and featuredBrandCollab
   }
 });
 
-// Every link to a work in an entry, as { field, url }. Shapes, from the code that reads them:
-// url and video_url are strings; video_urls and external_videos are string arrays
-// (lib/projects.js, the islands); links and ecommerce_showcase.products[].links are
-// [{ label, url }]; reels_gallery is [{ src, caption, url }].
-function workLinks(entry) {
-  const out = [];
-  for (const field of ['url', 'video_url']) if (entry[field] !== undefined) out.push({ field, url: entry[field] });
-  for (const field of ['video_urls', 'external_videos']) {
-    (entry[field] ?? []).forEach((url, i) => out.push({ field: `${field}[${i}]`, url }));
-  }
-  (entry.links ?? []).forEach((link, i) => out.push({ field: `links[${i}].url`, url: link?.url }));
-  (entry.reels_gallery ?? []).forEach((reel, i) => {
-    if (reel.url !== undefined) out.push({ field: `reels_gallery[${i}].url`, url: reel.url });
-  });
-  (entry.ecommerce_showcase?.products ?? []).forEach((product, i) => {
-    (product.links ?? []).forEach((link, j) => {
-      out.push({ field: `ecommerce_showcase.products[${i}].links[${j}].url`, url: link?.url });
-    });
-  });
-  return out;
-}
-
-// Comparison form of a link: a YouTube t= parameter and a trailing slash are dropped.
-// Site paths such as /brand-collaborations resolve against a placeholder origin.
-function linkKey(url) {
-  const parsed = new URL(url, 'https://site.invalid');
-  const host = parsed.hostname;
-  if ((host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')) && parsed.searchParams.has('t')) {
-    parsed.searchParams.delete('t');
-  }
-  if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, '');
-  return parsed.href;
-}
-
-test('links: each work link (url, video_urls, links, external_videos) belongs to one entry', async (t) => {
+test('links: each link is classified (work/channel/site) and every work link belongs to one entry', async (t) => {
   const entries = entriesOf(['youtubeFeaturedVideos', 'featuredBrandCollaborations', 'projects']);
-  const owners = new Map();
+  const workOwners = new Map();
   for (const { entry, name } of entries) {
-    for (const { url } of workLinks(entry)) {
-      if (typeof url !== 'string' || url === '') continue;
+    for (const { url, kind } of classifyLinks(entry)) {
+      if (kind !== 'work' || typeof url !== 'string' || url === '') continue;
       const key = linkKey(url);
-      owners.set(key, new Set([...(owners.get(key) ?? []), name]));
+      workOwners.set(key, new Set([...(workOwners.get(key) ?? []), name]));
     }
   }
-  for (const { list, entry, name } of entries) {
-    await t.test(name, { todo: todoFor('link', list, entry) }, () => {
+  for (const { entry, name } of entries) {
+    await t.test(name, () => {
       const problems = [];
-      for (const { field, url } of workLinks(entry)) {
+      for (const { field, url, kind } of classifyLinks(entry)) {
         if (typeof url !== 'string' || url === '') {
           problems.push(`${field} is not a non-empty string`);
           continue;
         }
-        const others = [...owners.get(linkKey(url))].filter((owner) => owner !== name);
-        if (others.length > 0) problems.push(`${field} ${url} is also a link in ${others.join(', ')}`);
+        if (!LINK_KINDS.has(kind)) {
+          problems.push(`${field} has invalid kind ${JSON.stringify(kind)}`);
+          continue;
+        }
+        if (kind === 'work') {
+          const others = [...workOwners.get(linkKey(url))].filter((owner) => owner !== name);
+          if (others.length > 0) problems.push(`${field} ${url} is also a work link in ${others.join(', ')}`);
+        }
       }
       assert.deepEqual(problems, []);
     });
@@ -205,17 +136,21 @@ test('images: every image path in the data is a file under public/', async (t) =
   });
 });
 
-test('categories: every projects[].categories value, and category when present, is a portfolioCategories slug', async (t) => {
+test('categories: every projects[].categories value is a portfolioCategories slug, and display text uses discipline_label', async (t) => {
   const slugs = data.portfolioCategories.map((category) => category.slug);
-  for (const { list, entry, name } of entriesOf(['projects'])) {
+  for (const { entry, name } of entriesOf(['projects'])) {
     await t.test(name, async (t) => {
       await t.test('categories', () => {
         assert.ok(Array.isArray(entry.categories) && entry.categories.length > 0, 'categories is not a non-empty array');
         for (const value of entry.categories) assert.ok(slugs.includes(value), `categories value "${value}" is not a slug`);
       });
-      if (entry.category !== undefined) {
-        await t.test('category', { todo: todoFor('category', list, entry) }, () => {
-          assert.ok(slugs.includes(entry.category), `category "${entry.category}" is not a slug`);
+      await t.test('no deprecated category field', () => {
+        assert.equal(entry.category, undefined, 'category is deprecated; use discipline_label');
+      });
+      if (entry.discipline_label !== undefined) {
+        await t.test('discipline_label', () => {
+          assert.equal(typeof entry.discipline_label, 'string');
+          assert.notEqual(entry.discipline_label.trim(), '');
         });
       }
     });
@@ -270,15 +205,6 @@ test('youtube thumbnails: every YouTube id has src/assets/youtube/<id>.jpg and a
     });
   }
 });
-
-// True when value is YYYY-MM-DD and names a day on the calendar (no 2026-02-30).
-function isCalendarDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
-  if (!match) return false;
-  const [year, month, day] = match.slice(1).map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
 
 test('isCalendarDate: accepts real days and rejects bad shapes and impossible days', () => {
   for (const good of ['2026-11-30', '2024-02-29', '2026-12-31']) assert.ok(isCalendarDate(good), good);

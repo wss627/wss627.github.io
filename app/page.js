@@ -264,7 +264,7 @@ function Work({ cmsProjects = [], collabViewCounts = {} }) {
       n: String(index + 1).padStart(2, "0"),
       client: project.client || "Independent project",
       period: project.project_date || "",
-      category: legacy?.category || project.category.replaceAll("-", " / "),
+      discipline_label: legacy?.discipline_label || legacy?.category || project.category.replaceAll("-", " / "),
       graphic: legacy?.graphic || project.category.replaceAll("-", " / ").toUpperCase(),
       theme: legacy?.theme || "cms",
       categories: project.categories?.length ? project.categories : [project.category],

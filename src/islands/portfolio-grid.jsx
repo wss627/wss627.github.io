@@ -330,9 +330,9 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
     const reelHighlights = featuredBrandCollaborations
       .filter((reel) => !cmsUrls.has(reel.url))
       .slice(0, Math.max(0, 3 - cmsHighlights.length))
-      .map((reel, index) => ({
+      .map((reel) => ({
         ...reel,
-        slug: reel.slug || `${reel.url}-${index}`,
+        slug: reel.slug,
         client: reel.brand,
         view_count: collabViewCounts[reel.url] ?? reel.view_count ?? null,
         external_videos: [reel.url],
@@ -344,7 +344,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   }, [activeCategory, projects, collabViewCounts, youtubeThumbs]);
 
   const hasModalMeta = Boolean(
-    selectedProject && (selectedProject.role || selectedProject.period || selectedProject.location || selectedProject.category)
+    selectedProject && (selectedProject.role || selectedProject.period || selectedProject.location || selectedProject.discipline_label)
   );
   const activeGalleryItem = activeImages[activeImageIndex] || activeImages[0];
   const activeStageDims = activeGalleryItem?.src ? getImageDimensions(activeGalleryItem.src) : { width: 1200, height: 900 };
@@ -815,7 +815,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
               ) : !selectedProject.hide_modal_cover ? (
                 <div className={`project-modal-banner ${selectedProject.theme ? `case-${selectedProject.theme}` : ""}`}>
                   <span>{selectedProject.graphic || selectedProject.title}</span>
-                  <i>{selectedProject.category}</i>
+                  <i>{selectedProject.discipline_label}</i>
                 </div>
               ) : null}
               {(selectedProject.summary || selectedProject.description) && (
@@ -896,10 +896,10 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
                       <dd>{selectedProject.location}</dd>
                     </div>
                   )}
-                  {selectedProject.category && (
+                  {selectedProject.discipline_label && (
                     <div>
                       <dt>Scope</dt>
-                      <dd>{selectedProject.category}</dd>
+                      <dd>{selectedProject.discipline_label}</dd>
                     </div>
                   )}
                 </dl>

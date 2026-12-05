@@ -90,7 +90,7 @@ const lanes = wallColumns.map((column, columnIndex) => ({
                         )}
                       </Fragment>
                     ) : (
-                      <span class="hero-wall-art"><i>{tile.project.client || tile.project.category || 'LUCY WANG'}</i><strong>{tile.project.graphic || tile.project.title}</strong><b>{tile.number}</b></span>
+                      <span class="hero-wall-art"><i>{tile.project.client || tile.project.discipline_label || 'LUCY WANG'}</i><strong>{tile.project.graphic || tile.project.title}</strong><b>{tile.number}</b></span>
                     )}
                     <span class="hero-wall-title">{tile.project.title}</span>
                   </a>

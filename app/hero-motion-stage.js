@@ -68,7 +68,7 @@ export function HeroWallStage({ wallColumns, totalProjects, heroCopy, children }
                               </>
                             ) : (
                               <span className="hero-wall-art">
-                                <i>{project.client || project.category || "LUCY WANG"}</i>
+                                <i>{project.client || project.discipline_label || project.category || "LUCY WANG"}</i>
                                 <strong>{project.graphic || project.title}</strong>
                                 <b>{project.n || String(projectIndex + 1).padStart(2, "0")}</b>
                               </span>

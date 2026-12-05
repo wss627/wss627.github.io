@@ -2,8 +2,13 @@
 // app/page.js. The Supabase project list (cmsProjects) is always [], as in Phase 2, but
 // the code keeps the same steps so the result matches what the Next.js page renders
 // without Supabase.
-import { featuredBrandCollaborations, projects } from '../../app/data.js';
+import * as data from '../../app/data.js';
+import { assertValidPortfolioData } from './data-schema.js';
 import { viewCountFor } from './youtube-data.js';
+
+assertValidPortfolioData(data);
+
+const { featuredBrandCollaborations, projects } = data;
 
 const cmsProjects = [];
 

@@ -334,7 +334,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
   }, [activeCategory, projects, collabViewCounts]);
 
   const hasModalMeta = Boolean(
-    selectedProject && (selectedProject.role || selectedProject.period || selectedProject.location || selectedProject.category)
+    selectedProject && (selectedProject.role || selectedProject.period || selectedProject.location || selectedProject.discipline_label || selectedProject.category)
   );
   const activeGalleryItem = activeImages[activeImageIndex] || activeImages[0];
   const activeStageDims = activeGalleryItem?.src ? getImageDimensions(activeGalleryItem.src) : { width: 1200, height: 900 };
@@ -803,7 +803,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
               ) : !selectedProject.hide_modal_cover ? (
                 <div className={`project-modal-banner ${selectedProject.theme ? `case-${selectedProject.theme}` : ""}`}>
                   <span>{selectedProject.graphic || selectedProject.title}</span>
-                  <i>{selectedProject.category}</i>
+                  <i>{selectedProject.discipline_label || selectedProject.category}</i>
                 </div>
               ) : null}
               {(selectedProject.summary || selectedProject.description) && (
@@ -884,10 +884,10 @@ export default function PortfolioGrid({ projects, collabViewCounts = {} }) {
                       <dd>{selectedProject.location}</dd>
                     </div>
                   )}
-                  {selectedProject.category && (
+                  {(selectedProject.discipline_label || selectedProject.category) && (
                     <div>
                       <dt>Scope</dt>
-                      <dd>{selectedProject.category}</dd>
+                      <dd>{selectedProject.discipline_label || selectedProject.category}</dd>
                     </div>
                   )}
                 </dl>

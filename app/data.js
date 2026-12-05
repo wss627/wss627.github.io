@@ -142,6 +142,7 @@ export const portfolioCategories = [
 
 export const featuredBrandCollaborations = [
   {
+    slug: "toko-vs-speak-review",
     title: "AI English Speaking App Review — Toko vs. Speak",
     brand: "Toko Paid Partnership",
     url: "https://www.youtube.com/watch?v=LQRo86vdEdU&t=6s",
@@ -150,6 +151,7 @@ export const featuredBrandCollaborations = [
     graphic: "TOKO / PAID PARTNERSHIP",
   },
   {
+    slug: "lccnet-ipas-account-security",
     title: "Account Security for Creators — LCCNET iPAS",
     brand: "LCCNET · Paid Partnership",
     url: "https://www.youtube.com/shorts/5qn7WHEp-4k",
@@ -158,6 +160,7 @@ export const featuredBrandCollaborations = [
     graphic: "LCCNET / PAID PARTNERSHIP",
   },
   {
+    slug: "skyscanner-tw-collaboration",
     title: "Skyscanner TW Collaboration",
     brand: "Skyscanner TW · Paid Partnership",
     url: "https://www.instagram.com/p/DbVOxPABjVA/",
@@ -175,6 +178,7 @@ export const featuredBrandCollaborations = [
     graphic: "SKYSCANNER / PAID PARTNERSHIP",
   },
   {
+    slug: "coupang-tw-collaboration",
     title: "Coupang Affiliate Program — Coupang TW Collaboration",
     brand: "Coupang TW · Paid Partnership",
     url: "https://www.youtube.com/shorts/DuiyXhKGMzw",
@@ -184,6 +188,7 @@ export const featuredBrandCollaborations = [
     graphic: "COUPANG / PAID PARTNERSHIP",
   },
   {
+    slug: "hellome-collaboration-reel",
     title: "HelloMe Collaboration Reel",
     brand: "HelloMe · Paid Partnership",
     url: "https://www.instagram.com/reel/DdGkYKCIbUh/",
@@ -192,6 +197,7 @@ export const featuredBrandCollaborations = [
     graphic: "HELLOME / PAID PARTNERSHIP",
   },
   {
+    slug: "epop-english-learning-app",
     title: "EPOP English Learning App",
     brand: "EPOP · Paid Partnership",
     url: "https://www.instagram.com/reel/DfZBSJNBm-D/",
@@ -200,6 +206,7 @@ export const featuredBrandCollaborations = [
     graphic: "EPOP / PAID PARTNERSHIP",
   },
   {
+    slug: "kulikuli-travel-app",
     title: "KuliKuli Travel App — Europe with Friends",
     brand: "KuliKuli App · Paid Partnership",
     url: "https://www.instagram.com/reel/DaNm0hyqc6s/",
@@ -208,6 +215,7 @@ export const featuredBrandCollaborations = [
     graphic: "KULIKULI / PAID PARTNERSHIP",
   },
   {
+    slug: "italki-ielts-collaboration",
     title: "Self-Study IELTS Strategy — italki Collaboration",
     brand: "italki · Paid Partnership",
     url: "https://www.youtube.com/watch?v=V7lVeDnq1ms",
@@ -217,6 +225,7 @@ export const featuredBrandCollaborations = [
     graphic: "ITALKI / PAID PARTNERSHIP",
   },
   {
+    slug: "irish-slang-drmvp",
     title: "Guessing Irish English Slang — ft. Dr.MVP",
     brand: "Dr.MVP · YouTube Collaboration",
     url: "https://youtu.be/g8bnEy-pCOA",
@@ -236,7 +245,7 @@ export const projects = [
     role: "Graphic Designer & Illustrator",
     location: "Matsu, Taiwan",
     period: "2020",
-    category: "Illustration / Print design / Postcard series",
+    discipline_label: "Illustration / Print design / Postcard series",
     summary: "An illustrated souvenir postcard series designed for HE’s 流津歲月 in JinSha Village, Matsu, celebrating local Jiguang Bing (Matsu Burger) flavours across three postcard fronts and a unified wave-patterned back layout.",
     deliverables: [
       "Three custom illustrated postcard fronts",
@@ -270,7 +279,7 @@ export const projects = [
     role: "Brand & Graphic Designer",
     location: "Taiwan",
     period: "2021 - 2023",
-    category: "Brand identity / Logo design / Business card & packaging",
+    discipline_label: "Brand identity / Logo design / Business card & packaging",
     summary: "Visual identity, monogram logo, business card, and packaging application designed for Cafe Humble, a coffee machine sales, rental, maintenance, and coffee bean business. The mark distils the initials C and H into a minimalist geometric coffee bean.",
     deliverables: [
       "Coffee bean visual exploration & logo iterations",
@@ -303,7 +312,7 @@ export const projects = [
     role: "Brand & Graphic Designer",
     location: "Taiwan",
     period: "2018",
-    category: "Brand identity / Logo illustration / Business card & packaging",
+    discipline_label: "Brand identity / Logo illustration / Business card & packaging",
     summary: "Brand mark illustration, logo system, vertical cotton-paper business cards, and kraft pouch packaging created for Li Quan Shiitake Mushroom Farm. The organic brushwork shiitake icon pairs with warm earth-tone typography across print and packaging.",
     deliverables: [
       "Shiitake mushroom icon explorations & final brush mark",
@@ -334,7 +343,7 @@ export const projects = [
     role: "Brand & Visual Designer",
     location: "Taiwan",
     period: "2021 - 2023",
-    category: "Brand identity / Packaging & woven tags / Social media & web visuals",
+    discipline_label: "Brand identity / Packaging & woven tags / Social media & web visuals",
     summary: "Complete brand identity created for Shiny H., a handmade hairband and fabric accessories brand. Inspired by soft pastel textiles and delicate hand-stitching, the identity spans a geometric typographic mark, logo construction grid, woven fabric tags, kraft gift box stickers, square brand cards, Instagram post templates, and website visual direction.",
     deliverables: [
       "Brand wordmark, logo construction grid & pastel stitched visual system",
@@ -370,7 +379,7 @@ export const projects = [
     role: "Co-founder, Logo Designer & Social Media Manager",
     location: "Dublin, Ireland",
     period: "2024 - Present",
-    category: "Logo Design / Social Media Management / Podcast",
+    discipline_label: "Logo Design / Social Media Management / Podcast",
     summary: "Co-founded with a friend, ieTaiwan Podcast (愛台之音) shares real-life stories of Taiwanese living in Ireland. I designed the podcast’s logo and visual identity, and manage its social media platforms and multi-platform distribution across Instagram, Apple Podcasts, Spotify, and YouTube.",
     deliverables: [
       "Podcast logo design & visual identity (ieTaiwan Podcast)",
@@ -380,10 +389,10 @@ export const projects = [
     ],
     result: "150+ consistent listens per episode",
     links: [
-      { label: "Instagram (@ietaiwanpodcast)", url: "https://www.instagram.com/ietaiwanpodcast/" },
-      { label: "Apple Podcasts", url: "https://podcasts.apple.com/us/podcast/id1799346466" },
-      { label: "Spotify", url: "https://open.spotify.com/show/2AtcH20JcM3IRncScMTkbr" },
-      { label: "YouTube", url: "https://www.youtube.com/channel/UC0v4pc0c5-6R8ZG_YMYhTPg" },
+      { label: "Instagram (@ietaiwanpodcast)", url: "https://www.instagram.com/ietaiwanpodcast/", kind: "channel" },
+      { label: "Apple Podcasts", url: "https://podcasts.apple.com/us/podcast/id1799346466", kind: "channel" },
+      { label: "Spotify", url: "https://open.spotify.com/show/2AtcH20JcM3IRncScMTkbr", kind: "channel" },
+      { label: "YouTube", url: "https://www.youtube.com/channel/UC0v4pc0c5-6R8ZG_YMYhTPg", kind: "channel" },
     ],
     cover_url: "/projects/social-media/ietaiwan-podcast-cover.jpg",
     modal_cover_url: "/projects/social-media/ietaiwan-podcast-social-feed.jpg",
@@ -402,7 +411,7 @@ export const projects = [
     location: "Taiwan · Canada · Dublin, Ireland",
     period: "2019 - Ongoing",
     external_videos: [youtubeUrl],
-    category: "Content Creation / YouTube / Instagram / Facebook",
+    discipline_label: "Content Creation / YouTube / Instagram / Facebook",
     summary: "My personal media brand as a Content Creator, documenting travel, working holiday, and overseas life stories across Taiwan, Canada, and Ireland. Produced end-to-end across YouTube, Instagram, and Facebook — combining video storytelling, short-form Reels, visual direction, and community building.",
     stats: [
       { platform: "YouTube · @wss627", value: "9.3K+", label: "Subscribers", detail: "2.6M+ total channel views" },
@@ -417,9 +426,9 @@ export const projects = [
     ],
     result: "9.3K+ YouTube subscribers (2.6M+ views) · 7M+ peak Instagram Reel views · 4.6K+ Facebook followers",
     links: [
-      { label: "YouTube (@wss627)", url: youtubeUrl },
-      { label: "Instagram (@wss627)", url: instagramUrl },
-      { label: "Facebook (萱頭 Head The World)", url: facebookUrl },
+      { label: "YouTube (@wss627)", url: youtubeUrl, kind: "channel" },
+      { label: "Instagram (@wss627)", url: instagramUrl, kind: "channel" },
+      { label: "Facebook (萱頭 Head The World)", url: facebookUrl, kind: "channel" },
     ],
     cover_url: "/projects/social-media/lucy-heading-to-the-world-hub.jpg",
     modal_cover_url: "/projects/social-media/lucy-heading-to-the-world.jpg",
@@ -438,7 +447,7 @@ export const projects = [
     role: "Social Media Manager & Short-Form Video Creator",
     location: "Dublin, Ireland",
     period: "Sep 2023 - Feb 2026",
-    category: "Social Media Management / Short-Form Video / Retail Content",
+    discipline_label: "Social Media Management / Short-Form Video / Retail Content",
     summary: "Managed the official Instagram and TikTok accounts (@kilmainhamgaolbooks) for Kilmainham Gaol Books & Gifts in Dublin, Ireland. Responsible for planning, filming, and editing short-form vertical videos to showcase Irish history books, museum gifts, and the bookshop atmosphere.",
     deliverables: [
       "Instagram & TikTok account management & content planning (@kilmainhamgaolbooks)",
@@ -465,8 +474,8 @@ export const projects = [
       },
     ],
     links: [
-      { label: "Instagram (@kilmainhamgaolbooks)", url: "https://www.instagram.com/kilmainhamgaolbooks/" },
-      { label: "TikTok (@kilmainhamgaolbooks)", url: "https://www.tiktok.com/@kilmainhamgaolbooks" },
+      { label: "Instagram (@kilmainhamgaolbooks)", url: "https://www.instagram.com/kilmainhamgaolbooks/", kind: "channel" },
+      { label: "TikTok (@kilmainhamgaolbooks)", url: "https://www.tiktok.com/@kilmainhamgaolbooks", kind: "channel" },
     ],
     media_ratio: "square",
     graphic: "REELS / BOOKS",
@@ -497,7 +506,7 @@ export const projects = [
     role: "Founder, Content Strategist & Marketing Creator",
     location: "Taiwan · Canada · Dublin, Ireland",
     period: "Ongoing",
-    category: "Content Marketing / Organic Growth / Brand Partnerships",
+    discipline_label: "Content Marketing / Organic Growth / Brand Partnerships",
     summary: "Built a self-sustaining organic content funnel across YouTube, Instagram Reels, and Facebook — combining search-driven long-form travel & overseas life videos, viral short-form hooks, and high-converting paid brand partnerships.",
     stats: [
       { platform: "YouTube Channel", value: "2.6M+", label: "Total Channel Views", detail: "9.3K+ subscribers" },
@@ -516,9 +525,9 @@ export const projects = [
     ],
     result: "2.6M+ YouTube views (9.3K+ subscribers) · 855K+ views on a single paid Shorts campaign",
     links: [
-      { label: "Brand Collaborations", url: "/brand-collaborations" },
-      { label: "YouTube (@wss627)", url: youtubeUrl },
-      { label: "Instagram (@wss627)", url: instagramUrl },
+      { label: "Brand Collaborations", url: "/brand-collaborations", kind: "site" },
+      { label: "YouTube (@wss627)", url: youtubeUrl, kind: "channel" },
+      { label: "Instagram (@wss627)", url: instagramUrl, kind: "channel" },
     ],
     cover_url: "/projects/digital-marketing/organic-growth-cover.jpg",
     cover_url_light: "/projects/digital-marketing/organic-growth-cover-light.jpg",
@@ -537,7 +546,7 @@ export const projects = [
     role: "Graphic Designer",
     location: "Remote / USA",
     period: "Sep 2020 - Present",
-    category: "US E-Commerce Listings / Outdoor Furniture Visuals / Infographics & Diagrams",
+    discipline_label: "US E-Commerce Listings / Outdoor Furniture Visuals / Infographics & Diagrams",
     summary: "Designed platform-specific e-commerce graphics for California Umbrella’s outdoor furniture and shade catalog — including patio umbrellas, weighted umbrella bases, and outdoor cushions — published across major US retail marketplaces such as Amazon, Wayfair, Target, The Home Depot, and the official brand website. Tailored every SKU’s visual set to each retailer’s format guidelines while standardising quality across 1,000+ branded assets.",
     stats: [
       { platform: "Visual Quality", value: "+90%", label: "Image Quality Lift", detail: "Consistent US retail PDP standards" },
@@ -572,9 +581,9 @@ export const projects = [
           skuTitle: "9-Ft Hardwood Market Patio Umbrella — Sunbrella® Acrylic Canopy",
           subtitle: "Complete US E-Commerce PDP Image Stack (2000 × 2000 px)",
           links: [
-            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en" },
-      { label: "Instagram (@californiaumbrella)", url: "https://www.instagram.com/californiaumbrella/" },
-            { label: "Amazon US Product Listing", url: "https://www.amazon.com/dp/B01F3HG93Q?th=1&language=en-US" },
+            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en", kind: "channel" },
+            { label: "Instagram (@californiaumbrella)", url: "https://www.instagram.com/californiaumbrella/", kind: "channel" },
+            { label: "Amazon US Product Listing", url: "https://www.amazon.com/dp/B01F3HG93Q?th=1&language=en-US", kind: "work" },
           ],
           highlights: [
             "Clean white-background hero cutout compliant with Amazon, Wayfair, Target & Home Depot main-image rules",
@@ -633,10 +642,11 @@ export const projects = [
           skuTitle: "50 lb Residential Grade Patio Umbrella Base — CFMT 160 (Black)",
           subtitle: "Amazon US Live Product Listing Graphics (CFMT 160)",
           links: [
-            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en" },
+            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en", kind: "channel" },
             {
               label: "Amazon US Product Listing",
               url: "https://www.amazon.com/dp/B0GXL1TWQ5?lv=shuf&channelId=500&plpRedirect=mhFallback&th=1",
+              kind: "work",
             },
           ],
           highlights: [
@@ -672,10 +682,11 @@ export const projects = [
           skuTitle: "75 lb Heavy-Duty Weighted Umbrella Base with Integrated Wheels (White)",
           subtitle: "Mobility, Stability & Poolside Listing Set (2000 × 2000 px)",
           links: [
-            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en" },
+            { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en", kind: "channel" },
             {
               label: "Amazon US Product Listing",
               url: "https://www.amazon.com/dp/B0GXL3CW32?lv=shuf&channelId=500&plpRedirect=mhFallback&th=1",
+              kind: "work",
             },
           ],
           highlights: [
@@ -771,15 +782,17 @@ export const projects = [
       ],
     },
     links: [
-      { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en" },
-      { label: "Amazon US — 9-Ft Patio Umbrella", url: "https://www.amazon.com/dp/B01F3HG93Q?th=1&language=en-US" },
+      { label: "California Umbrella Official Website", url: "https://californiaumbrella.com/en", kind: "channel" },
+      { label: "Amazon US — 9-Ft Patio Umbrella", url: "https://www.amazon.com/dp/B01F3HG93Q?th=1&language=en-US", kind: "work" },
       {
         label: "Amazon US — 50 lb Steel Base (Black)",
         url: "https://www.amazon.com/dp/B0GXL1TWQ5?lv=shuf&channelId=500&plpRedirect=mhFallback&th=1",
+        kind: "work",
       },
       {
         label: "Amazon US — 75 lb Mobile Base (White)",
         url: "https://www.amazon.com/dp/B0GXL3CW32?lv=shuf&channelId=500&plpRedirect=mhFallback&th=1",
+        kind: "work",
       },
     ],
     media_ratio: "square",
@@ -796,7 +809,7 @@ export const projects = [
     role: "Website Designer",
     location: "Taipei, Taiwan",
     period: "Sep 2017 - Mar 2019",
-    category: "UX / Web design / Finance content",
+    discipline_label: "UX / Web design / Finance content",
     summary: "Led UX design and content layout for a full corporate investor website redesign, pairing clearer information architecture with custom finance visuals and video to boost discovery and engagement.",
     stats: [
       { platform: "Website Traffic", value: "+40%", label: "Page Views Growth", detail: "Post-redesign site discovery" },
@@ -832,7 +845,7 @@ export const projects = [
     role: "Marketing Assistant",
     location: "Yellowknife, Canada",
     period: "Sep - Oct 2019",
-    category: "Social / Email / Promotional video",
+    discipline_label: "Social / Email / Promotional video",
     summary: "Created integrated digital and print campaign assets for more than 10 northern-lights tour campaigns in Yellowknife, combining custom landing pages, email marketing, social content, and promotional video.",
     stats: [
       { platform: "Campaign Performance", value: "+20%", label: "Engagement Growth", detail: "Across multi-channel touchpoints" },
