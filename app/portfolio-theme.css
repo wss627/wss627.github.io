@@ -160,15 +160,14 @@
 .youtube-hero h1, .youtube-empty h2 { margin: 0 0 28px; font-size: clamp(74px, 12vw, 160px); font-weight: 700; line-height: .78; letter-spacing: -.1em; text-transform: uppercase; }
 .youtube-hero h1 em, .youtube-empty h2 em { color: var(--accent-bright); font-style: normal; font-weight: 400; }
 .youtube-intro { max-width: 510px; color: var(--muted); font-size: 15px; line-height: 1.7; }
-.youtube-hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-top: 22px; }
-.youtube-channel-link { display: inline-block; margin-top: 0; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; transition: background-color .2s; }
+.youtube-channel-link { display: inline-block; margin-top: 18px; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; transition: background-color .2s; }
 .youtube-channel-link:hover, .youtube-channel-link:focus-visible { background: var(--accent-bright); color: #FFFFFF; }
-.youtube-hero-bar { display: inline-flex; align-items: center; gap: 14px; margin-left: auto; }
-.youtube-issue { position: static; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
 .youtube-back-btn { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; line-height: 1; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
 .youtube-back-btn:hover, .youtube-back-btn:focus-visible { border-color: var(--accent-bright); background: var(--accent); color: #FFFFFF; transform: translateX(-2px); }
 .youtube-featured { padding: 55px 0 70px; border-bottom: 1px solid var(--line); }
 .youtube-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
+.youtube-section-heading.has-back-btn { align-items: flex-start; }
+.youtube-section-heading.has-back-btn .cms-kicker { margin: 0 0 12px; }
 .youtube-section-heading .cms-kicker { margin: 0; }
 .youtube-section-heading h2 { margin: 0; font-size: clamp(28px, 4vw, 48px); font-weight: 650; line-height: .95; letter-spacing: -.07em; text-transform: uppercase; }
 .youtube-featured-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
@@ -222,12 +221,12 @@
   .portfolio-filters button, .portfolio-filters .portfolio-filter-link { padding: 9px 10px; }
 }
 @media (max-width: 600px) {
-  .youtube-hero { min-height: 360px; padding: 70px 0 36px; }
+  .youtube-hero { min-height: 360px; padding: 70px 0 48px; }
   .youtube-hero h1 { font-size: clamp(66px, 17vw, 100px); }
-  .youtube-hero-actions { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
   .youtube-media-grid { grid-template-columns: 1fr; }
   .youtube-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
   .youtube-section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+  .youtube-section-heading.has-back-btn { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 16px; }
   .youtube-featured-card h3 { min-height: 0; }
   .youtube-embed.is-vertical, .youtube-uploaded-video.is-vertical { width: min(100%, 290px); }
   .youtube-footer { align-items: flex-start; flex-direction: column; }
