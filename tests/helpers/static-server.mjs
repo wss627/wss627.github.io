@@ -26,11 +26,13 @@ export function contentType(file) {
 }
 
 // Map a request URL to an absolute file path inside `root`, or null when the
-// path is malformed or escapes `root`.
+// path is malformed or escapes `root`. The raw path is checked before any
+// normalization, because `new URL()` would quietly fold `/../x` into `/x`.
 function resolvePath(root, rawUrl) {
-  let pathname;
+  if (!rawUrl.startsWith('/')) return null;
+  let pathname = rawUrl.split(/[?#]/, 1)[0];
   try {
-    pathname = decodeURIComponent(new URL(rawUrl, 'http://localhost').pathname);
+    pathname = decodeURIComponent(pathname);
   } catch {
     return null;
   }
