@@ -44,6 +44,26 @@ export function readPage(dir, rel) {
   return readFileSync(path.join(dir, rel), 'utf8');
 }
 
+// HTML text or an attribute value decoded back to a plain string (named, decimal and hex
+// character references).
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+export function decodeHtml(html) {
+  return html.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (whole, name) => {
+    if (name[0] === '#') {
+      const hex = name[1] === 'x' || name[1] === 'X';
+      return String.fromCodePoint(hex ? parseInt(name.slice(2), 16) : Number(name.slice(1)));
+    }
+    return ENTITIES[name.toLowerCase()] ?? whole;
+  });
+}
+
+// Every /_astro/<11-char YouTube id>.<hash>.jpg path a page mentions, in src attributes or
+// in island props, as { id, path }. The hash is matched, never asserted.
+export function youtubeThumbRefs(html) {
+  const text = decodeHtml(html);
+  return [...text.matchAll(/\/_astro\/([A-Za-z0-9_-]{11})\.[A-Za-z0-9_-]+\.jpg/g)].map((match) => ({ id: match[1], path: match[0] }));
+}
+
 // The file a root-relative `src` or `href` (such as /_astro/x.jpg) points to inside the
 // build directory, with any query or fragment dropped. Throws for a URL with a host or one
 // that would leave the build directory.
