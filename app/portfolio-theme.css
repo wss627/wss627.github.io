@@ -2196,6 +2196,14 @@ button.editorial-project-media {
   65% { transform: translateY(-50%) scaleY(0.72); opacity: 0.9; }
   85% { transform: translateY(-50%) scaleY(1.06); opacity: 1; }
 }
+.project-modal-stage.has-ie-logo {
+  background: #050505;
+  padding: 16px;
+}
+.ie-logo-stage.is-modal-ie-logo {
+  height: 100%;
+  aspect-ratio: 1 / 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .ie-eq-bar {
     animation: none;

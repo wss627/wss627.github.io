@@ -736,14 +736,38 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
                 </section>
               ) : selectedGallery.length > 0 ? (
                 <div className="project-modal-gallery">
-                  <div className="project-modal-stage">
-                    <img
-                      className="project-modal-stage-img"
-                      src={activeGalleryItem?.src}
-                      alt={activeGalleryItem?.caption || `${selectedProject.title} image ${activeImageIndex + 1}`}
-                      width={activeStageDims.width}
-                      height={activeStageDims.height}
-                    />
+                  <div
+                    className={`project-modal-stage ${
+                      activeGalleryItem?.src === "/projects/social-media/ietaiwan-podcast-logo.png" ? "has-ie-logo" : ""
+                    }`}
+                  >
+                    {activeGalleryItem?.src === "/projects/social-media/ietaiwan-podcast-logo.png" ? (
+                      <span className="ie-logo-stage is-modal-ie-logo">
+                        <img
+                          src={activeGalleryItem.src}
+                          alt={activeGalleryItem.caption || `${selectedProject.title} animated logo`}
+                          width={activeStageDims.width}
+                          height={activeStageDims.height}
+                        />
+                        <span className="ie-eq-mask is-left" aria-hidden="true" />
+                        <span className="ie-eq-mask is-right" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-1" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-2" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-3" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-4" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-5" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-6" aria-hidden="true" />
+                        <span className="ie-eq-bar ie-eq-bar-7" aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <img
+                        className="project-modal-stage-img"
+                        src={activeGalleryItem?.src}
+                        alt={activeGalleryItem?.caption || `${selectedProject.title} image ${activeImageIndex + 1}`}
+                        width={activeStageDims.width}
+                        height={activeStageDims.height}
+                      />
+                    )}
                     {selectedGallery.length > 1 && (
                       <>
                         <button
