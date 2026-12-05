@@ -104,9 +104,13 @@ body {
 }
 
 .experience .section-number,
-.experience .section-heading em,
-.content-band h2 em {
+.experience .section-heading em {
   color: var(--ink);
+}
+
+.content-band h2 em,
+.content-stat strong {
+  color: var(--accent-bright);
 }
 
 .additional-experience strong,

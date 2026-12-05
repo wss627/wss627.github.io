@@ -6,9 +6,8 @@ Skip to main content
 [a] #main-content
 LUCY PORTFOLIO®Creative & Digital Portfolio
 [a] #home
-WorkVideosAboutExperienceEducationContact →
+WorkAboutExperienceEducationContact →
 [a] #work
-[a] /youtube/
 [a] #about
 [a] #experience
 [a] #education
@@ -212,6 +211,10 @@ Sep 2020 - Present
 Graphic Designer
 California Umbrella
 Remote / USA
+Sep 2023 - Feb 2026
+Bookseller
+Kilmainham Gaol
+Dublin, Ireland
 2019 - Ongoing
 Content Creator & Founder
 Lucy Heading to The World (@wss627)
@@ -228,7 +231,6 @@ Jan 2015 - Jun 2016
 Design Assistant
 DIGITIMES Asia
 Taiwan
-Additional Ireland experienceBookseller / Kilmainham Gaol, DublinDublin / Sep 2023 - Feb 2026
 Education
 04
 Learning in motion.
@@ -268,8 +270,8 @@ YouTube audience9K+Subscribers
 Short-form video7M+Views on one Instagram Reel
 Based in Dublin / Open to design and content roles
 Let’s make it matter.
-shaoshiuan@gmail.com ↗
-[a] mailto:shaoshiuan@gmail.com
+Email ↗
+[a] #contact
 Download CV PDF / Updated 2026→
 [a] /shao-shiuan-lucy-wang-cv-2026.pdf
 LinkedIn ↗YouTube ↗Top ↑

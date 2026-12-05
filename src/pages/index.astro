@@ -17,7 +17,6 @@ import { pageHref } from '../lib/routes.js';
 import { thumbsFor } from '../lib/youtube-thumbs.js';
 import {
   education,
-  email,
   experience,
   facebookUrl,
   instagramUrl,
@@ -88,10 +87,26 @@ const base = import.meta.env.BASE_URL;
                 height="1212"
                 loading="lazy"
               />
-              <details class="about-role-disclosure">
-                <summary aria-label="Show Lucy’s four professional roles"><span aria-hidden="true">+</span></summary>
-                <div class="about-role-popover"><span>Areas of expertise</span><ul><li>Graphic Designer</li><li>Content Creator</li><li>Social Media Executive</li><li>Digital Marketing</li></ul></div>
-              </details>
+              <div class="about-role-disclosure" data-role-disclosure>
+                <button
+                  type="button"
+                  class="about-role-toggle"
+                  aria-expanded="false"
+                  aria-controls="about-role-popover"
+                  aria-label="Show Lucy’s four professional roles"
+                >
+                  <span aria-hidden="true">+</span>
+                </button>
+                <div class="about-role-popover" id="about-role-popover" aria-hidden="true">
+                  <span>Areas of expertise</span>
+                  <ul>
+                    <li>Graphic Designer</li>
+                    <li>Content Creator</li>
+                    <li>Social Media Executive</li>
+                    <li>Digital Marketing</li>
+                  </ul>
+                </div>
+              </div>
             </div>
             <figcaption>Shao Shiuan (Lucy) Wang</figcaption>
           </figure>
@@ -121,7 +136,6 @@ const base = import.meta.env.BASE_URL;
             </article>
           ))}
         </div>
-        <div class="additional-experience"><span>Additional Ireland experience</span><strong>Bookseller / Kilmainham Gaol, Dublin</strong><span>Dublin / Sep 2023 - Feb 2026</span></div>
       </section>
 
       <section class="section education" id="education">
@@ -165,7 +179,7 @@ const base = import.meta.env.BASE_URL;
             <a href={facebookUrl} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true" class="arrow">↗</span></a>
           </div>
         </div>
-        <div class="content-stat"><span>YouTube audience</span><strong>9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong>7M+</strong><span>Views on one Instagram Reel</span></div>
+        <div class="content-stat"><span>YouTube audience</span><strong class="is-tabular-num" data-count-target="9" data-count-suffix="K+">9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong class="is-tabular-num" data-count-target="7" data-count-suffix="M+">7M+</strong><span>Views on one Instagram Reel</span></div>
       </section>
     </main>
 
@@ -173,9 +187,9 @@ const base = import.meta.env.BASE_URL;
       <p class="eyebrow">Based in Dublin / Open to design and content roles</p>
       <div class="contact-hero-row">
         <h2>Let’s make<br /><em>it matter.</em></h2>
-        <a class="contact-email" href={`mailto:${email}`}>
+        <a class="contact-email" id="contact-email-link" href="#contact" aria-label="Send an email to Lucy">
           <span class="contact-pulse-dot" aria-hidden="true"></span>
-          {email} <span aria-hidden="true" class="arrow">↗</span>
+          <span class="contact-email-label">Email</span> <span aria-hidden="true" class="arrow">↗</span>
         </a>
       </div>
       <div class="contact-bottom">
@@ -195,4 +209,107 @@ const base = import.meta.env.BASE_URL;
       <a class="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </div>
+
+  <script>
+    // 1. About portrait "+" role disclosure with staggered animation
+    const roleDisclosure = document.querySelector<HTMLElement>('[data-role-disclosure]');
+    if (roleDisclosure) {
+      const toggle = roleDisclosure.querySelector<HTMLButtonElement>('.about-role-toggle');
+      const popover = roleDisclosure.querySelector<HTMLElement>('.about-role-popover');
+      const setOpen = (open: boolean) => {
+        roleDisclosure.dataset.open = open ? 'true' : 'false';
+        toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        popover?.setAttribute('aria-hidden', open ? 'false' : 'true');
+      };
+      toggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setOpen(roleDisclosure.dataset.open !== 'true');
+      });
+      document.addEventListener('click', (event) => {
+        if (roleDisclosure.dataset.open === 'true' && !roleDisclosure.contains(event.target as Node)) {
+          setOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && roleDisclosure.dataset.open === 'true') {
+          setOpen(false);
+          toggle?.focus();
+        }
+      });
+    }
+
+    // 2. Skills scroll-reveal stagger animation
+    const skillsBody = document.querySelector<HTMLElement>('.skills-body');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (skillsBody) {
+      if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+        skillsBody.classList.add('is-revealed');
+      } else {
+        skillsBody.classList.add('is-animatable');
+        const skillsObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              skillsBody.classList.add('is-revealed');
+              skillsObserver.disconnect();
+            }
+          },
+          { threshold: 0.18 }
+        );
+        skillsObserver.observe(skillsBody);
+      }
+    }
+
+    // 3. Creator stats count-up animation (9K+, 7M+)
+    const statNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-count-target]'));
+    if (statNodes.length > 0 && !reducedMotion) {
+      const animateStat = (el: HTMLElement, delayMs: number) => {
+        const target = Number(el.dataset.countTarget || '0');
+        const suffix = el.dataset.countSuffix || '';
+        const finalText = `${target}${suffix}`;
+        const duration = 1200;
+        el.textContent = `0${suffix}`;
+        window.setTimeout(() => {
+          const start = performance.now();
+          const tick = (now: number) => {
+            const progress = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = Math.round(target * eased);
+            el.textContent = progress >= 1 ? finalText : `${current}${suffix}`;
+            if (progress < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        }, delayMs);
+      };
+
+      const statContainer = document.querySelector('.content-stat');
+      if (statContainer && typeof IntersectionObserver !== 'undefined') {
+        let ran = false;
+        const statObserver = new IntersectionObserver(
+          (entries) => {
+            if (!ran && entries.some((entry) => entry.isIntersecting)) {
+              ran = true;
+              statNodes.forEach((node, idx) => animateStat(node, idx * 180));
+              statObserver.disconnect();
+            }
+          },
+          { threshold: 0.25 }
+        );
+        statObserver.observe(statContainer);
+      }
+    }
+
+    // 4. Anti-spam email assembly (keeps plaintext email out of static HTML)
+    const emailLink = document.getElementById('contact-email-link') as HTMLAnchorElement | null;
+    if (emailLink) {
+      const parts = ['shaoshiuan', 'gmail.com'];
+      const address = parts.join('@');
+      const label = emailLink.querySelector('.contact-email-label');
+      if (label) label.textContent = address;
+      emailLink.setAttribute('aria-label', `Email ${address}`);
+      emailLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.location.href = `mailto:${parts.join('@')}`;
+      });
+    }
+  </script>
 </Base>
