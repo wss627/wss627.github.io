@@ -74,10 +74,22 @@ async function scrollThrough(page) {
 }
 
 // The src of every rendered image that has not loaded (still loading, or broken).
+// Hero wall tiles are left out. They are lazy images inside lanes with overflow: hidden, and
+// the track scrolls through each lane, so most tiles sit outside their lane's box at any
+// moment. Chromium loads a lazy image only once it intersects the viewport after clipping, so
+// those tiles are correctly not loaded yet. HERO_LANES_WITHOUT_IMAGE checks the wall instead.
 const PENDING_IMAGES = `[...document.images]
+  .filter((img) => !img.closest('.hero-wall-track'))
   .filter((img) => img.getClientRects().length > 0)
   .filter((img) => !(img.complete && img.naturalWidth > 0))
   .map((img) => img.currentSrc || img.src)`;
+
+// The class of every displayed hero wall lane with no loaded tile. Lanes hidden at this width
+// have no box and are skipped. Only the home page has a hero wall.
+const HERO_LANES_WITHOUT_IMAGE = `[...document.querySelectorAll('.hero-wall-lane')]
+  .filter((lane) => lane.getClientRects().length > 0)
+  .filter((lane) => ![...lane.querySelectorAll('img')].some((img) => img.complete && img.naturalWidth > 0))
+  .map((lane) => lane.className)`;
 
 const describeErrors = (errors) =>
   errors.map((error) => `${error.type}: ${error.text}${error.url ? ` (${error.url}:${error.line})` : ''}`).join('\n');
@@ -108,6 +120,13 @@ test('pages hydrate, load their images and throw no errors (light theme)', async
             return pending.length === 0;
           });
           assert.deepEqual(pending, [], `rendered images not loaded after ${WAIT} ms:\n${pending.join('\n')}`);
+
+          let emptyLanes = [];
+          await waitFor(async () => {
+            emptyLanes = await page.evaluate(HERO_LANES_WITHOUT_IMAGE);
+            return emptyLanes.length === 0;
+          });
+          assert.deepEqual(emptyLanes, [], `hero wall lanes with no loaded tile after ${WAIT} ms:\n${emptyLanes.join('\n')}`);
 
           if (pagePath === '/no-such-page/') {
             assert.equal(await page.evaluate('document.title'), NOT_FOUND_TITLE);
