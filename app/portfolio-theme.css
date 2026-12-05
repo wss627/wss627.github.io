@@ -224,9 +224,7 @@
 @media (max-width: 600px) {
   .youtube-hero { min-height: 360px; padding: 70px 0 36px; }
   .youtube-hero h1 { font-size: clamp(66px, 17vw, 100px); }
-  .youtube-hero-actions { flex-direction: column; align-items: flex-start; gap: 20px; }
-  .youtube-hero-bar { width: 100%; margin-left: 0; display: flex; justify-content: space-between; align-items: center; }
-  .youtube-issue { position: static; }
+  .youtube-hero-actions { flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
   .youtube-media-grid { grid-template-columns: 1fr; }
   .youtube-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
   .youtube-section-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
