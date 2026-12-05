@@ -37,7 +37,7 @@ cd <repo 資料夾>
 | `./scripts/site build` | 把 Astro 網站 build 到 `dist/` |
 | `./scripts/site preview` | 先 build，再用正式上線的 `site` 和 `base` 設定，在 http://127.0.0.1:4322 提供 `dist/` |
 | `./scripts/site verify` | 上線前的檢查：build 後檢查壞掉的內部連結、圖片、對外請求和個資字串。有問題就回傳 1 |
-| `./scripts/site test` | 跑 `npm test`：unit、function、data 和 integration 測試。integration 測試會把網站 build 到 `.test-build/` 底下，跑完就刪掉，不會動到 `dist/`，也不需要網路 |
+| `./scripts/site test` | 跑 `npm test`：unit、function、data 和 integration 測試，包括頁面快照。integration 測試會把網站 build 到 `.test-build/` 底下，跑完就刪掉，不會動到 `dist/`，也不需要網路。見下方「測試與頁面快照」 |
 | `./scripts/site refresh-youtube` | 抓 YouTube 觀看數寫進 `src/data/youtube.json`，並下載缺少的縮圖。需要網路，見下方「YouTube 觀看數」 |
 | `./scripts/site shots` | 幫 Astro 網站的每一頁截桌機寬（1440）和手機寬（390）的圖，淺色和深色各一張 |
 | `./scripts/site shots legacy` | 在同一個 container 裡 build 並啟動舊的 Next.js 網站，截一樣的圖，截完自動關掉 |
@@ -80,6 +80,35 @@ git diff src/data/youtube.json src/assets/youtube/
 - 檔案裡沒有的影片，網站顯示 `app/data.js` 裡的 `view_count`。`updated` 沒有時，顯示 `youtubeLastUpdatedIso`。
 - 回傳值：`0` 至少抓到一個數字，或沒有要抓的影片；`3` 全部都抓失敗，檔案維持原樣；`2` 參數用錯。
 - 最後一行會印出摘要，例如 `refresh-youtube: 5 ok, 0 failed (kept previous), 0 new thumbnails, file unchanged`。
+
+## 測試與頁面快照
+
+每次部署都會先跑 `npm test`。有測試沒過，部署就停下來，網站維持上一版。所以 push 之前，先在本機跑一次 `./scripts/site test`。
+
+`tests/snapshots/` 裡每一頁有一個文字檔（`index`、`brand-collaborations`、`youtube`、`404`），記錄那一頁 build 出來後顯示的內容：
+
+- `<title>`、meta description、canonical 和 robots；
+- 頁面上看得到的文字，一個區塊一行；
+- 每個連結（`[a]`）和每張圖片的 `src` 與 `alt`（`[img]`）。
+
+為了讓同一份內容每次 build 都得到一樣的檔案，有些值會先換掉：
+
+- `/_astro/` 檔名裡的 hash 拿掉；
+- 觀看數換成 `<count>`；
+- `/youtube/` 的「UPDATED」日期換成 `UPDATED <date>`。
+
+所以跑 `./scripts/site refresh-youtube` 更新觀看數，不會讓快照測試失敗。
+
+你刻意改了頁面內容之後，快照測試會失敗，並列出前 20 行不同的地方。這時更新快照：
+
+```sh
+UPDATE_SNAPSHOTS=1 ./scripts/site test
+git diff tests/snapshots/
+```
+
+commit 之前一定要把 diff 看過一遍，確定只有你預期的改變。不是你預期的改變，代表頁面被改壞了，要修程式，不是更新快照。
+
+沒有安裝 `git` 的環境（例如部署用的 node image），`tests/function/pre-commit.test.mjs` 的測試會跳過，原因寫 `git not installed`，摘要的 `skipped` 會顯示跳過幾個。
 
 ## 截圖放在哪裡
 
