@@ -221,3 +221,98 @@ test('portfolio grid: category filter and project modal (1440x900)', async (t) =
     });
   });
 });
+
+// --- Theme switcher (src/islands/theme-switcher.jsx) and header About link ---
+
+const THEME_KEY = 'lucy-studio-theme';
+const themeButton = (mode) =>
+  `document.querySelector('.theme-switcher[role="group"] button[aria-label="Use ${mode} mode"]')`;
+// Both CvDownloadLink islands on the home page (src/islands/cv-download-link.jsx).
+const CV_LINK_HREFS = `[...document.querySelectorAll('a[download="shao-shiuan-lucy-wang-cv-2026.pdf"]')].map((link) => link.getAttribute('href'))`;
+const CV_HREF = {
+  dark: '/shao-shiuan-lucy-wang-cv-2026.pdf',
+  light: '/shao-shiuan-lucy-wang-cv-2026-light.pdf',
+};
+const RELOAD_MARKER = '__interactionsNoReload';
+
+const ABOUT_LINK = `document.querySelector('.topbar nav a[href="#about"]')`;
+const SCROLL_SETTLE_WAIT = 5_000;
+const SCROLL_SAMPLE_GAP = 300;
+const SCROLL_TOLERANCE = 4;
+
+test('theme switcher and header navigation (1440x900)', async (t) => {
+  await t.test('theme: light to dark and back, with CV links and storage', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/', {}, async (page) => {
+      try {
+        assert.equal(await page.evaluate('document.documentElement.dataset.theme'), 'light', 'page did not start in light');
+        await page.evaluate(`window.${RELOAD_MARKER} = true`);
+
+        for (const mode of ['dark', 'light']) {
+          await click(page, themeButton(mode), `"Use ${mode} mode" button`);
+          const state = async () =>
+            page.evaluate(`({
+              theme: document.documentElement.dataset.theme,
+              stored: localStorage.getItem(${JSON.stringify(THEME_KEY)}),
+              cvHrefs: ${CV_LINK_HREFS},
+            })`);
+          const expected = { theme: mode, stored: mode, cvHrefs: [CV_HREF[mode], CV_HREF[mode]] };
+          let seen;
+          await waitFor(async () => {
+            seen = await state();
+            return JSON.stringify(seen) === JSON.stringify(expected);
+          });
+          assert.deepEqual(seen, expected, `state after clicking "Use ${mode} mode"`);
+        }
+
+        assert.equal(await page.evaluate(`window.${RELOAD_MARKER} === true`), true, 'the page reloaded');
+      } finally {
+        // Tabs share localStorage; leave no saved theme for the cases after this one.
+        await page.evaluate(`localStorage.removeItem(${JSON.stringify(THEME_KEY)})`).catch(() => {});
+      }
+    });
+  });
+
+  await t.test('header About link scrolls smoothly to #about', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/', {}, async (page) => {
+      const point = await centreOf(page, ABOUT_LINK);
+      assert.ok(point, 'no About link in the header');
+      assert.ok(point.hits, `About link is covered at its centre by ${point.hit}`);
+      // Record every scroll position the page reports, from before the click on.
+      const start = await page.evaluate(`(() => {
+        window.__scrollSamples = [];
+        window.addEventListener('scroll', () => window.__scrollSamples.push(window.scrollY), { passive: true });
+        return window.scrollY;
+      })()`);
+      await clickAt(page, point.x, point.y);
+
+      const deadline = Date.now() + SCROLL_SETTLE_WAIT;
+      let settled = false;
+      let end;
+      while (!settled && Date.now() < deadline) {
+        const first = await page.evaluate('window.scrollY');
+        await sleep(SCROLL_SAMPLE_GAP);
+        end = await page.evaluate('window.scrollY');
+        settled = first === end;
+      }
+      assert.ok(settled, `scrollY still moving ${SCROLL_SETTLE_WAIT} ms after the click (last ${end})`);
+
+      const { top, padding } = await page.evaluate(`({
+        top: document.querySelector('#about').getBoundingClientRect().top,
+        padding: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+      })`);
+      assert.ok(Number.isFinite(padding), 'scroll-padding-top is not a length');
+      assert.ok(
+        Math.abs(top - padding) <= SCROLL_TOLERANCE,
+        `#about top is ${top} px, expected ${padding} ± ${SCROLL_TOLERANCE} px (scroll-padding-top)`
+      );
+
+      const samples = await page.evaluate('window.__scrollSamples');
+      const low = Math.min(start, end);
+      const high = Math.max(start, end);
+      assert.ok(
+        samples.some((y) => y > low && y < high),
+        `no scroll position strictly between ${start} and ${end}; samples: ${JSON.stringify(samples)}`
+      );
+    });
+  });
+});
