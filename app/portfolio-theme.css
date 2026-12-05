@@ -2212,10 +2212,10 @@ button.editorial-project-media {
 }
 
 /* Portfolio grid trailing CTA card — matches .editorial-project media + info row alignment */
-.editorial-cta-card {
+.editorial-project-grid .editorial-project.editorial-cta-card {
   display: grid;
-  grid-template-rows: 1fr minmax(122px, auto);
-  margin: 0 !important;
+  grid-template-rows: 1fr 122px;
+  margin: 0;
   background: var(--panel);
 }
 .editorial-cta-card.desktop-span-2 {
@@ -2298,8 +2298,8 @@ button.editorial-project-media {
   line-height: 1.65;
 }
 @media (max-width: 850px) {
-  .editorial-cta-card {
-    grid-template-rows: 1fr auto;
+  .editorial-project-grid .editorial-project.editorial-cta-card {
+    grid-template-rows: auto 1fr;
   }
   .editorial-cta-card.desktop-span-0 {
     display: grid;
