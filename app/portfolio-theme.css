@@ -1880,24 +1880,14 @@ button.editorial-project-media {
 .experience-row,
 .education-row {
   padding-right: 10px;
-  transition: border-color .24s ease;
 }
 .experience-row > *,
 .education-row > * {
   transition: transform .24s cubic-bezier(.22, 1, .36, 1);
 }
-.experience-row:hover,
-.education-row:hover {
-  border-top-color: var(--accent-bright);
-}
 .experience-row:hover > *,
 .education-row:hover > * {
   transform: translateX(8px);
-}
-.experience-row:hover h3,
-.education-row:hover h3 {
-  color: var(--accent-bright);
-  transition: color .2s ease;
 }
 .skill {
   position: relative;
