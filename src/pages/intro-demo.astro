@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PortfolioIntroDemo from '../components/intro/PortfolioIntroDemo.jsx';
+import { pageHref } from '../lib/routes.js';
+---
+
+<Base
+  title="LUCY WANG — Interactive 3D Intro Preview"
+  description="Standalone preview of the interactive 3D frosted-glass cube and crumpled paper unfolding intro for Lucy Wang's creative portfolio."
+  noindex={true}
+>
+  <main id="main-content">
+    <PortfolioIntroDemo client:load homeHref={pageHref('/')} />
+  </main>
+</Base>
