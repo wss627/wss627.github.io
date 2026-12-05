@@ -280,7 +280,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
     if (activeCategory !== "brand-collaborations") {
       const filteredProjects = projects.filter((project) => project.categories?.includes(activeCategory));
       if (activeCategory === "graphic-design") {
-        const pinnedOrder = ["donut-postcard", "retail-product-and-campaign-design", "investor-website-redesign"];
+        const pinnedOrder = ["donut-postcard", "gojess-website-visuals", "retail-product-and-campaign-design", "investor-website-redesign"];
         return [...filteredProjects]
           .sort((a, b) => {
             const rankA = pinnedOrder.includes(a.slug) ? pinnedOrder.indexOf(a.slug) : pinnedOrder.length;

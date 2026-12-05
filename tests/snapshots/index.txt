@@ -23,22 +23,26 @@ Explore selected work →Download CV →
 [a] /shao-shiuan-lucy-wang-cv-2026.pdf
 Explore all projects →
 [a] #work
-Donut Postcard — Matsu BurgerShiny H. — Brand IdentityCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
+Donut Postcard — Matsu BurgerShiny H. — Brand IdentityGoJESS — Website & Product VisualsCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
 [a] #work
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt=""
 [a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
+[a] #work
+[img] /projects/graphic-design/gojess/cover.jpg alt=""
 [a] #work
 [img] /projects/digital-marketing/california-umbrella-cover.jpg alt=""
 [img] /projects/digital-marketing/california-umbrella-cover-light.jpg alt=""
 [a] #work
 [img] /projects/digital-marketing/capital-futures-cover.jpg alt=""
 [img] /projects/digital-marketing/capital-futures-cover-light.jpg alt=""
-Donut Postcard — Matsu BurgerShiny H. — Brand IdentityCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
+Donut Postcard — Matsu BurgerShiny H. — Brand IdentityGoJESS — Website & Product VisualsCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
 [a] #work
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt=""
 [a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
+[a] #work
+[img] /projects/graphic-design/gojess/cover.jpg alt=""
 [a] #work
 [img] /projects/digital-marketing/california-umbrella-cover.jpg alt=""
 [img] /projects/digital-marketing/california-umbrella-cover-light.jpg alt=""
@@ -111,74 +115,79 @@ Selected works.
 Visual identities, graphic design, campaigns, social content and video, brought together in one creative practice.
 Graphic Design / Branding & Visual Identity / Brand Collaborations / Video & YouTube / Social Media Management / Digital Marketing
 All ProjectsGraphic DesignBranding & Visual IdentityBrand CollaborationsVideo & YouTubeSocial Media ManagementDigital Marketing
-12 PROJECTS
+13 PROJECTS
 01View project
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt="Donut Postcard — Matsu Burger project cover"
 Donut Postcard — Matsu Burger
 HE’s 流津歲月 · JinSha Village, Matsu / 2020
 Graphic Design
 02View project
+[img] /projects/graphic-design/gojess/cover.jpg alt="GoJESS — Website & Product Visuals project cover"
+GoJESS — Website & Product Visuals
+GoJESS · Freelance Commission / 2023
+Graphic Design
+03View project
 [img] /projects/graphic-design/cafe-humble/cover.jpg alt="Cafe Humble — Identity & Business Card project cover"
 Cafe Humble — Identity & Business Card
 Cafe Humble / 2021 - 2023
 Branding & Visual Identity
-03View project
+04View project
 [img] /projects/graphic-design/mushroom-farm/cover.jpg alt="Li Quan Mushroom Farm — Identity & Card project cover"
 Li Quan Mushroom Farm — Identity & Card
 Li Quan Shiitake Mushroom Farm / 2018
 Branding & Visual Identity
-04View project
+05View project
 [img] /projects/branding/shiny/cover.jpg alt="Shiny H. — Brand Identity project cover"
 Shiny H. — Brand Identity
 Handmade Hairband Brand · Identity, Packaging & Social Visuals
 Shiny H. / 2021 - 2023
 Branding & Visual Identity
-05View project
+06View project
 [img] /projects/social-media/ietaiwan-podcast-cover.jpg alt="ieTaiwan Podcast project cover"
 ieTaiwan Podcast
 Logo Design & Social Media · Apple Podcasts, YouTube & Spotify
 @ietaiwanpodcast / 2024 - Present
 Social Media Management
-06View project
+07View project
 [img] /projects/social-media/lucy-heading-to-the-world-hub.jpg alt="Lucy Heading to The World project cover"
 Lucy Heading to The World
 Personal Media Brand · YouTube, Instagram & Facebook
 Content Creator · @wss627 / 2019 - Ongoing
 Video & YouTubeSocial Media Management
-07View project
+08View project
 [img] /projects/social-media/kilmainham-gaol-books/reels-cover.jpg alt="Kilmainham Gaol Books & Gifts project cover"
 Kilmainham Gaol Books & Gifts
 Instagram & TikTok Management · Short-Form Video Production
 @kilmainhamgaolbooks / Sep 2023 - Feb 2026
 Social Media Management
-08View project →
+09View project →
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/collabs-showcase-cover.jpg alt="Commercial Content & Partnerships project cover"
 Commercial Content & Partnerships
 Social Media Campaigns & Brand Partnerships
 Lucy Heading to The World (@wss627) / Ongoing
 Brand Collaborations
-09View project
+10View project
 [img] /projects/digital-marketing/organic-growth-cover.jpg alt="Organic Content Marketing & Creator Growth project cover"
 [img] /projects/digital-marketing/organic-growth-cover-light.jpg alt="Organic Content Marketing & Creator Growth project cover"
 Organic Content Marketing & Creator Growth
 Multi-Platform Audience Funnel
 Lucy Heading to The World (@wss627) / Ongoing
 Digital Marketing
-10View project
+11View project
 [img] /projects/graphic-design/california-umbrella/showcase-cover.jpg alt="California Umbrella — US Retail & E-Commerce Graphics project cover"
 California Umbrella — US Retail & E-Commerce Graphics
 Multi-Platform PDP Visuals · Amazon, Wayfair, Target & The Home Depot
 California Umbrella / Sep 2020 - Present
 Graphic Design
-11View project
+12View project
 [img] /projects/digital-marketing/capital-futures-web-cover.jpg alt="Investor Website Redesign project cover"
 [img] /projects/digital-marketing/capital-futures-web-cover-light.jpg alt="Investor Website Redesign project cover"
 Investor Website Redesign
 Website UX Overhaul & Investor Digital Content Strategy
 Capital Futures / Sep 2017 - Mar 2019
 Graphic Design
-12View project
+13View project
 [img] /projects/digital-marketing/north-star-cover.jpg alt="Travel Campaign Content project cover"
 [img] /projects/digital-marketing/north-star-cover-light.jpg alt="Travel Campaign Content project cover"
 Travel Campaign Content

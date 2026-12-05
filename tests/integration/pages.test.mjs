@@ -36,7 +36,7 @@ const ogUrlOf = (html) => html.match(/<meta property="og:url" content="([^"]*)"/
 
 test('home: every project has its card, title and cover; featured thumbnails exist', async (t) => {
   const html = readPage(dir, 'index.html');
-  assert.equal(data.projects.length, 12);
+  assert.equal(data.projects.length, 13);
   for (const [index, project] of data.projects.entries()) {
     await t.test(`projects[${index}] ${project.slug}`, () => {
       const card = html.match(new RegExp(`<article\\b([^>]*)\\bdata-slug="${project.slug}"[^>]*>([\\s\\S]*?)</article>`));
