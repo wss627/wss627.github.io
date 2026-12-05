@@ -169,8 +169,9 @@ export const featuredBrandCollaborations = [
     slug: "skyscanner-tw-winter-reel",
     title: "Skyscanner TW — Winter Travel Collaboration",
     brand: "Skyscanner TW · Paid Partnership",
-    url: "https://www.instagram.com/p/DbVOxPABjVA/",
+    url: "https://www.instagram.com/p/DdIfDx_E2jJ/",
     cover_url: "/projects/brand-collaborations/skyscanner-winter-cover.jpg",
+    view_count: 5746,
     graphic: "SKYSCANNER / PAID PARTNERSHIP",
   },
   {
