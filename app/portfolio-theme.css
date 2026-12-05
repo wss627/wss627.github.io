@@ -670,7 +670,8 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   display: block;
   padding: 56px 0 72px;
 }
-.collab-page .collab-featured-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
+.collab-page .collab-featured-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
+.collab-page .collab-featured-heading .cms-kicker { margin-top: 0; }
 .collab-page .collab-wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
