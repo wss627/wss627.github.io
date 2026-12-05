@@ -255,12 +255,12 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   const visibleProjects = useMemo(() => {
     if (activeCategory === "all") return projects;
     if (activeCategory === "youtube") {
-      const cmsHighlights = projects.filter((project) => project.cms && project.categories?.includes(activeCategory)).slice(0, 3);
+      const cmsHighlights = projects.filter((project) => project.cms && project.categories?.includes(activeCategory)).slice(0, 4);
       const selectedProjects = cmsHighlights;
       const selectedUrls = new Set(selectedProjects.flatMap((project) => project.external_videos || []));
       const videoHighlights = youtubeFeaturedVideos
         .filter((video) => !selectedUrls.has(video.url || `https://www.youtube.com/watch?v=${video.id}`))
-        .slice(0, Math.max(0, 3 - selectedProjects.length))
+        .slice(0, Math.max(0, 4 - selectedProjects.length))
         .map((video) => {
           const url = video.url || `https://www.youtube.com/watch?v=${video.id}`;
           return {
@@ -392,7 +392,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
         </a>
       )}
       <IdleSweepGrid
-        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""}`}
+        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""} ${activeCategory === "youtube" ? "is-youtube-grid" : ""}`}
         itemSelector=".editorial-project"
         paused={Boolean(selectedProject) || sweepPaused}
         resetKey={activeCategory}

@@ -45,9 +45,9 @@ function htmlPages() {
     .toSorted();
 }
 
-test('the build emits exactly 13 id thumbnails, one per YouTube id in the data', () => {
+test('the build emits exactly 14 id thumbnails, one per YouTube id in the data', () => {
   const built = builtThumbIds();
-  assert.equal(built.length, 13, `built: ${built.toSorted().join(', ')}`);
+  assert.equal(built.length, 14, `built: ${built.toSorted().join(', ')}`);
   assert.deepEqual(new Set(built), dataYouTubeIds());
 });
 

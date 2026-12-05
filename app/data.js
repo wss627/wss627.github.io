@@ -48,6 +48,7 @@ export const imageDimensions = {
   "/projects/youtube/croatia-cover.jpg": { width: 1920, height: 1080 },
   "/projects/youtube/iceland-cover.jpg": { width: 1920, height: 1080 },
   "/projects/youtube/ireland-living-cost-cover.jpg": { width: 1920, height: 1080 },
+  "/projects/youtube/kilmainham-gaol-last-day-cover.jpg": { width: 1280, height: 720 },
   "/projects/youtube/youtube-channel-wall.jpg": { width: 2200, height: 1380 },
   "/projects/digital-marketing/california-umbrella-cover.jpg": { width: 1200, height: 1200 },
   "/projects/digital-marketing/california-umbrella-cover-light.jpg": { width: 1200, height: 1200 },
@@ -117,6 +118,7 @@ export const youtubeFeaturedVideos = [
   { id: "mdsfK2o74C4", url: "https://youtu.be/mdsfK2o74C4?si=NnsdYMzsJwKPdZwO", cover_url: "/projects/youtube/croatia-cover.jpg", title: "克羅埃西亞 9 天自由行｜花了多少錢？", english_title: "Croatia in 9 Days — How Much Did It Cost?" },
   { id: "abvzCyFeviY", url: "https://youtu.be/abvzCyFeviY?si=-Lbn1SZhVHdtfXI5", cover_url: "/projects/youtube/ireland-living-cost-cover.jpg", title: "愛爾蘭生活費大公開", english_title: "Ireland Cost of Living — Monthly Expenses Revealed" },
   { id: "24mzBIzw8aE", url: "https://youtu.be/24mzBIzw8aE?si=IDRMpQVypygHci7u", cover_url: "/projects/youtube/iceland-cover.jpg", title: "冰島 12 天自駕行｜花了多少錢？", english_title: "Iceland in 12 Days — How Much Did It Cost?" },
+  { id: "ip0djf0yriE", url: "https://youtu.be/ip0djf0yriE", cover_url: "/projects/youtube/kilmainham-gaol-last-day-cover.jpg", title: "我從監獄離職了！最後一天在 Kilmainham Gaol 的上班日！", english_title: "My Last Day Working at Kilmainham Gaol" },
 ];
 
 export const youtubeLastUpdatedIso = "2026-11-30";

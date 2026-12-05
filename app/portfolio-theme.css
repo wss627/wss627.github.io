@@ -2117,6 +2117,16 @@ button.editorial-project-media {
   0% { transform: scale(.7); opacity: .85; }
   100% { transform: scale(2.4); opacity: 0; }
 }
+@media (min-width: 851px) {
+  .editorial-project-grid.is-youtube-grid .editorial-project:nth-child(n + 4) {
+    display: none;
+  }
+}
+@media (min-width: 601px) {
+  .youtube-selected .youtube-featured-card:nth-child(n + 4) {
+    display: none;
+  }
+}
 @media (max-width: 850px) {
   .contact-hero-row {
     gap: 18px 24px;
