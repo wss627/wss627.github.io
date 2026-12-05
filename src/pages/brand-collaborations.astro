@@ -59,7 +59,12 @@ const base = import.meta.env.BASE_URL;
       <section class="collab-hero">
         <p class="eyebrow">Selected work / Brand collaborations</p>
         <h1>Made<br /><em>together.</em></h1>
-        <p class="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
+        <div class="collab-hero-foot">
+          <p class="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
+          <a class="youtube-back-btn" href={`${base}#work`} data-back-link aria-label="Back to previous page" title="Back">
+            <span aria-hidden="true">←</span>
+          </a>
+        </div>
       </section>
 
       <section class="collab-featured" aria-label="Brand collaboration cover gallery">
@@ -131,4 +136,21 @@ const base = import.meta.env.BASE_URL;
       <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved. Brand logos &amp; trademarks belong to their respective owners and are shown for portfolio purposes only.</p>
     </footer>
   </div>
+
+  <script>
+    const backLink = document.querySelector<HTMLAnchorElement>('[data-back-link]');
+    backLink?.addEventListener('click', (event) => {
+      if (window.history.length > 1 && document.referrer) {
+        try {
+          const refUrl = new URL(document.referrer);
+          if (refUrl.origin === window.location.origin) {
+            event.preventDefault();
+            window.history.back();
+          }
+        } catch {
+          // Fall back to href navigation
+        }
+      }
+    });
+  </script>
 </Base>

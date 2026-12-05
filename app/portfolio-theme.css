@@ -160,11 +160,12 @@
 .youtube-hero h1, .youtube-empty h2 { margin: 0 0 28px; font-size: clamp(74px, 12vw, 160px); font-weight: 700; line-height: .78; letter-spacing: -.1em; text-transform: uppercase; }
 .youtube-hero h1 em, .youtube-empty h2 em { color: var(--accent-bright); font-style: normal; font-weight: 400; }
 .youtube-intro { max-width: 510px; color: var(--muted); font-size: 15px; line-height: 1.7; }
-.youtube-channel-link { display: inline-block; margin-top: 18px; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; transition: background-color .2s; }
+.youtube-hero-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; margin-top: 22px; }
+.youtube-channel-link { display: inline-block; margin-top: 0; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; transition: background-color .2s; }
 .youtube-channel-link:hover, .youtube-channel-link:focus-visible { background: var(--accent-bright); color: #FFFFFF; }
-.youtube-hero-bar { position: absolute; right: 0; bottom: 24px; display: inline-flex; align-items: center; gap: 14px; }
+.youtube-hero-bar { display: inline-flex; align-items: center; gap: 14px; margin-left: auto; }
 .youtube-issue { position: static; color: var(--muted); font: 11px var(--mono); letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-.youtube-back-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; line-height: 1; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
+.youtube-back-btn { display: grid; place-items: center; width: 40px; height: 40px; flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; line-height: 1; transition: background-color .2s, border-color .2s, color .2s, transform .2s; }
 .youtube-back-btn:hover, .youtube-back-btn:focus-visible { border-color: var(--accent-bright); background: var(--accent); color: #FFFFFF; transform: translateX(-2px); }
 .youtube-featured { padding: 55px 0 70px; border-bottom: 1px solid var(--line); }
 .youtube-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 25px; }
@@ -220,9 +221,10 @@
   .portfolio-filters button, .portfolio-filters .portfolio-filter-link { padding: 9px 10px; }
 }
 @media (max-width: 600px) {
-  .youtube-hero { min-height: 390px; padding: 70px 0 80px; }
+  .youtube-hero { min-height: 360px; padding: 70px 0 36px; }
   .youtube-hero h1 { font-size: clamp(66px, 17vw, 100px); }
-  .youtube-hero-bar { left: 0; right: 0; bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+  .youtube-hero-actions { flex-direction: column; align-items: flex-start; gap: 20px; }
+  .youtube-hero-bar { width: 100%; margin-left: 0; display: flex; justify-content: space-between; align-items: center; }
   .youtube-issue { position: static; }
   .youtube-media-grid { grid-template-columns: 1fr; }
   .youtube-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
@@ -437,7 +439,8 @@
 .collab-hero .eyebrow { margin-bottom: 28px; }
 .collab-hero h1 { margin: 0 0 30px; font-size: clamp(76px, 12vw, 160px); font-weight: 700; line-height: .76; letter-spacing: -.1em; text-transform: uppercase; }
 .collab-hero h1 em, .collab-empty h2 em { color: var(--accent-bright); font-style: normal; font-weight: 400; }
-.collab-intro { max-width: 520px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.collab-hero-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.collab-intro { max-width: 520px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.7; }
 .collab-hero-meta { display: flex; justify-content: space-between; gap: 20px; margin-top: 42px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font: 11px var(--mono); letter-spacing: .07em; font-variant-numeric: tabular-nums; }
 .collab-project-grid { display: grid; width: 100vw; margin-left: calc(50% - 50vw); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
 .collab-project { display: grid; grid-template-rows: auto 132px; min-width: 0; margin: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); animation: project-arrive .7s cubic-bezier(.2,.7,.2,1) both; }
