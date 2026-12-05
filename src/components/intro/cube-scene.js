@@ -110,6 +110,164 @@ function createStudioEnvironment(renderer) {
 }
 
 /**
+ * Generates paired procedural PBR textures (normalMap, roughnessMap, colorMap)
+ * for smoky frosted glass with realistic condensation water droplets.
+ * Matte sandblasted frosted glass (high roughness) contrasts with glossy wet
+ * hemispherical droplets (near-zero roughness + true curved surface normals).
+ */
+function createFrostedDropletMaps(size = 512) {
+  const normalCanvas = document.createElement('canvas');
+  const roughCanvas = document.createElement('canvas');
+  const colorCanvas = document.createElement('canvas');
+  normalCanvas.width = roughCanvas.width = colorCanvas.width = size;
+  normalCanvas.height = roughCanvas.height = colorCanvas.height = size;
+
+  const nCtx = normalCanvas.getContext('2d');
+  const rCtx = roughCanvas.getContext('2d');
+  const cCtx = colorCanvas.getContext('2d');
+  if (!nCtx || !rCtx || !cCtx) return null;
+
+  const nImg = nCtx.createImageData(size, size);
+  const rImg = rCtx.createImageData(size, size);
+  const cImg = cCtx.createImageData(size, size);
+  const nData = nImg.data;
+  const rData = rImg.data;
+  const cData = cImg.data;
+
+  // Deterministic PRNG
+  let seed = 88271;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+
+  // 1. Base frosted glass micro-grain
+  for (let i = 0; i < size * size; i++) {
+    const idx = i * 4;
+    const gx = (rand() - 0.5) * 26;
+    const gy = (rand() - 0.5) * 26;
+    // Frosted micro-normal jitter around flat (128, 128, 255)
+    nData[idx] = clamp(128 + gx, 0, 255);
+    nData[idx + 1] = clamp(128 + gy, 0, 255);
+    nData[idx + 2] = 248;
+    nData[idx + 3] = 255;
+
+    // Matte frosted roughness (~0.68 - 0.78 -> 174 - 199)
+    const rVal = clamp(184 + (rand() - 0.5) * 24, 155, 215);
+    rData[idx] = rVal;
+    rData[idx + 1] = rVal;
+    rData[idx + 2] = rVal;
+    rData[idx + 3] = 255;
+
+    // Subtle frosty milky blue-grey tint
+    const cShift = (rand() - 0.5) * 14;
+    cData[idx] = clamp(124 + cShift, 95, 160);
+    cData[idx + 1] = clamp(144 + cShift, 115, 180);
+    cData[idx + 2] = clamp(174 + cShift, 145, 210);
+    cData[idx + 3] = 255;
+  }
+
+  // 2. Generate multi-scale condensation droplets (micro-mist + medium dew + gravity teardrops)
+  const drops = [];
+  const mistCount = Math.round((size / 512) * 190);
+  const mediumCount = Math.round((size / 512) * 58);
+  const largeCount = Math.round((size / 512) * 18);
+
+  for (let i = 0; i < mistCount; i++) {
+    drops.push({
+      x: rand() * size,
+      y: rand() * size,
+      rx: (2.2 + rand() * 3.4) * (size / 512),
+      ry: (2.2 + rand() * 3.8) * (size / 512),
+      strength: 0.72,
+    });
+  }
+  for (let i = 0; i < mediumCount; i++) {
+    const r = (5.5 + rand() * 6.5) * (size / 512);
+    drops.push({
+      x: rand() * size,
+      y: rand() * size,
+      rx: r,
+      ry: r * (1.02 + rand() * 0.28),
+      strength: 0.92,
+    });
+  }
+  for (let i = 0; i < largeCount; i++) {
+    const r = (11.5 + rand() * 9.5) * (size / 512);
+    drops.push({
+      x: rand() * size,
+      y: rand() * size,
+      rx: r * 0.88,
+      ry: r * (1.2 + rand() * 0.42), // gravity-elongated dew drop
+      strength: 1.0,
+    });
+  }
+
+  // Paint true hemispherical normals + wet low-roughness masks for each droplet
+  for (const d of drops) {
+    const minX = Math.max(0, Math.floor(d.x - d.rx - 1));
+    const maxX = Math.min(size - 1, Math.ceil(d.x + d.rx + 1));
+    const minY = Math.max(0, Math.floor(d.y - d.ry - 1));
+    const maxY = Math.min(size - 1, Math.ceil(d.y + d.ry + 1));
+
+    for (let py = minY; py <= maxY; py++) {
+      for (let px = minX; px <= maxX; px++) {
+        const dx = (px - d.x) / d.rx;
+        // Slight teardrop taper at top
+        const rawDy = (py - d.y) / d.ry;
+        const taper = rawDy < 0 ? 1 + Math.abs(rawDy) * 0.24 : 1;
+        const nxNorm = dx * taper;
+        const distSq = nxNorm * nxNorm + rawDy * rawDy;
+        if (distSq >= 1) continue;
+
+        const idx = (py * size + px) * 4;
+        const z = Math.sqrt(Math.max(0.001, 1 - distSq));
+        // Soft anti-aliased edge meniscus
+        const edgeFade = smoothstep(1.0, 0.78, Math.sqrt(distSq));
+
+        // Curved dome normal
+        const nx = nxNorm * d.strength * edgeFade;
+        const ny = -rawDy * d.strength * edgeFade;
+        const nz = clamp(z, 0.2, 1.0);
+
+        nData[idx] = clamp(Math.round(128 + nx * 124), 0, 255);
+        nData[idx + 1] = clamp(Math.round(128 + ny * 124), 0, 255);
+        nData[idx + 2] = clamp(Math.round(128 + nz * 127), 128, 255);
+
+        // Glossy wet interior (roughness ~0.04) vs matte frosted surrounding
+        const wetRough = Math.round(THREE.MathUtils.lerp(rData[idx], 10, edgeFade));
+        rData[idx] = wetRough;
+        rData[idx + 1] = wetRough;
+        rData[idx + 2] = wetRough;
+
+        // Subtle bright specular rim / clear bead tint inside droplet
+        const highlight = Math.max(0, (-nxNorm * 0.55 - rawDy * 0.65) * 0.9 + 0.15) * edgeFade;
+        cData[idx] = clamp(Math.round(cData[idx] + highlight * 95), 0, 255);
+        cData[idx + 1] = clamp(Math.round(cData[idx + 1] + highlight * 105), 0, 255);
+        cData[idx + 2] = clamp(Math.round(cData[idx + 2] + highlight * 115), 0, 255);
+      }
+    }
+  }
+
+  nCtx.putImageData(nImg, 0, 0);
+  rCtx.putImageData(rImg, 0, 0);
+  cCtx.putImageData(cImg, 0, 0);
+
+  const normalMap = new THREE.CanvasTexture(normalCanvas);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+
+  for (const tex of [normalMap, roughnessMap, colorMap]) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.needsUpdate = true;
+  }
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+
+  return { normalMap, roughnessMap, colorMap };
+}
+
+/**
  * Builds the translucent frosted-glass hinged cube and its internal luminous core.
  * Bottom panel is fixed; all 4 side flaps and top lid rotate around their physical hinge edges.
  */
@@ -119,25 +277,33 @@ function createFrostedCube(isMobile) {
   const half = S / 2;
 
   const root = new THREE.Group();
+  const dropletMaps = createFrostedDropletMaps(isMobile ? 256 : 512);
 
-  // Primary smoky blue-grey translucent frosted glass material
+  // Primary smoky blue-grey translucent frosted glass with condensation water droplets
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#4B5A70'),
-    emissive: new THREE.Color('#0C1524'),
-    emissiveIntensity: 0.22,
-    transmission: isMobile ? 0.32 : 0.44,
-    opacity: 0.62,
+    color: new THREE.Color('#7C92B2'),
+    map: dropletMaps?.colorMap || null,
+    emissive: new THREE.Color('#0E1B30'),
+    emissiveIntensity: 0.28,
+    transmission: isMobile ? 0.3 : 0.44,
+    opacity: 0.72,
     transparent: true,
     depthWrite: false,
-    roughness: 0.38,
-    metalness: 0.03,
-    ior: 1.4,
-    thickness: 0.55,
+    roughness: 1.0, // Driven by roughnessMap: ~0.72 matte frosted glass, ~0.04 glossy wet droplets
+    roughnessMap: dropletMaps?.roughnessMap || null,
+    normalMap: dropletMaps?.normalMap || null,
+    normalScale: new THREE.Vector2(1.35, 1.35),
+    metalness: 0.04,
+    ior: 1.44,
+    thickness: 0.65,
     attenuationColor: new THREE.Color('#5A7399'),
-    attenuationDistance: 3.4,
-    clearcoat: isMobile ? 0.16 : 0.28,
-    clearcoatRoughness: 0.32,
-    envMapIntensity: 1.25,
+    attenuationDistance: 3.2,
+    clearcoat: isMobile ? 0.65 : 0.92,
+    clearcoatRoughness: 0.14,
+    clearcoatRoughnessMap: dropletMaps?.roughnessMap || null,
+    clearcoatNormalMap: dropletMaps?.normalMap || null,
+    clearcoatNormalScale: new THREE.Vector2(1.5, 1.5),
+    envMapIntensity: 1.65,
     side: THREE.DoubleSide,
   });
 
@@ -252,6 +418,11 @@ function createFrostedCube(isMobile) {
       octGeo.dispose();
       octEdges.dispose();
       glassMat.dispose();
+      if (dropletMaps) {
+        dropletMaps.normalMap.dispose();
+        dropletMaps.roughnessMap.dispose();
+        dropletMaps.colorMap.dispose();
+      }
       edgeMat.dispose();
       coreWireMat.dispose();
       coreAccentMat.dispose();
@@ -602,7 +773,7 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
     const cubeScale = (isMobile ? 0.78 : 0.96) * (1 - cubeRecede * 0.25);
     cube.root.scale.setScalar(cubeScale);
     cube.root.visible = cubeRecede < 0.99;
-    cube.materials.glassMat.opacity = clamp(0.62 * (1 - cubeRecede), 0, 0.62);
+    cube.materials.glassMat.opacity = clamp(0.72 * (1 - cubeRecede), 0, 0.72);
     cube.materials.edgeMat.opacity = clamp(0.52 * (1 - cubeRecede), 0, 0.52);
     glowMat.opacity = clamp(0.85 * (1 - cubeRecede), 0, 0.85);
     glowPlane.position.y = baseY - 1.25;
