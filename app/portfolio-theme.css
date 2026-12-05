@@ -1891,11 +1891,17 @@ button.editorial-project-media {
 }
 .skill {
   position: relative;
+  grid-template-columns: 34px minmax(136px, 168px) minmax(0, 1fr);
   padding-right: 10px;
   transition:
     opacity .45s cubic-bezier(.22, 1, .36, 1),
     transform .45s cubic-bezier(.22, 1, .36, 1),
     border-color .24s ease;
+}
+@media (min-width: 960px) {
+  .skill p {
+    white-space: nowrap;
+  }
 }
 .skill > * {
   transition: transform .24s cubic-bezier(.22, 1, .36, 1), color .2s ease;
