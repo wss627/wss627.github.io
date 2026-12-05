@@ -259,37 +259,56 @@ const base = import.meta.env.BASE_URL;
       }
     }
 
-    // 3. Creator stats count-up animation (9K+, 7M+)
+    // 3. Creator stats count-up animation (9K+, 7M+) — replays each time scrolled into view
     const statNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-count-target]'));
     if (statNodes.length > 0 && !reducedMotion) {
+      const timers = new Map<HTMLElement, number>();
+      const frames = new Map<HTMLElement, number>();
+
+      const cancelStat = (el: HTMLElement) => {
+        const t = timers.get(el);
+        if (t !== undefined) window.clearTimeout(t);
+        const f = frames.get(el);
+        if (f !== undefined) cancelAnimationFrame(f);
+        timers.delete(el);
+        frames.delete(el);
+      };
+
       const animateStat = (el: HTMLElement, delayMs: number) => {
+        cancelStat(el);
         const target = Number(el.dataset.countTarget || '0');
         const suffix = el.dataset.countSuffix || '';
         const finalText = `${target}${suffix}`;
-        const duration = 1200;
+        const duration = 1100;
         el.textContent = `0${suffix}`;
-        window.setTimeout(() => {
+        const timerId = window.setTimeout(() => {
           const start = performance.now();
           const tick = (now: number) => {
             const progress = Math.min((now - start) / duration, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
             const current = Math.round(target * eased);
             el.textContent = progress >= 1 ? finalText : `${current}${suffix}`;
-            if (progress < 1) requestAnimationFrame(tick);
+            if (progress < 1) {
+              frames.set(el, requestAnimationFrame(tick));
+            }
           };
-          requestAnimationFrame(tick);
+          frames.set(el, requestAnimationFrame(tick));
         }, delayMs);
+        timers.set(el, timerId);
       };
 
       const statContainer = document.querySelector('.content-stat');
       if (statContainer && typeof IntersectionObserver !== 'undefined') {
-        let ran = false;
+        let wasVisible = false;
         const statObserver = new IntersectionObserver(
           (entries) => {
-            if (!ran && entries.some((entry) => entry.isIntersecting)) {
-              ran = true;
+            const isVisible = entries.some((entry) => entry.isIntersecting);
+            if (isVisible && !wasVisible) {
+              wasVisible = true;
               statNodes.forEach((node, idx) => animateStat(node, idx * 180));
-              statObserver.disconnect();
+            } else if (!isVisible && wasVisible) {
+              wasVisible = false;
+              statNodes.forEach((node) => cancelStat(node));
             }
           },
           { threshold: 0.25 }
