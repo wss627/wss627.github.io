@@ -2,12 +2,18 @@
 // os.tmpdir() whose core.hooksPath points at a copy of .githooks in a separate throwaway
 // directory, and commits there; nothing runs in the real repository. Global and system git
 // config are switched off so the user's own settings cannot change the result.
+// Every case needs git. Where `git --version` fails (the pinned deploy image has no git),
+// each case is skipped with the reason "git not installed", never failed. The check uses
+// the runner's PATH; run() searches that PATH too, after /usr/bin:/bin, so a git found here
+// is always found by the cases.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { makeFixture, writeFiles, run } from '../helpers/fixture.mjs';
 
 const MARKER = 'zq-private-marker-7731';
 const GIT_ENV = { GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' };
+const skip = spawnSync('git', ['--version'], { stdio: 'ignore' }).status === 0 ? false : 'git not installed';
 
 function git(dir, ...args) {
   return run('git', args, { cwd: dir, env: GIT_ENV });
@@ -41,7 +47,7 @@ async function hasCommit(dir) {
   return (await git(dir, 'rev-parse', '--verify', '-q', 'HEAD')).status === 0;
 }
 
-test('pre-commit: a staged line matching .private-patterns blocks the commit', async (t) => {
+test('pre-commit: a staged line matching .private-patterns blocks the commit', { skip }, async (t) => {
   const dir = await repo(t, {
     '.private-patterns': `# private names\n  ${MARKER}  \n`,
     'notes.txt': `first line\ncontact ${MARKER.toUpperCase()} here\n`,
@@ -54,7 +60,7 @@ test('pre-commit: a staged line matching .private-patterns blocks the commit', a
   assert.equal(await hasCommit(dir), false);
 });
 
-test('pre-commit: a clean commit passes', async (t) => {
+test('pre-commit: a clean commit passes', { skip }, async (t) => {
   const dir = await repo(t, {
     '.private-patterns': `${MARKER}\n`,
     'notes.txt': 'nothing private here\n',
@@ -65,7 +71,7 @@ test('pre-commit: a clean commit passes', async (t) => {
   assert.equal(await hasCommit(dir), true);
 });
 
-test('pre-commit: an invalid pattern line stops the commit without printing it', async (t) => {
+test('pre-commit: an invalid pattern line stops the commit without printing it', { skip }, async (t) => {
   const dir = await repo(t, {
     '.private-patterns': `${MARKER}\nabc(def\n`,
     'notes.txt': 'nothing private here\n',
@@ -80,7 +86,7 @@ test('pre-commit: an invalid pattern line stops the commit without printing it',
   assert.equal(await hasCommit(dir), false);
 });
 
-test('pre-commit: staging .private-patterns itself is refused', async (t) => {
+test('pre-commit: staging .private-patterns itself is refused', { skip }, async (t) => {
   const dir = await repo(t, { '.private-patterns': `${MARKER}\n` });
   const r = await commit(dir, ['.private-patterns']);
   assert.equal(r.status, 1, r.output);
