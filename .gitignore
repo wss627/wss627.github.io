@@ -7,3 +7,4 @@ dist/
 .astro/
 shots/
 .private-patterns
+/.test-build/

@@ -117,7 +117,8 @@ usage: ./scripts/site <verb>
   preview       build, then serve dist/ at http://127.0.0.1:4322 with the production
                 site and base (Ctrl+C to stop)
   verify        the gate: build, then links, images, outside requests, private patterns
-  test          unit, function and data tests (npm test; no build and no network)
+  test          unit, function, data and integration tests (npm test); the integration
+                tests build the site into .test-build/ and remove it (no network)
   refresh-youtube
                 fetch YouTube view counts into src/data/youtube.json and any missing
                 thumbnail into src/assets/youtube/ (needs network; the build never does)
@@ -151,8 +152,8 @@ case "$verb" in
     run -p 127.0.0.1:4322:4322 -- sh -c 'npx astro build && npx astro preview --host 0.0.0.0 --port 4322'
     ;;
   verify) deps; run -- npm run verify ;;
-  # The tests use only Node built-ins and git, so like refresh-youtube they need no npm ci.
-  test) run -- npm test ;;
+  # The integration tests run astro build, so like verify this needs node_modules.
+  test) deps; run -- npm test ;;
   # Uses only Node built-ins, so it needs no npm ci; it does need the network.
   refresh-youtube) run -- npm run --silent youtube:refresh ;;
   shots)

@@ -37,6 +37,7 @@ cd <repo 資料夾>
 | `./scripts/site build` | 把 Astro 網站 build 到 `dist/` |
 | `./scripts/site preview` | 先 build，再用正式上線的 `site` 和 `base` 設定，在 http://127.0.0.1:4322 提供 `dist/` |
 | `./scripts/site verify` | 上線前的檢查：build 後檢查壞掉的內部連結、圖片、對外請求和個資字串。有問題就回傳 1 |
+| `./scripts/site test` | 跑 `npm test`：unit、function、data 和 integration 測試。integration 測試會把網站 build 到 `.test-build/` 底下，跑完就刪掉，不會動到 `dist/`，也不需要網路 |
 | `./scripts/site refresh-youtube` | 抓 YouTube 觀看數寫進 `src/data/youtube.json`，並下載缺少的縮圖。需要網路，見下方「YouTube 觀看數」 |
 | `./scripts/site shots` | 幫 Astro 網站的每一頁截桌機寬（1440）和手機寬（390）的圖，淺色和深色各一張 |
 | `./scripts/site shots legacy` | 在同一個 container 裡 build 並啟動舊的 Next.js 網站，截一樣的圖，截完自動關掉 |
