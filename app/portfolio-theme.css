@@ -2214,7 +2214,7 @@ button.editorial-project-media {
 /* Portfolio grid trailing CTA card — matches .editorial-project media + info row alignment */
 .editorial-cta-card {
   display: grid;
-  grid-template-rows: 1fr 116px;
+  grid-template-rows: 1fr minmax(122px, auto);
   margin: 0 !important;
   background: var(--panel);
 }
@@ -2237,8 +2237,10 @@ button.editorial-project-media {
   min-height: 220px;
   padding: clamp(24px, 3.5vw, 52px);
   overflow: hidden;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   background:
-    radial-gradient(circle at 82% 24%, rgb(84 118 184 / 16%) 0%, transparent 52%),
+    radial-gradient(circle at 50% 42%, rgb(84 118 184 / 16%) 0%, transparent 58%),
     var(--panel);
   color: var(--ink);
   transition: background-color .28s ease;
@@ -2246,7 +2248,7 @@ button.editorial-project-media {
 .editorial-cta-media:hover,
 .editorial-cta-media:focus-visible {
   background:
-    radial-gradient(circle at 82% 24%, rgb(84 118 184 / 28%) 0%, transparent 56%),
+    radial-gradient(circle at 50% 42%, rgb(84 118 184 / 28%) 0%, transparent 60%),
     var(--panel);
 }
 .editorial-cta-media:hover .editorial-view,
@@ -2261,7 +2263,8 @@ button.editorial-project-media {
   max-width: 560px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 14px;
 }
 .editorial-cta-kicker {
