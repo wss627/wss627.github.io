@@ -111,9 +111,7 @@ function createStudioEnvironment(renderer) {
 
 /**
  * Generates paired procedural PBR textures (normalMap, roughnessMap, colorMap)
- * for smoky frosted glass with realistic condensation water droplets.
- * Matte sandblasted frosted glass (high roughness) contrasts with glossy wet
- * hemispherical droplets (near-zero roughness + true curved surface normals).
+ * for velvety sandblasted frosted glass with delicate micro-condensation sheen.
  */
 function createFrostedDropletMaps(size = 512) {
   const normalCanvas = document.createElement('canvas');
@@ -134,76 +132,62 @@ function createFrostedDropletMaps(size = 512) {
   const rData = rImg.data;
   const cData = cImg.data;
 
-  // Deterministic PRNG
   let seed = 88271;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
   };
 
-  // 1. Base frosted glass micro-grain
+  // 1. Velvety fine sandblasted frost micro-grain (subtle, luminous, never blotchy)
   for (let i = 0; i < size * size; i++) {
     const idx = i * 4;
-    const gx = (rand() - 0.5) * 26;
-    const gy = (rand() - 0.5) * 26;
-    // Frosted micro-normal jitter around flat (128, 128, 255)
+    const gx = (rand() - 0.5) * 20;
+    const gy = (rand() - 0.5) * 20;
     nData[idx] = clamp(128 + gx, 0, 255);
     nData[idx + 1] = clamp(128 + gy, 0, 255);
-    nData[idx + 2] = 248;
+    nData[idx + 2] = 250;
     nData[idx + 3] = 255;
 
-    // Matte frosted roughness (~0.68 - 0.78 -> 174 - 199)
-    const rVal = clamp(184 + (rand() - 0.5) * 24, 155, 215);
+    // Velvety frosted roughness (~0.62 - 0.72)
+    const rVal = clamp(170 + (rand() - 0.5) * 22, 145, 200);
     rData[idx] = rVal;
     rData[idx + 1] = rVal;
     rData[idx + 2] = rVal;
     rData[idx + 3] = 255;
 
-    // Subtle frosty milky blue-grey tint
-    const cShift = (rand() - 0.5) * 14;
-    cData[idx] = clamp(124 + cShift, 95, 160);
-    cData[idx + 1] = clamp(144 + cShift, 115, 180);
-    cData[idx + 2] = clamp(174 + cShift, 145, 210);
+    // Soft smoky frosted blue-grey ice tint
+    const cShift = (rand() - 0.5) * 10;
+    cData[idx] = clamp(148 + cShift, 128, 178);
+    cData[idx + 1] = clamp(168 + cShift, 148, 198);
+    cData[idx + 2] = clamp(202 + cShift, 180, 232);
     cData[idx + 3] = 255;
   }
 
-  // 2. Generate multi-scale condensation droplets (micro-mist + medium dew + gravity teardrops)
+  // 2. Delicate micro-dew condensation beads (subtle shimmer, preserving velvety frost)
   const drops = [];
-  const mistCount = Math.round((size / 512) * 190);
-  const mediumCount = Math.round((size / 512) * 58);
-  const largeCount = Math.round((size / 512) * 18);
+  const mistCount = Math.round((size / 512) * 220);
+  const dewCount = Math.round((size / 512) * 38);
 
   for (let i = 0; i < mistCount; i++) {
     drops.push({
       x: rand() * size,
       y: rand() * size,
-      rx: (2.2 + rand() * 3.4) * (size / 512),
-      ry: (2.2 + rand() * 3.8) * (size / 512),
-      strength: 0.72,
+      rx: (1.4 + rand() * 2.1) * (size / 512),
+      ry: (1.4 + rand() * 2.4) * (size / 512),
+      strength: 0.36,
     });
   }
-  for (let i = 0; i < mediumCount; i++) {
-    const r = (5.5 + rand() * 6.5) * (size / 512);
+  for (let i = 0; i < dewCount; i++) {
+    const r = (3.0 + rand() * 3.8) * (size / 512);
     drops.push({
       x: rand() * size,
       y: rand() * size,
       rx: r,
-      ry: r * (1.02 + rand() * 0.28),
-      strength: 0.92,
-    });
-  }
-  for (let i = 0; i < largeCount; i++) {
-    const r = (11.5 + rand() * 9.5) * (size / 512);
-    drops.push({
-      x: rand() * size,
-      y: rand() * size,
-      rx: r * 0.88,
-      ry: r * (1.2 + rand() * 0.42), // gravity-elongated dew drop
-      strength: 1.0,
+      ry: r * (1.05 + rand() * 0.25),
+      strength: 0.48,
     });
   }
 
-  // Paint true hemispherical normals + wet low-roughness masks for each droplet
   for (const d of drops) {
     const minX = Math.max(0, Math.floor(d.x - d.rx - 1));
     const maxX = Math.min(size - 1, Math.ceil(d.x + d.rx + 1));
@@ -213,38 +197,29 @@ function createFrostedDropletMaps(size = 512) {
     for (let py = minY; py <= maxY; py++) {
       for (let px = minX; px <= maxX; px++) {
         const dx = (px - d.x) / d.rx;
-        // Slight teardrop taper at top
         const rawDy = (py - d.y) / d.ry;
-        const taper = rawDy < 0 ? 1 + Math.abs(rawDy) * 0.24 : 1;
-        const nxNorm = dx * taper;
-        const distSq = nxNorm * nxNorm + rawDy * rawDy;
+        const distSq = dx * dx + rawDy * rawDy;
         if (distSq >= 1) continue;
 
         const idx = (py * size + px) * 4;
         const z = Math.sqrt(Math.max(0.001, 1 - distSq));
-        // Soft anti-aliased edge meniscus
-        const edgeFade = smoothstep(1.0, 0.78, Math.sqrt(distSq));
+        const edgeFade = smoothstep(1.0, 0.68, Math.sqrt(distSq));
 
-        // Curved dome normal
-        const nx = nxNorm * d.strength * edgeFade;
-        const ny = -rawDy * d.strength * edgeFade;
-        const nz = clamp(z, 0.2, 1.0);
+        nData[idx] = clamp(Math.round(128 + dx * d.strength * edgeFade * 110), 0, 255);
+        nData[idx + 1] = clamp(Math.round(128 - rawDy * d.strength * edgeFade * 110), 0, 255);
+        nData[idx + 2] = clamp(Math.round(128 + z * 127), 160, 255);
 
-        nData[idx] = clamp(Math.round(128 + nx * 124), 0, 255);
-        nData[idx + 1] = clamp(Math.round(128 + ny * 124), 0, 255);
-        nData[idx + 2] = clamp(Math.round(128 + nz * 127), 128, 255);
-
-        // Glossy wet interior (roughness ~0.04) vs matte frosted surrounding
-        const wetRough = Math.round(THREE.MathUtils.lerp(rData[idx], 10, edgeFade));
+        // Subtle wet sheen inside micro-droplets
+        const wetRough = Math.round(THREE.MathUtils.lerp(rData[idx], 38, edgeFade * 0.78));
         rData[idx] = wetRough;
         rData[idx + 1] = wetRough;
         rData[idx + 2] = wetRough;
 
-        // Subtle bright specular rim / clear bead tint inside droplet
-        const highlight = Math.max(0, (-nxNorm * 0.55 - rawDy * 0.65) * 0.9 + 0.15) * edgeFade;
-        cData[idx] = clamp(Math.round(cData[idx] + highlight * 95), 0, 255);
-        cData[idx + 1] = clamp(Math.round(cData[idx + 1] + highlight * 105), 0, 255);
-        cData[idx + 2] = clamp(Math.round(cData[idx + 2] + highlight * 115), 0, 255);
+        // Delicate luminous specular highlight
+        const highlight = Math.max(0, (-dx * 0.5 - rawDy * 0.6) * 0.8 + 0.18) * edgeFade;
+        cData[idx] = clamp(Math.round(cData[idx] + highlight * 36), 0, 255);
+        cData[idx + 1] = clamp(Math.round(cData[idx + 1] + highlight * 42), 0, 255);
+        cData[idx + 2] = clamp(Math.round(cData[idx + 2] + highlight * 50), 0, 255);
       }
     }
   }
@@ -268,75 +243,197 @@ function createFrostedDropletMaps(size = 512) {
 }
 
 /**
- * Builds the translucent frosted-glass hinged cube and its internal luminous core.
+ * Generates crisp etched typography ("LUCY WANG. / MULTIDISCIPLINARY CREATIVE")
+ * mounted directly onto the front frosted face of the 3D cube.
+ */
+function createFrontFaceLabelTexture() {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Soft luminous halo behind etched text
+  ctx.shadowColor = 'rgba(143, 197, 255, 0.35)';
+  ctx.shadowBlur = 14;
+
+  // "LUCY WANG." with generous letter spacing
+  const title = 'L U C Y   W A N G .';
+  ctx.font = '500 68px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.98)';
+  ctx.fillText(title, size / 2, size * 0.45);
+
+  // "MULTIDISCIPLINARY CREATIVE"
+  ctx.shadowBlur = 4;
+  const subtitle = 'M U L T I D I S C I P L I N A R Y   C R E A T I V E';
+  ctx.font = '400 22px "Space Grotesk", "DM Mono", sans-serif';
+  ctx.fillStyle = 'rgba(224, 234, 250, 0.86)';
+  ctx.fillText(subtitle, size / 2, size * 0.545);
+
+  // Delicate minimalist horizontal hairline
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(220, 235, 255, 0.56)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(size * 0.44, size * 0.635);
+  ctx.lineTo(size * 0.56, size * 0.635);
+  ctx.stroke();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a soft luminous edge-glow alpha map so every frosted glass panel
+ * has dreamy backlit frosted edges (matching sculpted icy acrylic) without harsh CAD wireframes.
+ */
+function createEdgeGlowTexture(size = 256) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(size, size);
+  const data = img.data;
+  for (let y = 0; y < size; y++) {
+    const ny = Math.abs((y / (size - 1)) * 2 - 1);
+    for (let x = 0; x < size; x++) {
+      const nx = Math.abs((x / (size - 1)) * 2 - 1);
+      const edge = Math.max(nx, ny);
+      // Soft exponential glow concentrated along the outer 16% rim & corners
+      const rim = Math.pow(clamp((edge - 0.72) / 0.28, 0, 1), 2.1);
+      const corner = Math.pow(clamp((nx * ny - 0.52) / 0.48, 0, 1), 2.2) * 0.85;
+      const intensity = clamp(rim * 0.82 + corner, 0, 1);
+
+      const idx = (y * size + x) * 4;
+      data[idx] = 165;
+      data[idx + 1] = 212;
+      data[idx + 2] = 255;
+      data[idx + 3] = Math.round(intensity * 255);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Builds the velvety frosted-glass hinged cube with luminous backlit edges
+ * and etched "LUCY WANG. / MULTIDISCIPLINARY CREATIVE" front-face typography.
  * Bottom panel is fixed; all 4 side flaps and top lid rotate around their physical hinge edges.
  */
 function createFrostedCube(isMobile) {
-  const S = 1.72;
-  const T = 0.046;
+  const S = 1.78;
+  const T = 0.052;
   const half = S / 2;
 
   const root = new THREE.Group();
   const dropletMaps = createFrostedDropletMaps(isMobile ? 256 : 512);
+  const edgeGlowTex = createEdgeGlowTexture(256);
+  const frontLabelTex = createFrontFaceLabelTexture();
 
-  // Primary smoky blue-grey translucent frosted glass with condensation water droplets
+  // Velvety smoky frosted-glass material (solid milky translucency, zero messy x-ray back seams)
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#7C92B2'),
+    color: new THREE.Color('#6C7F9E'),
     map: dropletMaps?.colorMap || null,
-    emissive: new THREE.Color('#0E1B30'),
-    emissiveIntensity: 0.28,
-    transmission: isMobile ? 0.3 : 0.44,
-    opacity: 0.72,
+    emissive: new THREE.Color('#13223D'),
+    emissiveIntensity: 0.34,
+    transmission: isMobile ? 0.14 : 0.22,
+    opacity: 0.93,
     transparent: true,
-    depthWrite: false,
-    roughness: 1.0, // Driven by roughnessMap: ~0.72 matte frosted glass, ~0.04 glossy wet droplets
+    depthWrite: true,
+    roughness: 0.94,
     roughnessMap: dropletMaps?.roughnessMap || null,
     normalMap: dropletMaps?.normalMap || null,
-    normalScale: new THREE.Vector2(1.35, 1.35),
+    normalScale: new THREE.Vector2(0.45, 0.45),
     metalness: 0.04,
     ior: 1.44,
-    thickness: 0.65,
-    attenuationColor: new THREE.Color('#5A7399'),
-    attenuationDistance: 3.2,
-    clearcoat: isMobile ? 0.65 : 0.92,
-    clearcoatRoughness: 0.14,
+    thickness: 0.9,
+    attenuationColor: new THREE.Color('#4A86F0'),
+    attenuationDistance: 2.4,
+    clearcoat: isMobile ? 0.28 : 0.45,
+    clearcoatRoughness: 0.32,
     clearcoatRoughnessMap: dropletMaps?.roughnessMap || null,
     clearcoatNormalMap: dropletMaps?.normalMap || null,
-    clearcoatNormalScale: new THREE.Vector2(1.5, 1.5),
-    envMapIntensity: 1.65,
+    clearcoatNormalScale: new THREE.Vector2(0.38, 0.38),
+    sheen: 0.72,
+    sheenRoughness: 0.52,
+    sheenColor: new THREE.Color('#9ECBFF'),
+    envMapIntensity: 1.4,
     side: THREE.DoubleSide,
   });
 
-  // Delicate electric-blue edge highlight material
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: new THREE.Color('#8FC5FF'),
+  // Soft exterior-only edge-glow overlay (FrontSide prevents back edges shining through text!)
+  const rimGlowMat = new THREE.MeshBasicMaterial({
+    map: edgeGlowTex,
     transparent: true,
-    opacity: 0.52,
+    opacity: 0.24,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+
+  // Front-face etched label material
+  const labelMat = new THREE.MeshBasicMaterial({
+    map: frontLabelTex,
+    transparent: true,
+    opacity: 0.98,
+    depthWrite: false,
   });
 
   const panelGeometries = [];
-  const edgeGeometries = [];
+  const overlayGeometries = [];
 
-  function makePanel(w, h, d) {
+  function makePanel(w, h, d, faceAxis) {
     const geo = new THREE.BoxGeometry(w, h, d);
     const mesh = new THREE.Mesh(geo, glassMat);
-    const edges = new THREE.EdgesGeometry(geo);
-    const line = new THREE.LineSegments(edges, edgeMat);
-    mesh.add(line);
     panelGeometries.push(geo);
-    edgeGeometries.push(edges);
+
+    // Mount soft glowing rim plane on the exterior face of each panel
+    const planeGeo = new THREE.PlaneGeometry(S, S);
+    const rimMesh = new THREE.Mesh(planeGeo, rimGlowMat);
+    if (faceAxis === 'z+') rimMesh.position.z = d / 2 + 0.002;
+    else if (faceAxis === 'z-') {
+      rimMesh.position.z = -d / 2 - 0.002;
+      rimMesh.rotation.y = Math.PI;
+    } else if (faceAxis === 'x+') {
+      rimMesh.position.x = w / 2 + 0.002;
+      rimMesh.rotation.y = Math.PI / 2;
+    } else if (faceAxis === 'x-') {
+      rimMesh.position.x = -w / 2 - 0.002;
+      rimMesh.rotation.y = -Math.PI / 2;
+    } else if (faceAxis === 'y+') {
+      rimMesh.position.y = h / 2 + 0.002;
+      rimMesh.rotation.x = -Math.PI / 2;
+    } else if (faceAxis === 'y-') {
+      rimMesh.position.y = -h / 2 - 0.002;
+      rimMesh.rotation.x = Math.PI / 2;
+    }
+    mesh.add(rimMesh);
+    overlayGeometries.push(planeGeo);
     return mesh;
   }
 
   // 1. Fixed bottom face
-  const bottomPanel = makePanel(S, T, S);
+  const bottomPanel = makePanel(S, T, S, 'y-');
   bottomPanel.position.set(0, -half, 0);
   root.add(bottomPanel);
 
   // 2. Back flap (hinged along bottom-back edge: y = -half, z = -half)
   const backHinge = new THREE.Group();
   backHinge.position.set(0, -half, -half);
-  const backPanel = makePanel(S, S, T);
+  const backPanel = makePanel(S, S, T, 'z-');
   backPanel.position.set(0, half, 0);
   backHinge.add(backPanel);
   root.add(backHinge);
@@ -344,7 +441,7 @@ function createFrostedCube(isMobile) {
   // 3. Top lid (hinged along TOP edge of the back flap: y = S inside backHinge!)
   const lidHinge = new THREE.Group();
   lidHinge.position.set(0, S, 0);
-  const topPanel = makePanel(S, T, S);
+  const topPanel = makePanel(S, T, S, 'y+');
   topPanel.position.set(0, 0, half);
   lidHinge.add(topPanel);
   backHinge.add(lidHinge);
@@ -352,15 +449,23 @@ function createFrostedCube(isMobile) {
   // 4. Front flap (hinged along bottom-front edge: y = -half, z = +half)
   const frontHinge = new THREE.Group();
   frontHinge.position.set(0, -half, half);
-  const frontPanel = makePanel(S, S, T);
+  const frontPanel = makePanel(S, S, T, 'z+');
   frontPanel.position.set(0, half, 0);
+
+  // Etched "LUCY WANG. / MULTIDISCIPLINARY CREATIVE" on the front frosted face!
+  const labelGeo = new THREE.PlaneGeometry(S * 0.96, S * 0.96);
+  const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+  labelMesh.position.z = T / 2 + 0.006;
+  frontPanel.add(labelMesh);
+  overlayGeometries.push(labelGeo);
+
   frontHinge.add(frontPanel);
   root.add(frontHinge);
 
   // 5. Left flap (hinged along bottom-left edge: x = -half, y = -half)
   const leftHinge = new THREE.Group();
   leftHinge.position.set(-half, -half, 0);
-  const leftPanel = makePanel(T, S, S);
+  const leftPanel = makePanel(T, S, S, 'x-');
   leftPanel.position.set(0, half, 0);
   leftHinge.add(leftPanel);
   root.add(leftHinge);
@@ -368,40 +473,47 @@ function createFrostedCube(isMobile) {
   // 6. Right flap (hinged along bottom-right edge: x = +half, y = -half)
   const rightHinge = new THREE.Group();
   rightHinge.position.set(half, -half, 0);
-  const rightPanel = makePanel(T, S, S);
+  const rightPanel = makePanel(T, S, S, 'x+');
   rightPanel.position.set(0, half, 0);
   rightHinge.add(rightPanel);
   root.add(rightHinge);
 
-  // Internal faintly-visible creative core (visible through frosted walls while closed)
+  // Internal luminous core + electric-blue corner accent lights (signature glow from reference!)
   const coreGroup = new THREE.Group();
   const coreWireMat = new THREE.LineBasicMaterial({
     color: new THREE.Color('#CFE5FF'),
     transparent: true,
-    opacity: 0.65,
+    opacity: 0.22,
   });
   const coreAccentMat = new THREE.MeshBasicMaterial({
     color: new THREE.Color('#398BFF'),
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.16,
   });
 
-  // Inner subtle lens ring
-  const torusGeo = new THREE.TorusGeometry(0.42, 0.022, 14, 40);
+  const torusGeo = new THREE.TorusGeometry(0.4, 0.018, 12, 36);
   const torusMesh = new THREE.Mesh(torusGeo, coreAccentMat);
   torusMesh.rotation.x = Math.PI / 5;
   coreGroup.add(torusMesh);
 
-  // Inner wireframe octahedron (creative spark)
-  const octGeo = new THREE.OctahedronGeometry(0.32, 0);
+  const octGeo = new THREE.OctahedronGeometry(0.3, 0);
   const octEdges = new THREE.EdgesGeometry(octGeo);
   const octLine = new THREE.LineSegments(octEdges, coreWireMat);
   coreGroup.add(octLine);
 
-  // Inner glowing point light so the closed frosted cube glows gently from within
-  const innerLight = new THREE.PointLight('#398BFF', 2.8, 5.2, 1.7);
-  innerLight.position.set(0, 0.05, 0);
+  // Soft internal ambient blue glow
+  const innerLight = new THREE.PointLight('#52A0FF', 3.4, 5.8, 1.5);
+  innerLight.position.set(0.15, 0.1, 0.2);
   coreGroup.add(innerLight);
+
+  // Signature bottom-front-right glowing corner light + top-right highlight
+  const cornerGlowBottom = new THREE.PointLight('#3994FF', 5.2, 3.6, 1.4);
+  cornerGlowBottom.position.set(half * 0.95, -half * 0.85, half * 0.95);
+  root.add(cornerGlowBottom);
+
+  const cornerGlowTop = new THREE.PointLight('#A6D8FF', 3.6, 4.0, 1.5);
+  cornerGlowTop.position.set(half * 0.85, half * 1.05, -half * 0.65);
+  root.add(cornerGlowTop);
 
   root.add(coreGroup);
 
@@ -410,20 +522,24 @@ function createFrostedCube(isMobile) {
     hinges: { lidHinge, backHinge, frontHinge, leftHinge, rightHinge },
     coreGroup,
     innerLight,
-    materials: { glassMat, edgeMat, coreWireMat, coreAccentMat },
+    cornerLights: { cornerGlowBottom, cornerGlowTop },
+    materials: { glassMat, edgeMat: rimGlowMat, labelMat, coreWireMat, coreAccentMat },
     dispose() {
       panelGeometries.forEach((g) => g.dispose());
-      edgeGeometries.forEach((g) => g.dispose());
+      overlayGeometries.forEach((g) => g.dispose());
       torusGeo.dispose();
       octGeo.dispose();
       octEdges.dispose();
       glassMat.dispose();
+      rimGlowMat.dispose();
+      labelMat.dispose();
       if (dropletMaps) {
         dropletMaps.normalMap.dispose();
         dropletMaps.roughnessMap.dispose();
         dropletMaps.colorMap.dispose();
       }
-      edgeMat.dispose();
+      if (edgeGlowTex) edgeGlowTex.dispose();
+      if (frontLabelTex) frontLabelTex.dispose();
       coreWireMat.dispose();
       coreAccentMat.dispose();
     },
@@ -761,31 +877,34 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
     const baseY = THREE.MathUtils.lerp(0.05, -0.58, openStage) - cubeRecede * 0.9;
     cube.root.position.set(0, baseY + floatY, -cubeRecede * 1.6);
 
-    const idleRotY = (0.58 + Math.sin(elapsed * 0.42) * 0.22) * idleWeight;
-    const openedRotY = 0.42 * openStage;
-    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.22 * (1 - cubeRecede);
-    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.14 * (1 - cubeRecede);
+    const idleRotY = (-0.42 + Math.sin(elapsed * 0.36) * 0.14) * idleWeight;
+    const openedRotY = -0.36 * openStage;
+    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.2 * (1 - cubeRecede);
+    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.13 * (1 - cubeRecede);
 
     cube.root.rotation.y = idleRotY + openedRotY + parallaxY;
-    cube.root.rotation.x = THREE.MathUtils.lerp(0.28, 0.38, openStage) + parallaxX;
+    cube.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.38, openStage) + parallaxX;
 
     // Scale & fade cube smoothly as paper takes over (80-88%)
-    const cubeScale = (isMobile ? 0.78 : 0.96) * (1 - cubeRecede * 0.25);
+    const cubeScale = (isMobile ? 0.78 : 0.98) * (1 - cubeRecede * 0.25);
     cube.root.scale.setScalar(cubeScale);
     cube.root.visible = cubeRecede < 0.99;
-    cube.materials.glassMat.opacity = clamp(0.72 * (1 - cubeRecede), 0, 0.72);
-    cube.materials.edgeMat.opacity = clamp(0.52 * (1 - cubeRecede), 0, 0.52);
-    glowMat.opacity = clamp(0.85 * (1 - cubeRecede), 0, 0.85);
-    glowPlane.position.y = baseY - 1.25;
+    cube.materials.glassMat.opacity = clamp(0.93 * (1 - cubeRecede), 0, 0.93);
+    cube.materials.edgeMat.opacity = clamp(0.24 * (1 - cubeRecede), 0, 0.24);
+    cube.materials.labelMat.opacity = clamp(0.98 * (1 - smoothstep(0.22, 0.38, p)), 0, 0.98);
+    cube.cornerLights.cornerGlowBottom.intensity = 6.4 * (1 - cubeRecede);
+    cube.cornerLights.cornerGlowTop.intensity = 4.2 * (1 - cubeRecede);
+    glowMat.opacity = clamp(0.92 * (1 - cubeRecede), 0, 0.92);
+    glowPlane.position.y = baseY - 1.28;
 
-    // Internal core spins softly inside closed cube and dissolves as SVG line art emerges (38-50%)
-    const coreFade = 1 - smoothstep(0.36, 0.50, p);
-    cube.coreGroup.visible = coreFade > 0.01 && cube.root.visible;
+    // Internal core emerges softly as the lid opens (20-38%) and dissolves as SVG art takes over
+    const coreReveal = smoothstep(0.18, 0.3, p) * (1 - smoothstep(0.38, 0.52, p));
+    cube.coreGroup.visible = coreReveal > 0.01 && cube.root.visible;
     cube.coreGroup.rotation.y = elapsed * 0.55;
     cube.coreGroup.rotation.x = Math.sin(elapsed * 0.4) * 0.35;
-    cube.materials.coreWireMat.opacity = 0.65 * coreFade;
-    cube.materials.coreAccentMat.opacity = 0.42 * coreFade;
-    cube.innerLight.intensity = 2.8 * (0.4 + 0.6 * coreFade) * (1 - cubeRecede);
+    cube.materials.coreWireMat.opacity = 0.42 * coreReveal;
+    cube.materials.coreAccentMat.opacity = 0.28 * coreReveal;
+    cube.innerLight.intensity = 3.2 * (0.45 + 0.55 * coreReveal) * (1 - cubeRecede);
 
     // Subtle camera push-in during opening, pull-back for paper unfold
     const baseZ = isMobile ? 9.6 : 7.3;

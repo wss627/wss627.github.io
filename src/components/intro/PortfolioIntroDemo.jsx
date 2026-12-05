@@ -177,22 +177,72 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
 
       <div className="intro-scroll-track" ref={trackRef}>
         <div className="intro-stage">
-          <div className="intro-ambient-backdrop" aria-hidden="true" />
+          <div className="intro-ambient-backdrop" aria-hidden="true">
+            <svg className="intro-silk-ribbons" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="silkGradA" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#8FC5FF" stopOpacity="0" />
+                  <stop offset="45%" stopColor="#609CFF" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#398BFF" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="silkGradB" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#9ED0FF" stopOpacity="0" />
+                  <stop offset="52%" stopColor="#398BFF" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#8FC5FF" stopOpacity="0" />
+                </linearGradient>
+                <filter id="silkBlur" x="-10%" y="-10%" width="120%" height="120%">
+                  <feGaussianBlur stdDeviation="12" />
+                </filter>
+              </defs>
+              <path
+                d="M-80 280 C 180 180, 260 60, 420 -40 C 310 120, 210 240, -60 350 Z"
+                fill="url(#silkGradA)"
+                filter="url(#silkBlur)"
+              />
+              <path
+                d="M-60 390 C 160 440, 340 520, 520 500"
+                stroke="url(#silkGradA)"
+                strokeWidth="2.2"
+                strokeOpacity="0.55"
+              />
+              <path
+                d="M920 690 C 1120 710, 1280 610, 1520 430 C 1390 610, 1220 755, 960 725 Z"
+                fill="url(#silkGradB)"
+                filter="url(#silkBlur)"
+              />
+              <path
+                d="M940 705 C 1150 715, 1300 605, 1510 445"
+                stroke="#8FC5FF"
+                strokeWidth="1.6"
+                strokeOpacity="0.42"
+              />
+            </svg>
+          </div>
           <canvas
             ref={canvasRef}
             className="intro-canvas"
             aria-label="Interactive 3D translucent frosted glass cube and paper unfolding animation"
           />
 
-          {/* Stage 1 (0–20%): Closed Cube HUD */}
+          {/* Stage 1 (0–20%): Minimal bottom Scroll Cue (name is etched directly on the 3D cube face) */}
           <div
             className="intro-stage1-hud"
             style={{ opacity: stage1Opacity, visibility: stage1Opacity < 0.01 ? 'hidden' : 'visible' }}
           >
-            <p className="intro-stage1-name">LUCY WANG</p>
             <div className="intro-scroll-cue">
               <span className="intro-scroll-cue-label">Scroll to unfold</span>
-              <span className="intro-scroll-line" aria-hidden="true" />
+              <svg
+                className="intro-scroll-chevron"
+                viewBox="0 0 24 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 3L12 11L20 3" />
+              </svg>
             </div>
           </div>
 
