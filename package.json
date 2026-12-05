@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "verify": "astro build && node scripts/verify.mjs",
     "youtube:refresh": "node scripts/refresh-youtube.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
     "legacy:dev": "next dev",
     "legacy:build": "next build",
     "legacy:start": "next start"
