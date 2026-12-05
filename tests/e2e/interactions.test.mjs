@@ -6,6 +6,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as data from '../../app/data.js';
+import { extractYouTubeVideoId } from '../../src/lib/youtube-ids.js';
+import refreshed from '../../src/data/youtube.json' with { type: 'json' };
 import { buildSite, removeBuild } from '../helpers/build.mjs';
 import { startServer } from '../helpers/static-server.mjs';
 import { connect, launch, openPage, skipReason } from '../helpers/browser.mjs';
@@ -313,6 +315,156 @@ test('theme switcher and header navigation (1440x900)', async (t) => {
         samples.some((y) => y > low && y < high),
         `no scroll position strictly between ${start} and ${end}; samples: ${JSON.stringify(samples)}`
       );
+    });
+  });
+});
+
+// --- Hero wall motion (src/components/HeroWallStage.astro, app/portfolio-theme.css) ---
+
+const WALL_ANIMATION = 'portfolio-wall-rise';
+const MOTION_SAMPLE_GAP = 500;
+const FIRST_DISPLAYED_LANE = `[...document.querySelectorAll('.hero-wall-lane')].find((lane) => lane.getClientRects().length > 0)`;
+const FIRST_DISPLAYED_TRACK = `${FIRST_DISPLAYED_LANE}?.querySelector('.hero-wall-track')`;
+const TRACK_STATE = `(() => {
+  const track = ${FIRST_DISPLAYED_TRACK};
+  if (!track) return null;
+  const animation = track.getAnimations().find((item) => item.animationName === ${JSON.stringify(WALL_ANIMATION)});
+  return { playState: animation?.playState ?? null, transform: getComputedStyle(track).transform };
+})()`;
+const RUNNING_TRACKS = `[...document.querySelectorAll('.hero-wall-track')]
+  .filter((track) => track.getAnimations().some((animation) => animation.playState === 'running')).length`;
+const ALL_TRACK_TRANSFORMS = `[...document.querySelectorAll('.hero-wall-track')].map((track) => getComputedStyle(track).transform)`;
+
+test('hero wall motion (1440x900)', async (t) => {
+  await t.test('motion allowed: the first lane moves and pauses on hover', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/', { reducedMotion: false }, async (page) => {
+      const first = await page.evaluate(TRACK_STATE);
+      assert.ok(first, 'no displayed .hero-wall-track');
+      assert.equal(first.playState, 'running', `${WALL_ANIMATION} is not running on the first displayed track`);
+      await sleep(MOTION_SAMPLE_GAP);
+      const second = await page.evaluate(TRACK_STATE);
+      assert.notEqual(second.transform, first.transform, `transform did not change in ${MOTION_SAMPLE_GAP} ms`);
+
+      const point = await centreOf(page, FIRST_DISPLAYED_LANE);
+      assert.ok(point.hits, `first lane is covered at its centre by ${point.hit}`);
+      await mouse(page, 'mouseMoved', point.x, point.y);
+      let state;
+      await waitFor(async () => {
+        state = await page.evaluate(TRACK_STATE);
+        return state?.playState === 'paused';
+      });
+      assert.equal(state?.playState, 'paused', 'animation did not pause while the lane is hovered');
+    });
+  });
+
+  await t.test('reduced motion: no lane moves', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/', { reducedMotion: true }, async (page) => {
+      assert.ok(await page.evaluate(`document.querySelectorAll('.hero-wall-track').length > 0`), 'no .hero-wall-track');
+      assert.equal(await page.evaluate(RUNNING_TRACKS), 0, '.hero-wall-track(s) with a running animation');
+      const first = await page.evaluate(ALL_TRACK_TRANSFORMS);
+      await sleep(MOTION_SAMPLE_GAP);
+      const second = await page.evaluate(ALL_TRACK_TRANSFORMS);
+      assert.deepEqual(second, first, `a track transform changed in ${MOTION_SAMPLE_GAP} ms`);
+    });
+  });
+});
+
+// --- View counters on /brand-collaborations/ (src/islands/view-counter.jsx) ---
+
+// Copied from tests/integration/pages.test.mjs (expectedCount), which does not export it.
+// The count a collaboration card shows: the refreshed YouTube views when the file holds
+// the entry's video id, else the entry's own view_count; en-US grouping plus "+".
+function expectedCount(entry) {
+  const id = extractYouTubeVideoId(entry.url);
+  const views = id ? refreshed.counts?.[id]?.views : undefined;
+  return `${(views ?? entry.view_count).toLocaleString('en-US')}+`;
+}
+
+const COUNTS = `[...document.querySelectorAll('.collab-reel-count')]`;
+const MOTION_COUNT_WAIT = 5_000;
+const REDUCED_COUNT_WAIT = 500;
+// A counter is done when its text has not changed for this long.
+const COUNT_STABLE = 300;
+
+// Scrolls count `index` to the middle of the viewport and starts recording its text: every
+// value it takes and when it or its island last changed. The static HTML already shows the
+// final count, so the cases also wait for the count's island to hydrate. Hydration removes
+// the island's ssr attribute, which counts as a change, so "quiet for COUNT_STABLE ms"
+// is measured from hydration at the earliest, after the count-up would have started.
+const watchCount = (index) => `(() => {
+  const count = ${COUNTS}[${index}];
+  const island = count.closest('astro-island');
+  const record = { texts: [], lastChange: performance.now() };
+  window.__countRecords = window.__countRecords ?? {};
+  window.__countRecords[${index}] = record;
+  new MutationObserver(() => {
+    const text = ${COUNTS}[${index}].textContent;
+    if (record.texts.at(-1) !== text) record.texts.push(text);
+    record.lastChange = performance.now();
+  }).observe(island ?? count, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['ssr'],
+  });
+  count.scrollIntoView({ block: 'center', behavior: 'instant' });
+  return true;
+})()`;
+const countState = (index) => `(() => {
+  const count = ${COUNTS}[${index}];
+  const record = window.__countRecords[${index}];
+  return {
+    text: count.textContent,
+    hydrated: !count.closest('astro-island')?.hasAttribute('ssr'),
+    texts: record.texts,
+    quietFor: performance.now() - record.lastChange,
+  };
+})()`;
+
+test('brand collaborations view counters (1440x900)', async (t) => {
+  const expected = data.featuredBrandCollaborations.map(expectedCount);
+
+  await t.test('motion allowed: each count ends on its final value within 5 s', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/brand-collaborations/', { reducedMotion: false }, async (page) => {
+      assert.equal(await page.evaluate(`${COUNTS}.length`), expected.length, 'one .collab-reel-count per entry');
+      for (const [index, want] of expected.entries()) {
+        await page.evaluate(watchCount(index));
+        let state;
+        await waitFor(async () => {
+          state = await page.evaluate(countState(index));
+          return state.hydrated && state.text === want && state.quietFor >= COUNT_STABLE;
+        }, MOTION_COUNT_WAIT);
+        assert.ok(state.hydrated, `count ${index}: island not hydrated ${MOTION_COUNT_WAIT} ms after scrolling to it`);
+        assert.equal(state.text, want, `count ${index} ${MOTION_COUNT_WAIT} ms after scrolling to it`);
+        assert.ok(state.quietFor >= COUNT_STABLE, `count ${index} still changing; texts: ${JSON.stringify(state.texts)}`);
+      }
+    });
+  });
+
+  await t.test('reduced motion: each count shows its final value at once', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/brand-collaborations/', { reducedMotion: true }, async (page) => {
+      assert.equal(await page.evaluate(`${COUNTS}.length`), expected.length, 'one .collab-reel-count per entry');
+      for (const [index, want] of expected.entries()) {
+        await page.evaluate(watchCount(index));
+        let state;
+        await waitFor(async () => {
+          state = await page.evaluate(countState(index));
+          return state.text === want;
+        }, REDUCED_COUNT_WAIT);
+        assert.equal(state.text, want, `count ${index} ${REDUCED_COUNT_WAIT} ms after scrolling to it`);
+        // Through hydration the text must never leave the final value (no count-up from 0).
+        await waitFor(async () => {
+          state = await page.evaluate(countState(index));
+          return state.hydrated && state.quietFor >= COUNT_STABLE;
+        });
+        assert.ok(state.hydrated, `count ${index}: island not hydrated ${WAIT} ms after scrolling to it`);
+        assert.deepEqual(
+          state.texts.filter((text) => text !== want),
+          [],
+          `count ${index} showed other values under reduced motion`
+        );
+      }
     });
   });
 });
