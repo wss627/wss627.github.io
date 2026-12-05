@@ -503,7 +503,9 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
               <div className={`editorial-project-info ${hasViewMetric ? "has-view-metric" : ""}`}>
                 <div className="editorial-project-meta">
                   <h3>{project.title}</h3>
-                  {project.english_title && <p className="project-english-title">{project.english_title}</p>}
+                  {project.english_title && /[\u4e00-\u9fff]/.test(project.title || "") && (
+                    <p className="project-english-title">{project.english_title}</p>
+                  )}
                   <p>{[project.client, project.period].filter(Boolean).join(" / ")}</p>
                 </div>
                 <div className="editorial-project-aside">
@@ -565,7 +567,6 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
               <div className="editorial-project-info">
                 <div className="editorial-project-meta">
                   <h3>Start a Project</h3>
-                  <p className="project-english-title">Design · Identity · Content · Digital</p>
                   <p>Dublin · Remote Worldwide</p>
                 </div>
                 <div className="editorial-project-aside">

@@ -421,7 +421,7 @@
   height: auto;
   aspect-ratio: 1 / 1;
 }
-.editorial-project-info { height: auto; min-height: 122px; overflow: visible; }
+.editorial-project-info { height: auto; min-height: 88px; overflow: visible; }
 .editorial-project-info h3 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 @media (max-width: 600px) {
   .editorial-project, .editorial-project:nth-child(even), .editorial-project:nth-child(3n) { grid-template-rows: auto 1fr; }
@@ -2214,7 +2214,7 @@ button.editorial-project-media {
 /* Portfolio grid trailing CTA card — matches .editorial-project media + info row alignment */
 .editorial-project-grid .editorial-project.editorial-cta-card {
   display: grid;
-  grid-template-rows: 1fr 122px;
+  grid-template-rows: 1fr 88px;
   margin: 0;
   background: var(--panel);
 }
