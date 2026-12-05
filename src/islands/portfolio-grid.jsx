@@ -535,6 +535,41 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             </article>
           );
         })}
+        {visibleProjects.length > 0 && activeCategory !== "youtube" && (() => {
+          const desktopSpan = (3 - (visibleProjects.length % 3)) % 3;
+          const mobileSpan = (2 - (visibleProjects.length % 2)) % 2;
+          if (desktopSpan === 0 && mobileSpan === 0) return null;
+          return (
+            <article
+              className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}`}
+              aria-label="Start a project with Lucy"
+            >
+              <a className="editorial-cta-link" href="#contact">
+                <div className="editorial-cta-top">
+                  <span className="editorial-cta-kicker">
+                    <span className="contact-pulse-dot" aria-hidden="true" />
+                    Next project / Open for commissions
+                  </span>
+                  <span className="editorial-cta-plus" aria-hidden="true">+</span>
+                </div>
+                <div className="editorial-cta-main">
+                  <h3>
+                    Have a project in mind?
+                    <br />
+                    <em>Let’s work together.</em>
+                  </h3>
+                  <p>Graphic design, brand identity, social content &amp; digital campaigns — tailored from concept to launch.</p>
+                </div>
+                <div className="editorial-cta-foot">
+                  <span>Dublin · Remote Worldwide</span>
+                  <strong className="editorial-cta-action">
+                    Get in touch <span aria-hidden="true" className="arrow">→</span>
+                  </strong>
+                </div>
+              </a>
+            </article>
+          );
+        })()}
         {visibleProjects.length === 0 && <p className="portfolio-empty">No published projects in this category yet.</p>}
       </IdleSweepGrid>
       {selectedProject &&

@@ -187,6 +187,27 @@ html[data-theme="light"] .cms-danger:focus-visible,
 html[data-theme="light"] .cms-danger.is-solid,
 html[data-theme="light"] .cms-edit summary:hover,
 html[data-theme="light"] .cms-edit summary:focus-visible,
+html[data-theme="light"] .editorial-cta-link {
+  background: radial-gradient(circle at 88% 18%, rgb(129 36 58 / 8%) 0%, transparent 56%), var(--panel);
+  color: var(--ink);
+}
+html[data-theme="light"] .editorial-cta-link:hover,
+html[data-theme="light"] .editorial-cta-link:focus-visible {
+  background: radial-gradient(circle at 88% 18%, rgb(129 36 58 / 15%) 0%, transparent 58%), var(--panel);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+html[data-theme="light"] .editorial-cta-main h3 em,
+html[data-theme="light"] .editorial-cta-plus,
+html[data-theme="light"] .editorial-cta-link:hover .editorial-cta-action,
+html[data-theme="light"] .editorial-cta-link:focus-visible .editorial-cta-action {
+  color: var(--accent);
+}
+html[data-theme="light"] .editorial-cta-link:hover .editorial-cta-plus,
+html[data-theme="light"] .editorial-cta-link:focus-visible .editorial-cta-plus {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
 html[data-theme="light"] .youtube-back-btn { border-color: var(--line); background: var(--panel); color: var(--ink); }
 html[data-theme="light"] .youtube-back-btn:hover,
 html[data-theme="light"] .youtube-back-btn:focus-visible { border-color: var(--accent); background: var(--accent); color: #FFFFFF; }
