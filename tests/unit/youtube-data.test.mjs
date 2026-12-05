@@ -40,16 +40,10 @@ test('viewCountFor: a numeric string fallback is converted to a number', () => {
   assert.equal(viewCountFor('https://www.instagram.com/p/x/', '9186'), 9186);
 });
 
-test('viewCountFor: a non-number fallback gives null', () => {
-  for (const fallback of [undefined, 'many', NaN, Infinity, {}]) {
+test('viewCountFor: a non-number or null fallback gives null', () => {
+  for (const fallback of [null, undefined, '', 'many', NaN, Infinity, {}]) {
     assert.equal(viewCountFor(`https://www.youtube.com/watch?v=${missingId}`, fallback), null, String(fallback));
   }
-});
-
-// Current behaviour, kept from resolveBrandCollabViewCounts() in lib/youtube.js:
-// Number(null) is 0, so a null fallback gives 0, not null.
-test('viewCountFor: a null fallback gives 0 (Number(null) is finite)', () => {
-  assert.equal(viewCountFor(`https://www.youtube.com/watch?v=${missingId}`, null), 0);
 });
 
 // Bad refreshed values: the loader hook below (run in a child process, so nothing on disk

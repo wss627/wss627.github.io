@@ -10,6 +10,13 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 // Anything that is not a site path (https:, mailto:, #anchor) is returned unchanged.
 export function pageHref(path) {
   if (typeof path !== 'string' || !path.startsWith('/')) return path;
-  if (PENDING.has(path)) return undefined;
-  return `${base}${path.replace(/^\//, '')}`.replace(/\/?$/, '/');
+  const hashIndex = path.indexOf('#');
+  const hash = hashIndex === -1 ? '' : path.slice(hashIndex);
+  const beforeHash = hashIndex === -1 ? path : path.slice(0, hashIndex);
+  const queryIndex = beforeHash.indexOf('?');
+  const query = queryIndex === -1 ? '' : beforeHash.slice(queryIndex);
+  const pathname = queryIndex === -1 ? beforeHash : beforeHash.slice(0, queryIndex);
+  if (PENDING.has(pathname)) return undefined;
+  const normalized = `${base}${pathname.replace(/^\//, '')}`.replace(/\/?$/, '/');
+  return `${normalized}${query}${hash}`;
 }

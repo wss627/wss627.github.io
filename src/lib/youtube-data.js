@@ -15,7 +15,9 @@ export function viewCountFor(url, fallback) {
   const id = extractYouTubeVideoId(url);
   const views = id ? counts[id]?.views : undefined;
   if (Number.isSafeInteger(views) && views > 0) return views;
-  return Number.isFinite(Number(fallback)) ? Number(fallback) : null;
+  if (fallback === null || fallback === undefined || fallback === '') return null;
+  const numeric = Number(fallback);
+  return Number.isFinite(numeric) ? numeric : null;
 }
 
 // The date the /youtube page shows as "UPDATED", as YYYY-MM-DD.

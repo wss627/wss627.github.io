@@ -40,13 +40,9 @@ for (const [name, url] of nullCases) {
   });
 }
 
-test(
-  'extractYouTubeVideoId: null for a lookalike host that ends in youtube.com',
-  { todo: "the host check is endsWith('youtube.com'), so notyoutube.com/watch?v=x gives 'x'" },
-  () => {
-    assert.equal(extractYouTubeVideoId('https://notyoutube.com/watch?v=abc'), null);
-  }
-);
+test('extractYouTubeVideoId: null for a lookalike host that ends in youtube.com', () => {
+  assert.equal(extractYouTubeVideoId('https://notyoutube.com/watch?v=abc'), null);
+});
 
 test('extractYouTubeVideoId: watch with no v= gives null', () => {
   assert.equal(extractYouTubeVideoId('https://www.youtube.com/watch'), null);

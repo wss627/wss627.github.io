@@ -58,8 +58,6 @@ const expected = {
   },
 };
 
-const hashTodo = "the trailing slash is added after the #fragment: '/youtube#latest' gives '/youtube#latest/'; no caller passes a fragment yet";
-
 for (const [label, baseUrl] of [['unset', undefined], ['/sub/', '/sub/']]) {
   test(`routes.js with BASE_URL ${label}`, async (t) => {
     const result = hrefsWith(baseUrl);
@@ -74,7 +72,7 @@ for (const [label, baseUrl] of [['unset', undefined], ['/sub/', '/sub/']]) {
       const name = `pageHref(${input === undefined ? 'undefined' : JSON.stringify(input)})`;
 
       if (input === '/youtube#latest') {
-        await t.test(`${name} keeps the fragment last`, { todo: hashTodo }, () => {
+        await t.test(`${name} keeps the fragment last`, () => {
           assert.equal(actual, `${base}youtube/#latest`);
         });
       } else if (typeof input === 'string' && input.startsWith('/')) {
