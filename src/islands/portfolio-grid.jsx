@@ -544,29 +544,36 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
               className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}`}
               aria-label="Start a project with Lucy"
             >
-              <a className="editorial-cta-link" href="#contact">
-                <div className="editorial-cta-top">
+              <a className="editorial-cta-media" href="#contact" aria-label="Have a project in mind? Let’s work together.">
+                <span className="editorial-project-index" aria-hidden="true">+</span>
+                <div className="editorial-cta-stage">
                   <span className="editorial-cta-kicker">
                     <span className="contact-pulse-dot" aria-hidden="true" />
-                    Next project / Open for commissions
+                    Open for commissions &amp; collaborations
                   </span>
-                  <span className="editorial-cta-plus" aria-hidden="true">+</span>
-                </div>
-                <div className="editorial-cta-main">
-                  <h3>
+                  <strong className="editorial-cta-headline">
                     Have a project in mind?
                     <br />
                     <em>Let’s work together.</em>
-                  </h3>
-                  <p>Graphic design, brand identity, social content &amp; digital campaigns — tailored from concept to launch.</p>
-                </div>
-                <div className="editorial-cta-foot">
-                  <span>Dublin · Remote Worldwide</span>
-                  <strong className="editorial-cta-action">
-                    Get in touch <span aria-hidden="true" className="arrow">→</span>
                   </strong>
+                  <p className="editorial-cta-sub">Graphic design, brand identity, social content &amp; digital campaigns.</p>
                 </div>
+                <span className="editorial-view">
+                  Get in touch <span aria-hidden="true">→</span>
+                </span>
               </a>
+              <div className="editorial-project-info">
+                <div className="editorial-project-meta">
+                  <h3>Start a Project</h3>
+                  <p className="project-english-title">Design · Identity · Content · Digital</p>
+                  <p>Dublin · Remote Worldwide</p>
+                </div>
+                <div className="editorial-project-aside">
+                  <div className="project-category-tags">
+                    <span>Contact</span>
+                  </div>
+                </div>
+              </div>
             </article>
           );
         })()}
