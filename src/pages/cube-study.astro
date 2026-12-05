@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import CubeLookdevStudio from '../components/intro/CubeLookdevStudio.jsx';
+---
+
+<Base
+  title="LUCY WANG — Smoky Frosted Glass Cube Study"
+  description="Interactive 3D material and geometry study for Lucy Wang's smoky frosted glass cube."
+  noindex={true}
+>
+  <main id="main-content">
+    <CubeLookdevStudio client:load />
+  </main>
+</Base>
