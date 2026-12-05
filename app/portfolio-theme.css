@@ -1873,23 +1873,26 @@ button.editorial-project-media {
 
 .skills {
   align-items: center;
-  overflow-x: clip;
 }
 .skills-body {
   padding-top: 0;
 }
-.experience,
-.education {
-  overflow-x: clip;
-}
 .experience-row,
 .education-row {
-  transition: transform .24s cubic-bezier(.22, 1, .36, 1), border-color .24s ease;
+  padding-right: 10px;
+  transition: border-color .24s ease;
+}
+.experience-row > *,
+.education-row > * {
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
 }
 .experience-row:hover,
 .education-row:hover {
-  transform: translateX(8px);
   border-top-color: var(--accent-bright);
+}
+.experience-row:hover > *,
+.education-row:hover > * {
+  transform: translateX(8px);
 }
 .experience-row:hover h3,
 .education-row:hover h3 {
@@ -1898,11 +1901,14 @@ button.editorial-project-media {
 }
 .skill {
   position: relative;
+  padding-right: 10px;
   transition:
     opacity .45s cubic-bezier(.22, 1, .36, 1),
-    transform .28s cubic-bezier(.22, 1, .36, 1),
-    border-color .24s ease,
-    padding-left .24s cubic-bezier(.22, 1, .36, 1);
+    transform .45s cubic-bezier(.22, 1, .36, 1),
+    border-color .24s ease;
+}
+.skill > * {
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), color .2s ease;
 }
 .skill::before {
   content: "";
@@ -1929,10 +1935,10 @@ button.editorial-project-media {
 .skills-body.is-animatable.is-revealed .skill:nth-child(3) { transition-delay: 180ms; }
 .skills-body.is-animatable.is-revealed .skill:nth-child(4) { transition-delay: 270ms; }
 .skill:hover {
-  transform: translateX(6px);
-  padding-left: 12px;
   border-top-color: var(--accent-bright);
-  transition-delay: 0ms !important;
+}
+.skill:hover > * {
+  transform: translateX(10px);
 }
 .skill:hover::before {
   transform: scaleY(1);
@@ -1940,7 +1946,6 @@ button.editorial-project-media {
 .skill:hover > span,
 .skill:hover > strong {
   color: var(--accent-bright);
-  transition: color .2s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .about-role-toggle > span,
@@ -1948,8 +1953,11 @@ button.editorial-project-media {
   .about-role-popover > span,
   .about-role-popover li,
   .experience-row,
+  .experience-row > *,
   .education-row,
+  .education-row > *,
   .skill,
+  .skill > *,
   .skill::before {
     transition: none;
   }
