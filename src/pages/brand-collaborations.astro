@@ -59,18 +59,18 @@ const base = import.meta.env.BASE_URL;
       <section class="collab-hero">
         <p class="eyebrow">Selected work / Brand collaborations</p>
         <h1>Made<br /><em>together.</em></h1>
-        <div class="collab-hero-foot">
-          <p class="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
-          <a class="youtube-back-btn" href={`${base}#work`} data-back-link aria-label="Back to previous page" title="Back">
-            <span aria-hidden="true">←</span>
-          </a>
-        </div>
+        <p class="collab-intro">Creative collaborations can bring visual identity, campaign design, social content and video together in one project.</p>
       </section>
 
       <section class="collab-featured" aria-label="Brand collaboration cover gallery">
         <div class="collab-featured-heading">
-          <p class="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
-          <h2><span class="collab-featured-accent">Reels</span><br /><em>in motion.</em></h2>
+          <div>
+            <p class="cms-kicker">FEATURED COLLABORATIONS / INSTAGRAM REELS</p>
+            <h2><span class="collab-featured-accent">Reels</span><br /><em>in motion.</em></h2>
+          </div>
+          <a class="youtube-back-btn" href={`${base}#work`} data-back-link aria-label="Back to previous page" title="Back">
+            <span aria-hidden="true">←</span>
+          </a>
         </div>
         <IdleSweepGrid client:visible className="collab-wall" itemSelector=".collab-wall-item:not(.collab-wall-empty)">
           {wallItems.map((item, index) => (

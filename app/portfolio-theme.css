@@ -202,8 +202,9 @@
 .youtube-project-cover span { position: absolute; right: 0; bottom: 0; padding: 13px 16px; background: var(--accent); color: #FFFFFF; font: 11px var(--mono); text-transform: uppercase; }
 .youtube-empty { padding: 78px 0 105px; border-bottom: 1px solid var(--line); }
 .youtube-empty h2 { font-size: clamp(60px, 10vw, 120px); }
-.youtube-empty > p:not(.cms-kicker) { max-width: 520px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.youtube-empty > p:not(.cms-kicker) { max-width: none; color: var(--muted); font-size: 14px; line-height: 1.8; }
 .youtube-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0 32px; }
+.youtube-footer .text-link { flex: 0 0 auto; white-space: nowrap; }
 .youtube-footer p { color: var(--muted); font: 11px var(--mono); letter-spacing: .05em; text-transform: uppercase; }
 .detail-video-link { display: inline-block; margin: 10px 12px 35px 0; padding: 12px 16px; border: 1px solid var(--accent); color: var(--ink); font: 11px var(--mono); text-transform: uppercase; transition: border-color .2s, background-color .2s, color .2s; }
 .detail-video-link:hover, .detail-video-link:focus-visible { border-color: var(--accent-bright); background: var(--accent); color: #FFFFFF; }
@@ -669,7 +670,7 @@ html[data-theme="light"] .hero-wall-tile-4 .hero-wall-art { background: linear-g
   display: block;
   padding: 56px 0 72px;
 }
-.collab-page .collab-featured-heading { margin-bottom: 34px; }
+.collab-page .collab-featured-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 34px; }
 .collab-page .collab-wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
