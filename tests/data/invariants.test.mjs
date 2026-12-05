@@ -221,3 +221,80 @@ test('categories: every projects[].categories value, and category when present, 
     });
   }
 });
+
+test('view_count: every featuredBrandCollaborations entry has a positive integer view_count', async (t) => {
+  for (const { entry, name } of entriesOf(['featuredBrandCollaborations'])) {
+    await t.test(name, () => {
+      assert.ok(Number.isSafeInteger(entry.view_count) && entry.view_count > 0, `view_count ${entry.view_count} is not a positive integer`);
+    });
+  }
+});
+
+// Every YouTube id in the data, with where it was found: the id field of the YouTube lists,
+// and every string that extractYouTubeVideoId() (the site's rule) reads an id from.
+function youtubeIds() {
+  const found = new Map();
+  const add = (id, where) => found.set(id, [...(found.get(id) ?? []), where]);
+  for (const list of ['youtubeFeaturedVideos', 'youtubeLatestVideos']) {
+    data[list].forEach((video, i) => add(video.id, `${list}[${i}].id`));
+  }
+  const walk = (value, where) => {
+    if (typeof value === 'string') {
+      const id = extractYouTubeVideoId(value);
+      if (id) add(id, where);
+    } else if (Array.isArray(value)) {
+      value.forEach((item, i) => walk(item, `${where}[${i}]`));
+    } else if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) walk(item, `${where}.${key}`);
+    }
+  };
+  for (const [exported, value] of Object.entries(data)) {
+    if (typeof value !== 'function') walk(value, exported);
+  }
+  return found;
+}
+
+test('youtube thumbnails: every YouTube id has src/assets/youtube/<id>.jpg and a manifest.json entry', async (t) => {
+  const thumbDir = path.join(root, 'src/assets/youtube');
+  const manifest = JSON.parse(readFileSync(path.join(thumbDir, 'manifest.json'), 'utf8'));
+  const ids = youtubeIds();
+  await t.test('the data holds YouTube ids to check', () => assert.ok(ids.size > 0));
+  for (const [id, where] of ids) {
+    await t.test(`${id} (${where.join(', ')})`, () => {
+      assert.match(String(id), /^[\w-]{11}$/, 'id is not an 11-character YouTube id');
+      const file = path.join(thumbDir, `${id}.jpg`);
+      assert.ok(existsSync(file) && statSync(file).isFile(), `no thumbnail at src/assets/youtube/${id}.jpg`);
+      const items = (manifest.items ?? []).filter((item) => item.id === id);
+      assert.equal(items.length, 1, `manifest.json has ${items.length} entries for ${id}`);
+      assert.equal(items[0].file, `${id}.jpg`, 'manifest.json entry names another file');
+    });
+  }
+});
+
+// True when value is YYYY-MM-DD and names a day on the calendar (no 2026-02-30).
+function isCalendarDate(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? '');
+  if (!match) return false;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+test('isCalendarDate: accepts real days and rejects bad shapes and impossible days', () => {
+  for (const good of ['2026-11-30', '2024-02-29', '2026-12-31']) assert.ok(isCalendarDate(good), good);
+  for (const bad of ['2026-02-29', '2026-02-30', '2026-13-01', '2026-00-10', '2026-04-31', '2026-1-05', '2026-11-30T00:00:00Z', '', undefined]) {
+    assert.ok(!isCalendarDate(bad), String(bad));
+  }
+});
+
+test('published_at: each youtubeLatestVideos.published_at is a YYYY-MM-DD calendar date', async (t) => {
+  for (const { entry, name } of entriesOf(['youtubeLatestVideos'])) {
+    await t.test(name, () => {
+      assert.ok(isCalendarDate(entry.published_at), `published_at ${entry.published_at} is not a YYYY-MM-DD calendar date`);
+    });
+  }
+});
+
+test('youtubeLastUpdatedIso: is a YYYY-MM-DD calendar date', () => {
+  assert.ok(isCalendarDate(data.youtubeLastUpdatedIso), `youtubeLastUpdatedIso ${data.youtubeLastUpdatedIso} is not a YYYY-MM-DD calendar date`);
+});
