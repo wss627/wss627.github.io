@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mountIntroScene } from './cube-scene';
-import CreativeLineArt from './CreativeLineArt';
 import './portfolio-intro.css';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,8 +16,8 @@ function smoothstep(edge0, edge1, x) {
 }
 
 function getStageMeta(progress) {
-  if (progress < 0.2) return { index: '01', name: 'Closed Cube' };
-  if (progress < 0.4) return { index: '02', name: 'Opening the Box' };
+  if (progress < 0.18) return { index: '01', name: 'Frosted Cube' };
+  if (progress < 0.42) return { index: '02', name: 'Dissolving Mist' };
   if (progress < 0.55) return { index: '03', name: 'Photography' };
   if (progress < 0.7) return { index: '04', name: 'Video Production' };
   if (progress < 0.8) return { index: '05', name: 'Design & Travel' };
@@ -38,6 +37,7 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
   const [progress, setProgress] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [hoveredIcon, setHoveredIcon] = useState(null);
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -55,6 +55,13 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
     const controller = mountIntroScene(canvas, {
       isMobile: currentMobile,
       reducedMotion: currentReduced,
+      onHoverIcon: (info) => setHoveredIcon(info),
+      onSelectIcon: (spec) => {
+        setToast(`${spec.discipline} → links to ${spec.section} on your real portfolio`);
+        window.setTimeout(() => {
+          setToast((prev) => (prev.startsWith(spec.discipline) ? '' : prev));
+        }, 2800);
+      },
     });
     sceneControllerRef.current = controller;
 
@@ -246,12 +253,19 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
             </div>
           </div>
 
-          {/* Stage 3 (40–85%): Custom fine-line SVG creative illustrations */}
-          <CreativeLineArt
-            progress={progress}
-            isMobile={isMobile}
-            onSelectItem={handleSelectArtwork}
-          />
+          {/* Floating tooltip when hovering a 3D translucent glass icon */}
+          {hoveredIcon && (
+            <div
+              className="intro-3d-tooltip"
+              style={{
+                left: `${hoveredIcon.x}px`,
+                top: `${hoveredIcon.y}px`,
+              }}
+              role="tooltip"
+            >
+              {hoveredIcon.spec.label}
+            </div>
+          )}
 
           {/* Stage 6.4 (96–100%): Final Landing Page Reveal */}
           <section

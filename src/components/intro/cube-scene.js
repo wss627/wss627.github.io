@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createGlassIcons } from './glass-icons';
 
 function clamp(v, min = 0, max = 1) {
   return Math.min(max, Math.max(min, v));
@@ -343,14 +344,14 @@ function createFrostedCube(isMobile) {
   const edgeGlowTex = createEdgeGlowTexture(256);
   const frontLabelTex = createFrontFaceLabelTexture();
 
-  // Velvety smoky frosted-glass material (solid milky translucency, zero messy x-ray back seams)
+  // Velvety smoky frosted-glass material (matches reference sculpted smoky slate-ice block)
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#6C7F9E'),
+    color: new THREE.Color('#64748B'),
     map: dropletMaps?.colorMap || null,
-    emissive: new THREE.Color('#13223D'),
-    emissiveIntensity: 0.34,
-    transmission: isMobile ? 0.14 : 0.22,
-    opacity: 0.93,
+    emissive: new THREE.Color('#0E1B30'),
+    emissiveIntensity: 0.28,
+    transmission: isMobile ? 0.16 : 0.26,
+    opacity: 0.92,
     transparent: true,
     depthWrite: true,
     roughness: 0.94,
@@ -360,21 +361,21 @@ function createFrostedCube(isMobile) {
     metalness: 0.04,
     ior: 1.44,
     thickness: 0.9,
-    attenuationColor: new THREE.Color('#4A86F0'),
-    attenuationDistance: 2.4,
-    clearcoat: isMobile ? 0.28 : 0.45,
-    clearcoatRoughness: 0.32,
+    attenuationColor: new THREE.Color('#538CE6'),
+    attenuationDistance: 2.6,
+    clearcoat: isMobile ? 0.26 : 0.42,
+    clearcoatRoughness: 0.34,
     clearcoatRoughnessMap: dropletMaps?.roughnessMap || null,
     clearcoatNormalMap: dropletMaps?.normalMap || null,
-    clearcoatNormalScale: new THREE.Vector2(0.38, 0.38),
+    clearcoatNormalScale: new THREE.Vector2(0.36, 0.36),
     sheen: 0.72,
-    sheenRoughness: 0.52,
-    sheenColor: new THREE.Color('#9ECBFF'),
-    envMapIntensity: 1.4,
+    sheenRoughness: 0.54,
+    sheenColor: new THREE.Color('#A3CEFF'),
+    envMapIntensity: 1.35,
     side: THREE.DoubleSide,
   });
 
-  // Soft exterior-only edge-glow overlay (FrontSide prevents back edges shining through text!)
+  // Soft exterior-only edge-glow overlay (FrontSide prevents back edges shining through text while solid)
   const rimGlowMat = new THREE.MeshBasicMaterial({
     map: edgeGlowTex,
     transparent: true,
@@ -736,7 +737,10 @@ function createCrumpledPaper(isMobile) {
 /**
  * Mounts and controls the entire Three.js WebGL stage for PortfolioIntro.
  */
-export function mountIntroScene(canvas, { isMobile = false, reducedMotion = false } = {}) {
+export function mountIntroScene(
+  canvas,
+  { isMobile = false, reducedMotion = false, onHoverIcon = null, onSelectIcon = null } = {}
+) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !isMobile,
@@ -804,8 +808,17 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
   const cube = createFrostedCube(isMobile);
   scene.add(cube.root);
 
+  const glassIcons = createGlassIcons(isMobile);
+  scene.add(glassIcons.root);
+
   const paper = createCrumpledPaper(isMobile);
   scene.add(paper.mesh);
+
+  // Raycaster for desktop hover & click on 3D translucent glass icons
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2(99, 99);
+  const projectedVec = new THREE.Vector3();
+  let lastHoveredId = null;
 
   // Resize handler
   function resize() {
@@ -837,6 +850,18 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
   function setPointer(nx, ny) {
     pointerX = clamp(nx, -1, 1);
     pointerY = clamp(ny, -1, 1);
+    pointerNdc.set(nx, -ny);
+  }
+
+  function handleCanvasClick() {
+    if (!onSelectIcon || !glassIcons.root.visible || currentProgress > 0.82) return;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(glassIcons.root.children, true);
+    const hit = hits.find((h) => h.object.userData?.iconId);
+    if (hit) {
+      const entry = glassIcons.items.find((it) => it.spec.id === hit.object.userData.iconId);
+      if (entry) onSelectIcon(entry.spec);
+    }
   }
 
   function renderFrame() {
@@ -855,69 +880,109 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
 
     const p = currentProgress;
 
-    // --- Stage 1 & 2: Cube position, float, rotation, hinged opening ---
-    const openStage = smoothstep(0.20, 0.40, p);
-    const cubeRecede = smoothstep(0.79, 0.88, p);
+    // --- Stage 1 (0-18%): Solid velvety frosted cube ---
+    // --- Stage 2 (18-44%): Ghostly hollow translucent dissolution into mist ---
+    const labelFade = 1 - smoothstep(0.14, 0.24, p);
+    const hollowPhase = easeInOutCubic(smoothstep(0.18, 0.32, p)); // turns into ghostly hollow translucent cube
+    const dissolvePhase = easeInOutCubic(smoothstep(0.31, 0.44, p)); // gently expands & dissolves away
 
-    // Top lid opens FIRST (20-33%)
-    const lidOpen = easeInOutCubic(smoothstep(0.20, 0.33, p));
-    // Front & back flaps lead slightly (25-39%), left & right follow smoothly (28-41%)
-    const fbOpen = easeInOutCubic(smoothstep(0.25, 0.39, p));
-    const lrOpen = easeInOutCubic(smoothstep(0.28, 0.41, p));
+    // Keep box closed & sculptural (no mechanical flaps) as it dissolves into ethereal mist
+    cube.hinges.lidHinge.rotation.x = 0;
+    cube.hinges.backHinge.rotation.x = 0;
+    cube.hinges.frontHinge.rotation.x = 0;
+    cube.hinges.leftHinge.rotation.z = 0;
+    cube.hinges.rightHinge.rotation.z = 0;
 
-    cube.hinges.lidHinge.rotation.x = -lidOpen * 2.15; // swings back cleanly from back-top hinge
-    cube.hinges.backHinge.rotation.x = -fbOpen * 1.46;
-    cube.hinges.frontHinge.rotation.x = fbOpen * 1.46;
-    cube.hinges.leftHinge.rotation.z = lrOpen * 1.46;
-    cube.hinges.rightHinge.rotation.z = -lrOpen * 1.46;
+    // Switch to ethereal transparent hollow rendering once text fades (matches reference #2!)
+    const isHollow = hollowPhase > 0.22;
+    if (cube.materials.glassMat.depthWrite === isHollow) {
+      cube.materials.glassMat.depthWrite = !isHollow;
+      cube.materials.edgeMat.side = isHollow ? THREE.DoubleSide : THREE.FrontSide;
+      cube.materials.glassMat.needsUpdate = true;
+    }
 
-    // Idle float & slow rotation during Stage 1, settling smoothly as box opens
-    const idleWeight = (1 - openStage) * (reducedMotion ? 0 : 1);
-    const floatY = Math.sin(elapsed * 1.15) * 0.14 * idleWeight;
-    const baseY = THREE.MathUtils.lerp(0.05, -0.58, openStage) - cubeRecede * 0.9;
-    cube.root.position.set(0, baseY + floatY, -cubeRecede * 1.6);
+    const idleWeight = (1 - dissolvePhase) * (reducedMotion ? 0 : 1);
+    const floatY = Math.sin(elapsed * 1.1) * 0.12 * idleWeight;
+    const baseY = 0.04 + dissolvePhase * 0.18;
+    cube.root.position.set(0, baseY + floatY, -dissolvePhase * 0.65);
 
-    const idleRotY = (-0.42 + Math.sin(elapsed * 0.36) * 0.14) * idleWeight;
-    const openedRotY = -0.36 * openStage;
-    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.2 * (1 - cubeRecede);
-    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.13 * (1 - cubeRecede);
+    const idleRotY = (-0.42 + Math.sin(elapsed * 0.36) * 0.14) * (1 - dissolvePhase * 0.5);
+    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.2 * (1 - dissolvePhase);
+    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.13 * (1 - dissolvePhase);
 
-    cube.root.rotation.y = idleRotY + openedRotY + parallaxY;
-    cube.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.38, openStage) + parallaxX;
+    cube.root.rotation.y = idleRotY + hollowPhase * 0.14 + parallaxY;
+    cube.root.rotation.x = 0.24 + hollowPhase * 0.06 + parallaxX;
 
-    // Scale & fade cube smoothly as paper takes over (80-88%)
-    const cubeScale = (isMobile ? 0.78 : 0.98) * (1 - cubeRecede * 0.25);
+    // Subtle breath expansion as the ghostly frosted cube evaporates into mist
+    const cubeScale = (isMobile ? 0.78 : 0.98) * (1 + dissolvePhase * 0.18);
     cube.root.scale.setScalar(cubeScale);
-    cube.root.visible = cubeRecede < 0.99;
-    cube.materials.glassMat.opacity = clamp(0.93 * (1 - cubeRecede), 0, 0.93);
-    cube.materials.edgeMat.opacity = clamp(0.24 * (1 - cubeRecede), 0, 0.24);
-    cube.materials.labelMat.opacity = clamp(0.98 * (1 - smoothstep(0.22, 0.38, p)), 0, 0.98);
-    cube.cornerLights.cornerGlowBottom.intensity = 6.4 * (1 - cubeRecede);
-    cube.cornerLights.cornerGlowTop.intensity = 4.2 * (1 - cubeRecede);
-    glowMat.opacity = clamp(0.92 * (1 - cubeRecede), 0, 0.92);
-    glowPlane.position.y = baseY - 1.28;
+    cube.root.visible = dissolvePhase < 0.99;
 
-    // Internal core emerges softly as the lid opens (20-38%) and dissolves as SVG art takes over
-    const coreReveal = smoothstep(0.18, 0.3, p) * (1 - smoothstep(0.38, 0.52, p));
-    cube.coreGroup.visible = coreReveal > 0.01 && cube.root.visible;
-    cube.coreGroup.rotation.y = elapsed * 0.55;
-    cube.coreGroup.rotation.x = Math.sin(elapsed * 0.4) * 0.35;
-    cube.materials.coreWireMat.opacity = 0.42 * coreReveal;
-    cube.materials.coreAccentMat.opacity = 0.28 * coreReveal;
-    cube.innerLight.intensity = 3.2 * (0.45 + 0.55 * coreReveal) * (1 - cubeRecede);
+    // Opacity curve: solid milky (0.92) -> ghostly hollow translucent (0.28) -> evaporated (0.0)
+    const hollowOpacity = THREE.MathUtils.lerp(0.92, 0.26, hollowPhase);
+    cube.materials.glassMat.opacity = clamp(hollowOpacity * (1 - dissolvePhase), 0, 0.92);
+    // Edge glow rises slightly in the hollow misty phase (matching reference #2), then dissolves cleanly
+    const rimPeak = THREE.MathUtils.lerp(0.24, 0.42, hollowPhase);
+    cube.materials.edgeMat.opacity = clamp(rimPeak * (1 - dissolvePhase), 0, 0.45);
+    cube.materials.labelMat.opacity = clamp(0.98 * labelFade, 0, 0.98);
 
-    // Subtle camera push-in during opening, pull-back for paper unfold
+    const lightFade = 1 - dissolvePhase;
+    cube.cornerLights.cornerGlowBottom.intensity = 6.2 * lightFade;
+    cube.cornerLights.cornerGlowTop.intensity = 4.2 * lightFade;
+    glowMat.opacity = clamp(0.92 * (1 - dissolvePhase * 0.7) * (1 - smoothstep(0.80, 0.88, p)), 0, 0.92);
+    glowPlane.position.y = -1.28;
+
+    // Hide internal wireframe core so the hollow frosted dissolution matches reference #2 cleanly
+    cube.coreGroup.visible = false;
+    cube.innerLight.intensity = 3.2 * lightFade;
+
+    // --- Stage 3 (36-86%): 3D Translucent Frosted Glass Icons fly out & gather ---
+    glassIcons.update(p, elapsed, reducedMotion);
+
+    // Desktop raycaster hover detection on 3D translucent glass icons
+    if (!isMobile && glassIcons.root.visible && p > 0.38 && p < 0.82) {
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(glassIcons.root.children, true);
+      const hit = hits.find((h) => h.object.userData?.iconId);
+      const nextId = hit ? hit.object.userData.iconId : null;
+      glassIcons.setHoveredId(nextId);
+      canvas.style.cursor = nextId ? 'pointer' : '';
+
+      if (nextId !== lastHoveredId) {
+        lastHoveredId = nextId;
+        if (onHoverIcon) {
+          if (nextId) {
+            const entry = glassIcons.items.find((it) => it.spec.id === nextId);
+            if (entry) {
+              projectedVec.copy(entry.group.position).project(camera);
+              const sx = (projectedVec.x * 0.5 + 0.5) * canvas.clientWidth;
+              const sy = (-projectedVec.y * 0.5 + 0.5) * canvas.clientHeight;
+              onHoverIcon({ spec: entry.spec, x: sx, y: sy });
+            }
+          } else {
+            onHoverIcon(null);
+          }
+        }
+      }
+    } else if (lastHoveredId !== null) {
+      lastHoveredId = null;
+      glassIcons.setHoveredId(null);
+      canvas.style.cursor = '';
+      if (onHoverIcon) onHoverIcon(null);
+    }
+
+    // Subtle camera breathing across stages
     const baseZ = isMobile ? 9.6 : 7.3;
-    const camZ = baseZ - openStage * 0.45 + smoothstep(0.80, 0.90, p) * 0.55;
-    const camY = THREE.MathUtils.lerp(0.55, 1.05, openStage) - smoothstep(0.80, 0.92, p) * 0.85;
+    const camZ = baseZ - hollowPhase * 0.3 + smoothstep(0.80, 0.90, p) * 0.45;
+    const camY = THREE.MathUtils.lerp(0.55, 0.25, dissolvePhase);
     camera.position.set(
       isMobile || reducedMotion ? 0 : smoothPtrX * 0.32,
       camY + (isMobile || reducedMotion ? 0 : -smoothPtrY * 0.18),
       camZ
     );
-    camera.lookAt(0, THREE.MathUtils.lerp(0, -0.15, openStage) * (1 - cubeRecede), 0);
+    camera.lookAt(0, 0, 0);
 
-    // --- Stage 4: Crumpled Paper Unfolding ---
+    // --- Stage 4 (80-100%): Crumpled Paper Unfolding ---
     paper.update(p, elapsed);
 
     renderer.render(scene, camera);
@@ -925,6 +990,7 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
 
   rafId = requestAnimationFrame(renderFrame);
   window.addEventListener('resize', resize);
+  canvas.addEventListener('click', handleCanvasClick);
 
   return {
     setProgress,
@@ -934,7 +1000,9 @@ export function mountIntroScene(canvas, { isMobile = false, reducedMotion = fals
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      canvas.removeEventListener('click', handleCanvasClick);
       cube.dispose();
+      glassIcons.dispose();
       paper.dispose();
       glowGeo.dispose();
       glowMat.dispose();
