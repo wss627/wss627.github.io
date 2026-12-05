@@ -28,7 +28,18 @@
     var(--intro-bg);
 }
 
-/* Sticky fullscreen viewport stage */
+.intro-demo-root.is-homepage-overlay {
+  min-height: 0;
+  background: transparent;
+}
+
+.intro-demo-root.is-homepage-overlay .intro-scroll-track {
+  height: 420vh;
+  margin-bottom: -100vh;
+  background: transparent;
+}
+
+/* Sticky fullscreen viewport stage (fixed in homepage overlay mode so particles float over real hero) */
 .intro-stage {
   position: sticky;
   top: 0;
@@ -38,6 +49,12 @@
   display: grid;
   place-items: center;
   isolation: isolate;
+}
+
+.intro-stage.is-fixed-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
 }
 
 .intro-canvas {
@@ -94,7 +111,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
+  z-index: 95;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -298,7 +315,7 @@
   left: clamp(20px, 4vw, 44px);
   right: clamp(20px, 4vw, 44px);
   bottom: 20px;
-  z-index: 35;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: space-between;

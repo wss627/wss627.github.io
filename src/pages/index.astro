@@ -12,6 +12,7 @@ import HeroWallStage from '../components/HeroWallStage.astro';
 import AboutWorldMap from '../components/AboutWorldMap.astro';
 import CvDownloadLink from '../islands/cv-download-link.jsx';
 import PortfolioGrid from '../islands/portfolio-grid.jsx';
+import PortfolioIntroOverlay from '../components/intro/PortfolioIntroOverlay.jsx';
 import { heroWall, workProjects, collabViewCounts } from '../lib/home.js';
 import { pageHref } from '../lib/routes.js';
 import { thumbsFor } from '../lib/youtube-thumbs.js';
@@ -34,6 +35,7 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <Base>
+  <PortfolioIntroOverlay client:load mode="homepage" />
   <div class="page-shell min-h-screen">
     <Header />
     <main id="main-content">
