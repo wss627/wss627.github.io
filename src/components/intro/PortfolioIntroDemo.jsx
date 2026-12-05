@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mountIntroScene } from './cube-scene';
 import CreativeLineArt from './CreativeLineArt';
 import './portfolio-intro.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function clamp(v, min = 0, max = 1) {
   return Math.min(max, Math.max(min, v));
@@ -25,9 +29,11 @@ function getStageMeta(progress) {
 }
 
 export default function PortfolioIntroDemo({ homeHref = '/' }) {
+  const rootRef = useRef(null);
   const trackRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneControllerRef = useRef(null);
+  const triggerRef = useRef(null);
 
   const [progress, setProgress] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
@@ -43,7 +49,8 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
     setReducedMotion(currentReduced);
 
     const canvas = canvasRef.current;
-    if (!canvas) return undefined;
+    const track = trackRef.current;
+    if (!canvas || !track) return undefined;
 
     const controller = mountIntroScene(canvas, {
       isMobile: currentMobile,
@@ -51,27 +58,37 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
     });
     sceneControllerRef.current = controller;
 
-    // Sync initial scroll position
-    const computeProgress = () => {
-      const track = trackRef.current;
-      if (!track) return 0;
-      const rect = track.getBoundingClientRect();
-      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      const scrolled = clamp(-rect.top, 0, maxScroll);
-      return scrolled / maxScroll;
-    };
-
     // Optional preview query param (?p=0.55) to jump directly to any stage for inspection
     const params = new URLSearchParams(window.location.search);
     const presetParam = params.get('p');
     let lockPreset = presetParam !== null && !Number.isNaN(Number(presetParam));
 
-    const handleScroll = () => {
-      if (lockPreset) return;
-      const p = computeProgress();
-      controller.setProgress(p);
-      setProgress(p);
-    };
+    const scrubState = { p: lockPreset ? clamp(Number(presetParam), 0, 1) : 0 };
+
+    if (lockPreset) {
+      controller.setProgress(scrubState.p, true);
+      setProgress(scrubState.p);
+    }
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: track,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: currentReduced ? true : 0.55,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (lockPreset) return;
+            const p = clamp(self.progress, 0, 1);
+            controller.setProgress(p);
+            setProgress(p);
+          },
+        },
+      });
+      tl.to(scrubState, { p: 1, ease: 'none', duration: 1 });
+      triggerRef.current = tl.scrollTrigger;
+    }, rootRef);
 
     const unlockOnUserScroll = () => {
       lockPreset = false;
@@ -84,35 +101,37 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
       controller.setPointer(nx, ny);
     };
 
-    if (lockPreset) {
-      const parsed = clamp(Number(presetParam), 0, 1);
-      controller.setProgress(parsed, true);
-      setProgress(parsed);
-    } else {
-      handleScroll();
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('wheel', unlockOnUserScroll, { passive: true });
     window.addEventListener('touchstart', unlockOnUserScroll, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('wheel', unlockOnUserScroll);
       window.removeEventListener('touchstart', unlockOnUserScroll);
       window.removeEventListener('pointermove', handlePointerMove);
+      ctx.revert();
+      triggerRef.current = null;
       controller.dispose();
       sceneControllerRef.current = null;
     };
   }, []);
 
   const scrollToProgress = (targetP) => {
+    const st = triggerRef.current;
+    const clamped = clamp(targetP, 0, 1);
+    if (st) {
+      const targetY = st.start + (st.end - st.start) * clamped;
+      window.scrollTo({
+        top: targetY,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+      return;
+    }
     const track = trackRef.current;
     if (!track) return;
     const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-    const targetY = track.offsetTop + maxScroll * clamp(targetP, 0, 1);
     window.scrollTo({
-      top: targetY,
+      top: track.offsetTop + maxScroll * clamped,
       behavior: reducedMotion ? 'auto' : 'smooth',
     });
   };
@@ -132,7 +151,6 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
     }, 2800);
   };
 
-  // Stage-driven UI opacity curves
   const stage1Opacity = 1 - smoothstep(0.14, 0.23, progress);
   const revealOpacity = smoothstep(0.955, 0.992, progress);
   const revealTranslate = (1 - revealOpacity) * 24;
@@ -140,7 +158,7 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
   const pct = Math.round(progress * 100);
 
   return (
-    <div className="intro-demo-root">
+    <div className="intro-demo-root" ref={rootRef}>
       <header className="intro-topbar">
         <a className="intro-brand-mark" href={homeHref} aria-label="Back to LUCY PORTFOLIO homepage">
           <span>LUCY PORTFOLIO®</span>
@@ -163,7 +181,7 @@ export default function PortfolioIntroDemo({ homeHref = '/' }) {
           <canvas
             ref={canvasRef}
             className="intro-canvas"
-            aria-label="Interactive 3D translucent glass cube and paper unfolding animation"
+            aria-label="Interactive 3D translucent frosted glass cube and paper unfolding animation"
           />
 
           {/* Stage 1 (0–20%): Closed Cube HUD */}

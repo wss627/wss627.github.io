@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T23:10:00Z",
+  "title": "Design System: LUCY PORTFOLIO®",
+  "extensions": {
+    "colorMeta": {
+      "obsidian-void": {
+        "role": "neutral",
+        "displayName": "Obsidian Void",
+        "canonical": "#080B12",
+        "tonalRamp": ["#04060A", "#080B12", "#111623", "#1D2436", "#313C56", "#586789", "#93A1BD", "#DCE3F0"]
+      },
+      "electric-blue": {
+        "role": "primary",
+        "displayName": "Electric Blue",
+        "canonical": "#398BFF",
+        "tonalRamp": ["#0A1C3A", "#12346B", "#1C4FA1", "#286DD6", "#398BFF", "#64A7FF", "#97C5FF", "#D6E8FF"]
+      },
+      "soft-blue-highlight": {
+        "role": "secondary",
+        "displayName": "Soft Blue Highlight",
+        "canonical": "#8FC5FF",
+        "tonalRamp": ["#13263E", "#214066", "#356296", "#5388C2", "#72AAEA", "#8FC5FF", "#B8DAFF", "#E4F1FF"]
+      },
+      "burgundy-accent": {
+        "role": "primary",
+        "displayName": "Archival Burgundy (Light Mode)",
+        "canonical": "#81243A",
+        "tonalRamp": ["#2A0912", "#47111F", "#651A2C", "#81243A", "#A34A5E", "#C27587", "#DEA6B3", "#F4DCE2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headlines and final intro reveal." },
+      "headline": { "displayName": "Headline", "purpose": "Portfolio section headings." },
+      "body": { "displayName": "Body", "purpose": "Editorial paragraphs and project summaries." },
+      "label": { "displayName": "Mono Label", "purpose": "Scroll cues, telemetry, tooltips, and dates." }
+    },
+    "shadows": [
+      { "name": "art-glow-hover", "value": "0 0 16px rgba(57, 139, 255, 0.45)", "purpose": "Subtle electric-blue highlight on hovered fine-line SVG illustrations." },
+      { "name": "toast-float", "value": "0 12px 32px rgba(0, 0, 0, 0.45)", "purpose": "Floating status pill elevation." }
+    ],
+    "motion": [
+      { "name": "ease-expo-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Primary entrance and hover deceleration curve." },
+      { "name": "scroll-scrub", "value": "GSAP ScrollTrigger scrub: 0.6", "purpose": "Weighted reversible 3D scroll choreography." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "767px" },
+      { "name": "desktop", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Reveal CTA",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Electric-blue pill button revealing the real portfolio homepage.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">Enter Real Portfolio →</a>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; padding: 13px 24px; border-radius: 999px; background: #398BFF; color: #FFFFFF; border: 1px solid #398BFF; font-family: 'Space Grotesk', sans-serif; font-size: 0.92rem; font-weight: 600; text-decoration: none; transition: background-color 200ms ease, border-color 200ms ease; } .ds-btn-primary:hover, .ds-btn-primary:focus-visible { background: #529AFF; border-color: #529AFF; outline: none; }"
+    },
+    {
+      "name": "Skip Intro Ghost Control",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Translucent obsidian glass pill allowing instant skip at any point during the intro.",
+      "html": "<button class=\"ds-btn-skip\" type=\"button\">SKIP INTRO →</button>",
+      "css": ".ds-btn-skip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(8, 11, 18, 0.64); border: 1px solid rgba(143, 197, 255, 0.3); color: #FFFFFF; font-family: 'DM Mono', monospace; font-size: 0.76rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease; } .ds-btn-skip:hover, .ds-btn-skip:focus-visible { border-color: #398BFF; color: #8FC5FF; background: rgba(57, 139, 255, 0.14); outline: none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tactile Creative Studio Box",
+    "overview": "LUCY PORTFOLIO® pairs editorial restraint with tactile 3D craft. The experience opens inside a quiet obsidian studio where a smoky frosted-glass cube beaded with condensation unfolds along physical hinges, releasing fine-line creative artifacts before a translucent sheet of vellum crumples and irons flat into the living portfolio.",
+    "keyCharacteristics": [
+      "Tactile physicality: hinged frosted-glass cube with micro-grain and glossy condensation droplets, plus real 3D vertex-deformed vellum paper.",
+      "Disciplined contrast: obsidian dark surfaces (#080B12 / #090B10) paired with crisp white ink (#FFFFFF) and electric-blue (#398BFF / #8FC5FF) focus cues.",
+      "Unified fine-line craft: bespoke 1.6px vector line art for Photography, Video Production, Graphic Design, and Travel — zero mixed icon libraries or emoji.",
+      "Reversible, user-controlled motion: scroll-scrubbed via GSAP ScrollTrigger with instant Skip Intro, sessionStorage single-session playback, and full prefers-reduced-motion support."
+    ],
+    "rules": [
+      { "name": "The Light-Overlay Rule", "body": "Never place dark opaque curtains or heavy burgundy washes over portfolio thumbnails.", "section": "colors" },
+      { "name": "The Accent Restraint Rule", "body": "Electric blue (#398BFF) and soft blue (#8FC5FF) serve as directional cues, specular edges, and active feedback — never large neon floods.", "section": "colors" },
+      { "name": "The Tabular Telemetry Rule", "body": "Any animated counter or scroll percentage readout must use font-variant-numeric: tabular-nums.", "section": "typography" },
+      { "name": "The Physical Hinge Rule", "body": "The opening cube must never explode into detached floating panels; flaps rotate around their physical hinge edges.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do preserve the existing Astro + React portfolio structure, dual light/dark theme tokens, and all portfolio content when integrating the opening experience.",
+      "Do drive the 3D cube, hinged flaps, SVG line art, and crumpled paper transition strictly from user scroll progress (reversible in both directions).",
+      "Do verify every visual and motion change in a real browser across desktop (1440x900) and mobile (390x844) viewports before declaring it complete."
+    ],
+    "donts": [
+      "Don't trap visitors in a timer-based autoplay intro or hijack normal page scrolling.",
+      "Don't replace custom fine-line SVG illustrations with emojis, cartoon icons, or mixed third-party icon libraries.",
+      "Don't use detached exploded cube panels or a simple flat-image scale animation for the crumpled paper transition."
+    ]
+  }
+}
