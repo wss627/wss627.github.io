@@ -439,8 +439,8 @@ export const projects = [
     cover_url: "/projects/social-media/ietaiwan-podcast-cover.jpg",
     modal_cover_url: "/projects/social-media/ietaiwan-podcast-social-feed.jpg",
     gallery: [
-      { src: "/projects/social-media/ietaiwan-podcast-social-feed.jpg", caption: "01 · Social media feed & episode promotional visuals (@ietaiwanpodcast)" },
-      { src: "/projects/social-media/ietaiwan-podcast-logo.png", caption: "02 · ieTaiwan Podcast logo & animated audio-wave identity" },
+      { src: "/projects/social-media/ietaiwan-podcast-logo.png", caption: "01 · ieTaiwan Podcast logo & animated audio-wave identity" },
+      { src: "/projects/social-media/ietaiwan-podcast-social-feed.jpg", caption: "02 · Social media feed & episode promotional visuals (@ietaiwanpodcast)" },
     ],
     media_ratio: "square",
     graphic: "PODCAST / SOCIAL",
