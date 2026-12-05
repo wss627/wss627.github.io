@@ -40,6 +40,24 @@ const KNOWN = {
     'projects organic-content-growth':
       'shares the YouTube and Instagram channel links with lucy-heading-to-the-world, and /brand-collaborations with toko-vs-speak',
   },
+  // In app/data.js `category` is display text for the project modal on every project that
+  // has it; lib/projects.js reads `category` as a slug only for CMS rows.
+  category: known(
+    [
+      'donut-postcard',
+      'cafe-humble',
+      'mushroom-farm',
+      'shiny-handmade',
+      'ietaiwan-podcast',
+      'lucy-heading-to-the-world',
+      'kilmainham-gaol-books',
+      'organic-content-growth',
+      'retail-product-and-campaign-design',
+      'investor-website-redesign',
+      'travel-campaign-content',
+    ].map((slug) => `projects ${slug}`),
+    'category is display text for the modal, not a portfolioCategories slug'
+  ),
 };
 const todoFor = (rule, list, entry) => KNOWN[rule]?.[`${list} ${ident(entry)}`];
 
@@ -114,6 +132,92 @@ test('links: each work link (url, video_urls, links, external_videos) belongs to
         if (others.length > 0) problems.push(`${field} ${url} is also a link in ${others.join(', ')}`);
       }
       assert.deepEqual(problems, []);
+    });
+  }
+});
+
+// Image paths in an entry, as { field, src }. The fields, from reading app/data.js and the
+// islands that render them: cover_url, cover_url_light, modal_cover_url, gallery[].src,
+// reels_gallery[].src and ecommerce_showcase.products[].images[].src.
+function imagePaths(entry) {
+  const out = [];
+  for (const field of ['cover_url', 'cover_url_light', 'modal_cover_url']) {
+    if (entry[field] !== undefined) out.push({ field, src: entry[field] });
+  }
+  for (const field of ['gallery', 'reels_gallery']) {
+    (entry[field] ?? []).forEach((image, i) => out.push({ field: `${field}[${i}].src`, src: image?.src }));
+  }
+  (entry.ecommerce_showcase?.products ?? []).forEach((product, i) => {
+    (product.images ?? []).forEach((image, j) => {
+      out.push({ field: `ecommerce_showcase.products[${i}].images[${j}].src`, src: image?.src });
+    });
+  });
+  return out;
+}
+
+const publicDir = path.join(root, 'public');
+
+// Why a site path does not name a file under public/, or null when it does.
+function missingImage(src) {
+  if (typeof src !== 'string' || !src.startsWith('/')) return 'is not a site path starting with /';
+  const file = path.join(publicDir, src);
+  if (!file.startsWith(publicDir + path.sep)) return 'points outside public/';
+  if (!existsSync(file) || !statSync(file).isFile()) return `has no file at public${src}`;
+  return null;
+}
+
+const IMAGE_EXT = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
+
+test('images: every image path in the data is a file under public/', async (t) => {
+  const lists = ['youtubeFeaturedVideos', 'featuredBrandCollaborations', 'projects'];
+  for (const { entry, name } of entriesOf(lists)) {
+    await t.test(name, () => {
+      const problems = imagePaths(entry)
+        .map(({ field, src }) => [field, src, missingImage(src)])
+        .filter(([, , why]) => why)
+        .map(([field, src, why]) => `${field} ${src} ${why}`);
+      assert.deepEqual(problems, []);
+    });
+  }
+  // imageDimensions is keyed by image path; a key with no file is a stale size entry.
+  for (const src of Object.keys(data.imageDimensions)) {
+    await t.test(`imageDimensions ${src}`, () => {
+      assert.equal(missingImage(src), null, `imageDimensions key ${src} ${missingImage(src)}`);
+    });
+  }
+  // A new image field must be added to imagePaths() above, or its paths go unchecked.
+  await t.test('every image-like string sits in a field this rule checks', () => {
+    const checked = new Set(entriesOf(lists).flatMap(({ entry }) => imagePaths(entry).map(({ src }) => src)));
+    const unchecked = [];
+    const walk = (value, where) => {
+      if (typeof value === 'string') {
+        if (IMAGE_EXT.test(value) && !checked.has(value)) unchecked.push(`${where} ${value}`);
+      } else if (Array.isArray(value)) {
+        value.forEach((item, i) => walk(item, `${where}[${i}]`));
+      } else if (value && typeof value === 'object') {
+        for (const [key, item] of Object.entries(value)) walk(item, `${where}.${key}`);
+      }
+    };
+    for (const [exported, value] of Object.entries(data)) {
+      if (exported !== 'imageDimensions' && typeof value !== 'function') walk(value, exported);
+    }
+    assert.deepEqual(unchecked, []);
+  });
+});
+
+test('categories: every projects[].categories value, and category when present, is a portfolioCategories slug', async (t) => {
+  const slugs = data.portfolioCategories.map((category) => category.slug);
+  for (const { list, entry, name } of entriesOf(['projects'])) {
+    await t.test(name, async (t) => {
+      await t.test('categories', () => {
+        assert.ok(Array.isArray(entry.categories) && entry.categories.length > 0, 'categories is not a non-empty array');
+        for (const value of entry.categories) assert.ok(slugs.includes(value), `categories value "${value}" is not a slug`);
+      });
+      if (entry.category !== undefined) {
+        await t.test('category', { todo: todoFor('category', list, entry) }, () => {
+          assert.ok(slugs.includes(entry.category), `category "${entry.category}" is not a slug`);
+        });
+      }
     });
   }
 });
