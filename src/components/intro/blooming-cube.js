@@ -360,25 +360,26 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
-  // Right face (+X): White circular silhouette medallion of Lucy's profile photo
+  // Right face (+X): User's exact silhouette artwork rendered via alphaMap
+  // (pure black pixels -> 100% transparent, pure white pixels -> crisp etched white!)
   const rightSilhouetteMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#FFFFFF'),
     transparent: true,
     opacity: 0.9,
     depthWrite: false,
   });
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette.svg`;
+  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg`;
   const texLoader = new THREE.TextureLoader();
   let rightSilhouetteTex = null;
   texLoader.load(silhouetteUrl, (tex) => {
-    tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     rightSilhouetteTex = tex;
-    rightSilhouetteMat.map = tex;
+    rightSilhouetteMat.alphaMap = tex;
     rightSilhouetteMat.needsUpdate = true;
   });
 
-  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.7, S * 0.7);
+  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.72, S * 0.72);
   const rightLabelMesh = new THREE.Mesh(rightLabelGeo, rightSilhouetteMat);
   rightLabelMesh.position.set(half + 0.04, 0, 0);
   rightLabelMesh.rotation.y = Math.PI / 2;
