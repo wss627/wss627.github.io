@@ -114,7 +114,8 @@ export const imageDimensions = {
   "/projects/graphic-design/mushroom-farm/process-01-ideas.jpg": { width: 1600, height: 883 },
   "/projects/graphic-design/mushroom-farm/process-02-logo.jpg": { width: 1600, height: 929 },
   "/projects/illustrations/red-panda-christmas.jpg": { width: 1545, height: 2000 },
-  "/projects/illustrations/orankid-bunny.jpg": { width: 1020, height: 976 },
+  "/projects/illustrations/orankid-bunny.jpg": { width: 1200, height: 900 },
+  "/projects/illustrations/orankid-bunny-light.jpg": { width: 1200, height: 900 },
 };
 
 export function getImageDimensions(src, fallback = { width: 1200, height: 900 }) {
