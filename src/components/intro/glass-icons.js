@@ -76,41 +76,54 @@ export function createGlassIcons(isMobile) {
     return m;
   };
 
-  // Soft, desaturated Smoked Quartz frosted glass (matching approved Variation A)
+  // Translucent pearlescent glass material (physical thin-film iridescence + opalescent sheen)
   const baseGlassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#B4C0CE'),
-      emissive: new THREE.Color('#101C32'),
-      emissiveIntensity: 0.16,
-      opacity: 0.28,
+      color: new THREE.Color('#E2EBF8'),
+      emissive: new THREE.Color('#18243E'),
+      emissiveIntensity: 0.22,
+      opacity: 0.34,
       transparent: true,
       depthWrite: false,
-      roughness: 0.34,
-      metalness: 0.02,
-      ior: 1.44,
-      clearcoat: 0.68,
-      clearcoatRoughness: 0.24,
+      roughness: 0.16,
+      metalness: 0.06,
+      ior: 1.46,
+      iridescence: 1.0,
+      iridescenceIOR: 1.32,
+      iridescenceThicknessRange: [180, 480],
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
       specularIntensity: 1.0,
-      specularColor: new THREE.Color('#ECF4FF'),
-      envMapIntensity: 1.55,
+      specularColor: new THREE.Color('#FFFFFF'),
+      sheen: 0.85,
+      sheenRoughness: 0.32,
+      sheenColor: new THREE.Color('#F2E6FF'),
+      envMapIntensity: 2.15,
       side: THREE.DoubleSide,
     })
   );
 
-  // Soft luminous silver-ice accent material (gentle rounded details, no harsh wireframes)
+  // Luminous pearl-silver iridescent detail accent
   const silverDetailMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#D8E3F0'),
-      emissive: new THREE.Color('#1B3258'),
-      emissiveIntensity: 0.22,
-      opacity: 0.38,
+      color: new THREE.Color('#F2F6FC'),
+      emissive: new THREE.Color('#223254'),
+      emissiveIntensity: 0.26,
+      opacity: 0.44,
       transparent: true,
       depthWrite: false,
-      roughness: 0.24,
-      metalness: 0.28,
-      ior: 1.46,
-      clearcoat: 0.8,
-      envMapIntensity: 1.75,
+      roughness: 0.12,
+      metalness: 0.24,
+      ior: 1.5,
+      iridescence: 1.0,
+      iridescenceIOR: 1.38,
+      iridescenceThicknessRange: [220, 540],
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+      sheen: 0.9,
+      sheenRoughness: 0.28,
+      sheenColor: new THREE.Color('#E6F4FF'),
+      envMapIntensity: 2.35,
       side: THREE.DoubleSide,
     })
   );
@@ -137,9 +150,53 @@ export function createGlassIcons(isMobile) {
     })
   );
 
+  // Delicate iridescent mother-of-pearl Fresnel rim shader (shifts soft pearl-white -> lavender -> opal-aqua)
+  const pearlFresnelMat = trackMat(
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uOpacity: { value: 0.52 },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalW;
+        varying vec3 vViewDirW;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDirW = normalize(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uOpacity;
+        varying vec3 vNormalW;
+        varying vec3 vViewDirW;
+        void main() {
+          float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+          float rim = pow(1.0 - ndotv, 1.9);
+          // Pearlescent thin-film palette: pearl white -> soft opal lavender -> ice aqua
+          vec3 cPearl = vec3(0.97, 0.96, 1.00);
+          vec3 cLavender = vec3(0.92, 0.80, 1.00);
+          vec3 cAqua = vec3(0.72, 0.92, 1.00);
+          float shift = clamp(vNormalW.x * 0.5 + vNormalW.y * 0.35 + 0.5, 0.0, 1.0);
+          vec3 irid = mix(mix(cAqua, cPearl, smoothstep(0.0, 0.55, shift)), cLavender, smoothstep(0.45, 1.0, shift));
+          gl_FragColor = vec4(irid, rim * uOpacity);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+    })
+  );
+
   function addPart(group, geo, mat = baseGlassMat) {
     trackGeo(geo);
     const mesh = new THREE.Mesh(geo, mat);
+    if (mat !== recMat) {
+      const pearlShell = new THREE.Mesh(geo, pearlFresnelMat);
+      pearlShell.scale.setScalar(1.015);
+      mesh.add(pearlShell);
+    }
     group.add(mesh);
     return mesh;
   }
@@ -444,8 +501,9 @@ export function createGlassIcons(isMobile) {
     const surfaceDissolve = smoothstep(0.62, 0.74, progress);
     const solidAlpha = 1 - surfaceDissolve;
 
-    baseGlassMat.opacity = clamp(0.28 * solidAlpha, 0, 0.28);
-    silverDetailMat.opacity = clamp(0.38 * solidAlpha, 0, 0.38);
+    baseGlassMat.opacity = clamp(0.32 * solidAlpha, 0, 0.32);
+    silverDetailMat.opacity = clamp(0.42 * solidAlpha, 0, 0.42);
+    pearlFresnelMat.uniforms.uOpacity.value = clamp(0.58 * solidAlpha, 0, 0.58);
 
     const blink = reducedMotion ? 0.82 : Math.sin(elapsed * 4.6) > 0 ? 0.88 : 0.22;
     recMat.opacity = clamp(blink * solidAlpha, 0, 0.88);
