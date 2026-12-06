@@ -605,3 +605,9 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   .contact .contact-email::after,
   .contact .contact-email .arrow { animation: none; }
 }
+
+/* Mobile YouTube page: hide "PLAY VIDEO" badge on thumbnails to keep covers clean */
+@media (max-width: 600px) {
+  .youtube-card-media > span,
+  .youtube-project-cover > span { display: none; }
+}
