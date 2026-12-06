@@ -338,72 +338,183 @@ const base = import.meta.env.BASE_URL;
       });
     }
 
-    // 5. Mobile-only scroll motion echoing the intro's stardust shatter:
-    //    section headings dissolve into glowing dust and reassemble letter by letter,
+    // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:
+    //    section headings assemble from hundreds of fine crisp stardust particles on canvas,
     //    experience / education rows drift in, and the contact email gets a CTA nudge.
     const mobileMotion = window.matchMedia('(max-width: 600px)').matches && !reducedMotion;
     if (mobileMotion && typeof IntersectionObserver !== 'undefined') {
       document.documentElement.classList.add('has-mobile-stardust');
       const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
-      const splitHeading = (heading: HTMLElement) => {
-        const labelSource = heading.cloneNode(true) as HTMLElement;
-        labelSource.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
-        heading.setAttribute('aria-label', (labelSource.textContent || '').replace(/\s+/g, ' ').trim());
-        let charIndex = 0;
-        const splitNode = (node: Node) => {
+      const animateHeadingDust = (heading: HTMLElement) => {
+        const parent = heading.parentElement;
+        const hRect = heading.getBoundingClientRect();
+        const w = Math.ceil(hRect.width);
+        const h = Math.ceil(hRect.height);
+        if (!parent || w < 10 || h < 10) {
+          heading.classList.add('is-in');
+          return;
+        }
+
+        // Rasterise the exact DOM letter positions & theme colours onto an offscreen canvas
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const offCtx = off.getContext('2d');
+        if (!offCtx) {
+          heading.classList.add('is-in');
+          return;
+        }
+        offCtx.textBaseline = 'middle';
+        const range = document.createRange();
+        const walkText = (node: Node) => {
           if (node.nodeType === Node.TEXT_NODE) {
             const text = node.textContent || '';
-            if (!text.trim()) return;
-            const frag = document.createDocumentFragment();
-            text.split(/(\s+)/).forEach((part) => {
-              if (!part) return;
-              if (/^\s+$/.test(part)) {
-                frag.appendChild(document.createTextNode(' '));
-                return;
-              }
-              const word = document.createElement('span');
-              word.className = 'sd-word';
-              word.setAttribute('aria-hidden', 'true');
-              [...part].forEach((ch) => {
-                const span = document.createElement('span');
-                span.className = 'sd-char';
-                span.textContent = ch;
-                span.style.setProperty('--dx', `${rand(-70, 70).toFixed(1)}px`);
-                span.style.setProperty('--dy', `${rand(-46, 46).toFixed(1)}px`);
-                span.style.setProperty('--r', `${rand(-40, 40).toFixed(1)}deg`);
-                span.style.setProperty('--d', `${(charIndex * 0.028 + rand(0, 0.12)).toFixed(3)}s`);
-                charIndex += 1;
-                word.appendChild(span);
-              });
-              frag.appendChild(word);
-            });
-            node.parentNode?.replaceChild(frag, node);
+            const owner = node.parentElement || heading;
+            const cs = getComputedStyle(owner);
+            offCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            offCtx.fillStyle = cs.color;
+            for (let i = 0; i < text.length; i += 1) {
+              const ch = text[i];
+              if (!ch.trim()) continue;
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const cRect = range.getBoundingClientRect();
+              if (cRect.width <= 0 || cRect.height <= 0) continue;
+              offCtx.fillText(ch, cRect.left - hRect.left, cRect.top - hRect.top + cRect.height * 0.52);
+            }
           } else if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName !== 'BR') {
-            [...node.childNodes].forEach(splitNode);
+            [...node.childNodes].forEach(walkText);
           }
         };
-        [...heading.childNodes].forEach(splitNode);
-        // a few drifting stardust motes that gather into the heading, then fade
-        for (let i = 0; i < 12; i += 1) {
-          const mote = document.createElement('span');
-          mote.className = 'sd-mote';
-          mote.setAttribute('aria-hidden', 'true');
-          mote.style.setProperty('--x', `${rand(5, 95).toFixed(1)}%`);
-          mote.style.setProperty('--y', `${rand(10, 90).toFixed(1)}%`);
-          mote.style.setProperty('--dx', `${rand(-90, 90).toFixed(1)}px`);
-          mote.style.setProperty('--dy', `${rand(-60, 60).toFixed(1)}px`);
-          mote.style.setProperty('--d', `${rand(0, 0.35).toFixed(3)}s`);
-          heading.appendChild(mote);
+        [...heading.childNodes].forEach(walkText);
+
+        const img = offCtx.getImageData(0, 0, w, h).data;
+        const hits: Array<[number, number, number, number, number]> = [];
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const idx = (y * w + x) * 4;
+            if (img[idx + 3] > 110) {
+              hits.push([x, y, img[idx], img[idx + 1], img[idx + 2]]);
+            }
+          }
         }
-        heading.classList.add('sd-heading');
+        if (hits.length === 0) {
+          heading.classList.add('is-in');
+          return;
+        }
+
+        // Keep ~750 crisp fine grains for 60fps mobile performance
+        const maxParticles = 760;
+        const stride = hits.length > maxParticles ? hits.length / maxParticles : 1;
+        const padX = 48;
+        const padY = 64;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const isLight = document.documentElement.dataset.theme === 'light';
+
+        const particles: Array<{
+          tx: number; ty: number; sx: number; sy: number; ctrlX: number; ctrlY: number;
+          r: number; g: number; b: number; size: number; delay: number; sparkle: number;
+        }> = [];
+        for (let i = 0; i < hits.length; i += stride) {
+          const [px, py, r, g, b] = hits[Math.floor(i)];
+          const angle = Math.atan2(py - cy, px - cx) + rand(-0.9, 0.9);
+          const dist = rand(42, 130);
+          const sx = px + Math.cos(angle) * dist + rand(-22, 22);
+          const sy = py + Math.sin(angle) * dist + rand(-22, 22);
+          // Slight orbital curve as dust swirls back into the letterforms
+          const midAngle = angle + rand(-0.6, 0.6);
+          const midDist = dist * rand(0.35, 0.58);
+          particles.push({
+            tx: px + padX,
+            ty: py + padY,
+            sx: sx + padX,
+            sy: sy + padY,
+            ctrlX: px + Math.cos(midAngle) * midDist + padX,
+            ctrlY: py + Math.sin(midAngle) * midDist + padY,
+            r, g, b,
+            size: rand(0.85, 1.85),
+            delay: (px / Math.max(w, 1)) * 0.14 + rand(0, 0.22),
+            sparkle: Math.random() > 0.72 ? rand(0.4, 1) : 0,
+          });
+        }
+
+        const pRect = parent.getBoundingClientRect();
+        const canvas = document.createElement('canvas');
+        canvas.className = 'sd-dust-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        const cw = w + padX * 2;
+        const ch = h + padY * 2;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        canvas.style.width = `${cw}px`;
+        canvas.style.height = `${ch}px`;
+        canvas.style.left = `${Math.round(hRect.left - pRect.left - padX)}px`;
+        canvas.style.top = `${Math.round(hRect.top - pRect.top - padY)}px`;
+        parent.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          canvas.remove();
+          heading.classList.add('is-in');
+          return;
+        }
+        ctx.scale(dpr, dpr);
+
+        const duration = 1350;
+        const start = performance.now();
+        const tick = (now: number) => {
+          const elapsed = (now - start) / duration;
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Cross-fade into the real crisp DOM heading once the dust locks in
+          const handoff = elapsed <= 0.74 ? 0 : Math.min(1, (elapsed - 0.74) / 0.24);
+          if (handoff > 0) heading.style.opacity = handoff.toFixed(3);
+          const dustAlpha = 1 - handoff;
+
+          if (dustAlpha > 0.005) {
+            for (let i = 0; i < particles.length; i += 1) {
+              const p = particles[i];
+              const localT = Math.max(0, Math.min(1, (elapsed - p.delay) / (0.82 - p.delay)));
+              if (localT <= 0) continue;
+              const ease = 1 - Math.pow(1 - localT, 3.1);
+              const inv = 1 - ease;
+              const x = inv * inv * p.sx + 2 * inv * ease * p.ctrlX + ease * ease * p.tx;
+              const y = inv * inv * p.sy + 2 * inv * ease * p.ctrlY + ease * ease * p.ty;
+              const alpha = Math.min(1, localT * 3.2) * dustAlpha;
+              // Crisp starlight glint on selected grains while in flight (dark mode only)
+              if (!isLight && p.sparkle > 0 && localT < 0.85) {
+                const glint = (1 - localT / 0.85) * p.sparkle;
+                const rr = Math.round(p.r + (234 - p.r) * glint);
+                const gg = Math.round(p.g + (244 - p.g) * glint);
+                const bb = Math.round(p.b + (255 - p.b) * glint);
+                ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+              } else {
+                ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`;
+              }
+              const sz = p.size * (1.25 - ease * 0.28);
+              ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
+            }
+          }
+
+          if (elapsed < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            canvas.remove();
+            heading.style.removeProperty('opacity');
+            heading.classList.add('is-in');
+          }
+        };
+        requestAnimationFrame(tick);
       };
 
       // Exclude Selected Works (.work) and Stories that travel (.content-band)
       const headings = Array.from(
         document.querySelectorAll<HTMLElement>('main .section:not(.work) .section-heading h2')
       );
-      headings.forEach(splitHeading);
+      headings.forEach((heading) => heading.classList.add('sd-heading'));
 
       const rows = Array.from(document.querySelectorAll<HTMLElement>('.experience-row, .education-row'));
       rows.forEach((row) => {
@@ -412,15 +523,26 @@ const base = import.meta.env.BASE_URL;
         row.style.setProperty('--d', `${Math.min(siblings.indexOf(row), 5) * 0.06}s`);
       });
 
+      const headingSet = new Set<Element>(headings);
       const motionObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
-            entry.target.classList.add('is-in');
-            motionObserver.unobserve(entry.target);
+            const target = entry.target as HTMLElement;
+            motionObserver.unobserve(target);
+            if (headingSet.has(target)) {
+              const run = () => animateHeadingDust(target);
+              if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(run);
+              } else {
+                run();
+              }
+            } else {
+              target.classList.add('is-in');
+            }
           });
         },
-        { threshold: 0.35, rootMargin: '0px 0px -8% 0px' }
+        { threshold: 0.25, rootMargin: '0px 0px -6% 0px' }
       );
       [...headings, ...rows].forEach((el) => motionObserver.observe(el));
     }
