@@ -472,3 +472,6 @@ body {
   /* match the space above the heading to the space below it */
   .section.about { padding-top: calc(clamp(72px, 9vh, 112px) - 1px); }
 }
+
+/* Brand Collaborations grid: CTA card without the "Start a Project" info row fills its cell */
+.editorial-project-grid .editorial-project.editorial-cta-card.is-pitch-only { grid-template-rows: 1fr; }

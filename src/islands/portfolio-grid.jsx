@@ -543,7 +543,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
           if (desktopSpan === 0 && mobileSpan === 0) return null;
           return (
             <article
-              className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}`}
+              className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}${activeCategory === "brand-collaborations" ? " is-pitch-only" : ""}`}
               aria-label="Start a project with Lucy"
             >
               <a className="editorial-cta-media" href="#contact" aria-label="Have a project in mind? Let’s work together.">
@@ -564,17 +564,20 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
                   Get in touch <span aria-hidden="true">→</span>
                 </span>
               </a>
-              <div className="editorial-project-info">
-                <div className="editorial-project-meta">
-                  <h3>Start a Project</h3>
-                  <p>Dublin · Remote Worldwide</p>
-                </div>
-                <div className="editorial-project-aside">
-                  <div className="project-category-tags">
-                    <span>Contact</span>
+              {/* Brand Collaborations view: CTA shows only the pitch panel, no "Start a Project" info row */}
+              {activeCategory !== "brand-collaborations" && (
+                <div className="editorial-project-info">
+                  <div className="editorial-project-meta">
+                    <h3>Start a Project</h3>
+                    <p>Dublin · Remote Worldwide</p>
+                  </div>
+                  <div className="editorial-project-aside">
+                    <div className="project-category-tags">
+                      <span>Contact</span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </article>
           );
         })()}
