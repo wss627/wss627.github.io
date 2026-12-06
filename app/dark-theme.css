@@ -465,3 +465,8 @@ body {
   .contact .copyright-notice-full { display: none; }
   .contact .copyright-notice-short { display: inline; }
 }
+
+/* Desktop About: more breathing room between "Ideas across disciplines." and the portrait/text */
+@media (min-width: 851px) {
+  .about .about-body { margin-top: clamp(72px, 9vh, 112px); }
+}
