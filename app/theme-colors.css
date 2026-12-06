@@ -487,6 +487,15 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
     flex-wrap: nowrap;
     justify-content: space-between;
   }
+  /* Cover the iOS status bar / Dynamic Island safe area above the sticky header so scrolled cards never peek through */
+  .topbar::before,
+  .cms-header::before {
+    top: calc(-1 * max(env(safe-area-inset-top, 0px), 80px));
+    background-color: var(--paper);
+    background-color: color-mix(in srgb, var(--paper) 97%, transparent);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
   .nav-toggle { display: inline-flex; }
   .topbar nav {
     position: absolute;
