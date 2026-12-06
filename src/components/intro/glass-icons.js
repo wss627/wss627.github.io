@@ -313,25 +313,59 @@ export function createGlassIcons(isMobile) {
 
   function buildAirplane() {
     const g = new THREE.Group();
-    // Softly curved bezier paper-plane silhouette (no harsh needle tips!)
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0.42);
-    shape.quadraticCurveTo(0.18, 0.08, 0.31, -0.24);
-    shape.quadraticCurveTo(0.26, -0.3, 0.06, -0.16);
-    shape.quadraticCurveTo(0, -0.26, -0.06, -0.16);
-    shape.quadraticCurveTo(-0.26, -0.3, -0.31, -0.24);
-    shape.quadraticCurveTo(-0.18, 0.08, 0, 0.42);
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.045,
+
+    // Smooth capsule fuselage (rounded nose to tapered tail)
+    const fuselage = addPart(g, new THREE.CapsuleGeometry(0.075, 0.54, 12, 20), silverDetailMat);
+    fuselage.scale.set(0.95, 1.0, 0.82);
+
+    // Gently swept main wings (soft curved bezier profile with rounded bevels)
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0, 0.14);
+    wingShape.quadraticCurveTo(0.22, 0.02, 0.44, -0.14);
+    wingShape.quadraticCurveTo(0.47, -0.19, 0.42, -0.22);
+    wingShape.quadraticCurveTo(0.22, -0.14, 0, -0.08);
+    wingShape.quadraticCurveTo(-0.22, -0.14, -0.42, -0.22);
+    wingShape.quadraticCurveTo(-0.47, -0.19, -0.44, -0.14);
+    wingShape.quadraticCurveTo(-0.22, 0.02, 0, 0.14);
+    const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+      depth: 0.028,
       bevelEnabled: true,
-      bevelThickness: 0.028,
-      bevelSize: 0.022,
+      bevelThickness: 0.018,
+      bevelSize: 0.014,
       bevelSegments: 4,
     });
-    geo.center();
-    const mesh = addPart(g, geo, silverDetailMat);
-    mesh.rotation.z = -Math.PI / 5;
-    mesh.rotation.x = 0.22;
+    wingGeo.center();
+    const wings = addPart(g, wingGeo, baseGlassMat);
+    wings.position.set(0, 0.02, 0);
+
+    // Swept rear horizontal tail stabilizer
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(0, 0.06);
+    tailShape.quadraticCurveTo(0.11, 0.0, 0.2, -0.08);
+    tailShape.quadraticCurveTo(0.21, -0.11, 0.18, -0.12);
+    tailShape.quadraticCurveTo(0.09, -0.07, 0, -0.04);
+    tailShape.quadraticCurveTo(-0.09, -0.07, -0.18, -0.12);
+    tailShape.quadraticCurveTo(-0.21, -0.11, -0.2, -0.08);
+    tailShape.quadraticCurveTo(-0.11, 0.0, 0, 0.06);
+    const tailGeo = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.01,
+      bevelSegments: 3,
+    });
+    tailGeo.center();
+    const tailWings = addPart(g, tailGeo, baseGlassMat);
+    tailWings.position.set(0, -0.27, 0);
+
+    // Vertical tail fin
+    const fin = addPart(g, new RoundedBoxGeometry(0.036, 0.14, 0.14, 3, 0.014), silverDetailMat);
+    fin.position.set(0, -0.28, 0.06);
+    fin.rotation.x = -0.28;
+
+    // Gentle ascending flight angle
+    g.rotation.z = -Math.PI / 5;
+    g.rotation.x = 0.22;
     return g;
   }
 
