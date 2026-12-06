@@ -357,17 +357,15 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         </div>
       </div>
 
-      {/* Subtle bottom telemetry bar */}
+      {/* Minimal bottom progress line (clean, without text clutter) */}
       <div
         className="intro-telemetry"
         style={{
+          justifyContent: 'flex-end',
           opacity: progress > 0.94 ? 0 : 1,
           visibility: progress > 0.96 ? 'hidden' : 'visible',
         }}
       >
-        <span className="intro-phase-label">
-          <strong>{stageMeta.index}</strong> / {stageMeta.name} · {String(pct).padStart(2, '0')}%
-        </span>
         <div className="intro-progress-rail" aria-hidden="true">
           <div
             className="intro-progress-fill"
