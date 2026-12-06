@@ -188,13 +188,11 @@ html[data-theme="light"] .cms-danger.is-solid,
 html[data-theme="light"] .cms-edit summary:hover,
 html[data-theme="light"] .cms-edit summary:focus-visible,
 html[data-theme="light"] .editorial-project-info { border-bottom: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); }
-html[data-theme="light"] .editorial-cta-media {
-  background: radial-gradient(circle at 82% 24%, rgb(129 36 58 / 8%) 0%, transparent 52%), var(--panel);
-  color: var(--ink);
-}
+html[data-theme="light"] .editorial-cta-media,
 html[data-theme="light"] .editorial-cta-media:hover,
 html[data-theme="light"] .editorial-cta-media:focus-visible {
-  background: radial-gradient(circle at 82% 24%, rgb(129 36 58 / 15%) 0%, transparent 56%), var(--panel);
+  background: var(--panel);
+  color: var(--ink);
 }
 html[data-theme="light"] .editorial-cta-headline em {
   color: var(--accent);
