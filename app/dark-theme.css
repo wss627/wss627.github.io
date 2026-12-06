@@ -103,9 +103,13 @@ body {
   color: var(--muted);
 }
 
-.experience .section-number,
-.experience .section-heading em {
+.experience .section-number {
   color: var(--ink);
+}
+
+/* "One practice." uses the theme accent like the other section headings */
+.experience .section-heading em {
+  color: var(--accent-bright);
 }
 
 .content-band h2 em,
