@@ -78,14 +78,14 @@ function createFrontFaceLabelTexture() {
 
   ctx.shadowColor = 'rgba(180, 212, 250, 0.25)';
   ctx.shadowBlur = 10;
-  ctx.font = '500 64px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
+  ctx.font = '500 66px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
   ctx.fillStyle = 'rgba(248, 251, 255, 0.94)';
-  ctx.fillText('L U C Y   W A N G .', size / 2, size * 0.455);
+  ctx.fillText('L U C Y   W A N G', size / 2, size * 0.455);
 
   ctx.shadowBlur = 4;
-  ctx.font = '400 21px "Space Grotesk", "DM Mono", sans-serif';
-  ctx.fillStyle = 'rgba(214, 226, 244, 0.8)';
-  ctx.fillText('M U L T I D I S C I P L I N A R Y   C R E A T I V E', size / 2, size * 0.545);
+  ctx.font = '400 22px "Space Grotesk", "DM Mono", sans-serif';
+  ctx.fillStyle = 'rgba(214, 226, 244, 0.82)';
+  ctx.fillText('C R E A T I V E   P O R T F O L I O', size / 2, size * 0.545);
 
   ctx.shadowBlur = 0;
   ctx.strokeStyle = 'rgba(214, 228, 248, 0.46)';

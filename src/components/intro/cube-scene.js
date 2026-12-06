@@ -157,11 +157,28 @@ export function mountIntroScene(
   let pointerY = 0;
   let smoothPtrX = 0;
   let smoothPtrY = 0;
+  let dragRotY = 0;
+  let isDragging = false;
+  let lastDragX = 0;
   let rafId = 0;
   let disposed = false;
   let lastReportedP = -1;
   const clock = new THREE.Clock();
   let elapsed = 0;
+
+  const onPointerDown = (e) => {
+    if (currentProgress > 0.25) return;
+    isDragging = true;
+    lastDragX = e.clientX;
+  };
+  const onPointerMoveDrag = (e) => {
+    if (!isDragging) return;
+    dragRotY += (e.clientX - lastDragX) * 0.008;
+    lastDragX = e.clientX;
+  };
+  const onPointerUp = () => {
+    isDragging = false;
+  };
 
   function setProgress(p, immediate = false) {
     targetProgress = clamp(p, 0, 1);
@@ -216,10 +233,12 @@ export function mountIntroScene(
     const idleRotY = (-0.42 + Math.sin(elapsed * 0.48) * 0.14) * idleWeight;
     const floatTiltX = Math.cos(elapsed * 1.25) * 0.045 * idleWeight;
     const bloomRotY = -0.34 * bloom + (reducedMotion ? 0 : Math.sin(elapsed * 0.25) * 0.08 * bloom);
-    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.42 * (1 - surfaceDissolve);
-    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.28 * (1 - surfaceDissolve);
+    // Wider horizontal cursor-driven Y-rotation so moving the mouse left/right smoothly turns
+    // the cube to showcase both the front title face and the right-side silhouette medallion
+    const parallaxY = isMobile || reducedMotion ? 0 : -smoothPtrX * 1.15 * (1 - surfaceDissolve);
+    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.3 * (1 - surfaceDissolve);
 
-    sculpture.root.rotation.y = idleRotY + bloomRotY + parallaxY;
+    sculpture.root.rotation.y = idleRotY + bloomRotY + dragRotY * (1 - surfaceDissolve) + parallaxY;
     sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.34, bloom) + floatTiltX + parallaxX;
 
     if (!isMobile && !reducedMotion) {
@@ -290,6 +309,9 @@ export function mountIntroScene(
 
   rafId = requestAnimationFrame(renderFrame);
   window.addEventListener('resize', resize);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMoveDrag, { passive: true });
+  window.addEventListener('pointerup', onPointerUp);
 
   return {
     setProgress,
@@ -299,6 +321,9 @@ export function mountIntroScene(
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMoveDrag);
+      window.removeEventListener('pointerup', onPointerUp);
       sculpture.dispose();
       glassIcons.dispose();
       particles.dispose();
