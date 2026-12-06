@@ -13,22 +13,22 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
- * Generates subtle procedural studio softbox environment reflections
- * (cool white + soft ice-blue, zero harsh neon).
+ * High-contrast cinematic studio environment map (Variation A: Smoked Quartz Frost).
+ * Pitch-dark studio walls with narrow cool-white & muted blue-grey softbox strips.
  */
 function createStudioEnvironment(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#060911');
+  envScene.background = new THREE.Color('#020408');
 
   const panels = [
-    { pos: [6, 6, 4], rot: [0, -Math.PI / 4, 0], size: [8, 6], color: '#DCEBFF', intensity: 1.9 },
-    { pos: [-7, 2.5, 3], rot: [0, Math.PI / 3, 0], size: [6, 8], color: '#6AA8FF', intensity: 1.8 },
-    { pos: [0, 8, -4], rot: [Math.PI / 2.3, 0, 0], size: [10, 5], color: '#B5D7FF', intensity: 1.6 },
-    { pos: [4, -4, -6], rot: [0, Math.PI, 0], size: [8, 5], color: '#294B7D', intensity: 1.2 },
-    { pos: [-4, 6, -5], rot: [Math.PI / 4, Math.PI / 4, 0], size: [6, 6], color: '#FFFFFF', intensity: 1.4 },
+    { pos: [7, 7, 3.5], rot: [0.3, -Math.PI / 3, 0], size: [2.4, 11], color: '#EEF5FF', intensity: 4.8 },
+    { pos: [-8, 4.5, -2.5], rot: [0.2, Math.PI / 2.6, 0], size: [1.8, 10], color: '#78A6E8', intensity: 3.4 },
+    { pos: [0.5, 10, -2], rot: [Math.PI / 2, 0, 0.25], size: [9, 1.4], color: '#D8E7FA', intensity: 3.2 },
+    { pos: [5, -6, 4], rot: [-0.6, -Math.PI / 4, 0], size: [5, 1.6], color: '#5A84BF', intensity: 2.2 },
+    { pos: [0, 0, -10], rot: [0, 0, 0], size: [10, 8], color: '#1B283D', intensity: 1.4 },
   ];
 
   const createdGeos = [];
@@ -47,7 +47,7 @@ function createStudioEnvironment(renderer) {
     createdMats.push(mat);
   }
 
-  const rt = pmrem.fromScene(envScene, 0.04);
+  const rt = pmrem.fromScene(envScene, 0.035);
   createdGeos.forEach((g) => g.dispose());
   createdMats.forEach((m) => m.dispose());
   pmrem.dispose();
@@ -86,20 +86,17 @@ export function mountIntroScene(
   const envRT = createStudioEnvironment(renderer);
   scene.environment = envRT.texture;
 
-  // Balanced, restrained studio lighting
-  const hemiLight = new THREE.HemisphereLight('#B8D4F5', '#090F1E', 0.72);
-  scene.add(hemiLight);
-
-  const keyLight = new THREE.DirectionalLight('#F0F6FF', 1.55);
-  keyLight.position.set(4.5, 6.2, 5.5);
+  // High-contrast chiaroscuro lighting matching approved Variation A (no flat ambient wash!)
+  const keyLight = new THREE.DirectionalLight('#EEF5FF', 2.3);
+  keyLight.position.set(4.8, 6.5, 4.2);
   scene.add(keyLight);
 
-  const rimBlue = new THREE.DirectionalLight('#5BA2FF', 1.45);
-  rimBlue.position.set(-5.2, 2.2, -3.5);
+  const rimBlue = new THREE.DirectionalLight('#A8CCF5', 2.1);
+  rimBlue.position.set(-5.8, 2.0, -4.5);
   scene.add(rimBlue);
 
-  const fillSoft = new THREE.DirectionalLight('#9AC7FF', 0.65);
-  fillSoft.position.set(3.0, -3.5, 4.0);
+  const fillSoft = new THREE.PointLight('#6B9AE0', 1.4, 7.5, 2.0);
+  fillSoft.position.set(1.6, -2.2, 1.8);
   scene.add(fillSoft);
 
   // Soft radial floor mist beneath the sculpture

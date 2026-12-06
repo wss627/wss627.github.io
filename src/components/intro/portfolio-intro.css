@@ -86,23 +86,16 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Subtle architectural backdrop + flowing ethereal mist ribbons */
+/* Pure cinematic dark navy-black studio atmosphere (matches Variation A lookdev) */
 .intro-ambient-backdrop {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(46% 36% at 50% 56%, rgba(57, 139, 255, 0.16) 0%, rgba(8, 11, 18, 0) 72%),
-    linear-gradient(180deg, #060911 0%, #080b12 52%, #060910 100%);
-}
-
-.intro-silk-ribbons {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.9;
+    radial-gradient(38% 36% at 54% 46%, rgba(128, 162, 210, 0.24) 0%, rgba(42, 62, 96, 0.08) 46%, rgba(8, 11, 18, 0) 74%),
+    radial-gradient(28% 28% at 36% 62%, rgba(105, 136, 182, 0.12) 0%, rgba(8, 11, 18, 0) 70%),
+    #080b12;
 }
 
 /* Top bar HUD (Demo badge + Skip Intro) */

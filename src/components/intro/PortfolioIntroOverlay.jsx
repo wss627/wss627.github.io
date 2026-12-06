@@ -276,52 +276,12 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             visibility: stageOpacity < 0.01 ? 'hidden' : 'visible',
           }}
         >
-          {/* Deep navy-black backdrop + ethereal mist ribbons (fades out at 84-96% on homepage to unveil live site) */}
+          {/* Pure dark navy-black cinematic studio backdrop (fades out at 84-96% on homepage to unveil live site) */}
           <div
             className="intro-ambient-backdrop"
             style={{ opacity: backdropOpacity }}
             aria-hidden="true"
-          >
-            <svg className="intro-silk-ribbons" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="silkGradA" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#8FC5FF" stopOpacity="0" />
-                  <stop offset="45%" stopColor="#609CFF" stopOpacity="0.2" />
-                  <stop offset="100%" stopColor="#398BFF" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="silkGradB" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#9ED0FF" stopOpacity="0" />
-                  <stop offset="52%" stopColor="#398BFF" stopOpacity="0.26" />
-                  <stop offset="100%" stopColor="#8FC5FF" stopOpacity="0" />
-                </linearGradient>
-                <filter id="silkBlur" x="-10%" y="-10%" width="120%" height="120%">
-                  <feGaussianBlur stdDeviation="14" />
-                </filter>
-              </defs>
-              <path
-                d="M-80 280 C 180 180, 260 60, 420 -40 C 310 120, 210 240, -60 350 Z"
-                fill="url(#silkGradA)"
-                filter="url(#silkBlur)"
-              />
-              <path
-                d="M-60 390 C 160 440, 340 520, 520 500"
-                stroke="url(#silkGradA)"
-                strokeWidth="1.8"
-                strokeOpacity="0.45"
-              />
-              <path
-                d="M920 690 C 1120 710, 1280 610, 1520 430 C 1390 610, 1220 755, 960 725 Z"
-                fill="url(#silkGradB)"
-                filter="url(#silkBlur)"
-              />
-              <path
-                d="M940 705 C 1150 715, 1300 605, 1510 445"
-                stroke="#8FC5FF"
-                strokeWidth="1.4"
-                strokeOpacity="0.34"
-              />
-            </svg>
-          </div>
+          />
 
           <canvas
             ref={canvasRef}

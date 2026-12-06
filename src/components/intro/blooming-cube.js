@@ -11,8 +11,7 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
- * Smooth organic S-curve easing (quintic) for fluid, continuous blooming motion
- * with zero sudden starts, stops, or mechanical feel.
+ * Quintic fluid S-curve easing for organic, continuous blooming motion.
  */
 function easeFluid(t) {
   const u = clamp(t);
@@ -20,25 +19,23 @@ function easeFluid(t) {
 }
 
 /**
- * Generates delicate frosted micro-grain & subtle condensation sheen maps
- * for smoky blue-grey sculptural glass.
+ * Ultra-fine sandblasted frost micro-roughness & normal maps (Variation A).
  */
-function createFrostedMaps(size = 512) {
-  const normalCanvas = document.createElement('canvas');
-  const roughCanvas = document.createElement('canvas');
-  normalCanvas.width = roughCanvas.width = size;
-  normalCanvas.height = roughCanvas.height = size;
-
-  const nCtx = normalCanvas.getContext('2d');
-  const rCtx = roughCanvas.getContext('2d');
+function createMicroFrostMaps(size = 512) {
+  const nCanvas = document.createElement('canvas');
+  const rCanvas = document.createElement('canvas');
+  nCanvas.width = rCanvas.width = size;
+  nCanvas.height = rCanvas.height = size;
+  const nCtx = nCanvas.getContext('2d');
+  const rCtx = rCanvas.getContext('2d');
   if (!nCtx || !rCtx) return null;
 
   const nImg = nCtx.createImageData(size, size);
   const rImg = rCtx.createImageData(size, size);
-  const nData = nImg.data;
-  const rData = rImg.data;
+  const nd = nImg.data;
+  const rd = rImg.data;
 
-  let seed = 91423;
+  let seed = 314159;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -46,27 +43,28 @@ function createFrostedMaps(size = 512) {
 
   for (let i = 0; i < size * size; i++) {
     const idx = i * 4;
-    nData[idx] = clamp(128 + (rand() - 0.5) * 14, 0, 255);
-    nData[idx + 1] = clamp(128 + (rand() - 0.5) * 14, 0, 255);
-    nData[idx + 2] = 250;
-    nData[idx + 3] = 255;
+    nd[idx] = clamp(128 + (rand() - 0.5) * 14, 0, 255);
+    nd[idx + 1] = clamp(128 + (rand() - 0.5) * 14, 0, 255);
+    nd[idx + 2] = 252;
+    nd[idx + 3] = 255;
 
-    const rVal = clamp(84 + (rand() - 0.5) * 16, 62, 108);
-    rData[idx] = rVal;
-    rData[idx + 1] = rVal;
-    rData[idx + 2] = rVal;
-    rData[idx + 3] = 255;
+    const rv = clamp(232 + (rand() - 0.5) * 38, 195, 255);
+    rd[idx] = rv;
+    rd[idx + 1] = rv;
+    rd[idx + 2] = rv;
+    rd[idx + 3] = 255;
   }
 
   nCtx.putImageData(nImg, 0, 0);
   rCtx.putImageData(rImg, 0, 0);
 
-  const normalMap = new THREE.CanvasTexture(normalCanvas);
-  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
-  for (const tex of [normalMap, roughnessMap]) {
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.needsUpdate = true;
+  const normalMap = new THREE.CanvasTexture(nCanvas);
+  const roughnessMap = new THREE.CanvasTexture(rCanvas);
+  for (const t of [normalMap, roughnessMap]) {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 2);
+    t.needsUpdate = true;
   }
   return { normalMap, roughnessMap };
 }
@@ -86,20 +84,20 @@ function createFrontFaceLabelTexture() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  ctx.shadowColor = 'rgba(143, 197, 255, 0.28)';
+  ctx.shadowColor = 'rgba(180, 212, 250, 0.25)';
   ctx.shadowBlur = 10;
-  ctx.font = '500 66px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
-  ctx.fillText('L U C Y   W A N G .', size / 2, size * 0.45);
+  ctx.font = '500 64px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
+  ctx.fillStyle = 'rgba(248, 251, 255, 0.94)';
+  ctx.fillText('L U C Y   W A N G .', size / 2, size * 0.455);
 
   ctx.shadowBlur = 4;
-  ctx.font = '400 22px "Space Grotesk", "DM Mono", sans-serif';
-  ctx.fillStyle = 'rgba(220, 232, 250, 0.84)';
+  ctx.font = '400 21px "Space Grotesk", "DM Mono", sans-serif';
+  ctx.fillStyle = 'rgba(214, 226, 244, 0.8)';
   ctx.fillText('M U L T I D I S C I P L I N A R Y   C R E A T I V E', size / 2, size * 0.545);
 
   ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(220, 235, 255, 0.5)';
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = 'rgba(214, 228, 248, 0.46)';
+  ctx.lineWidth = 2.0;
   ctx.beginPath();
   ctx.moveTo(size * 0.44, size * 0.635);
   ctx.lineTo(size * 0.56, size * 0.635);
@@ -113,20 +111,57 @@ function createFrontFaceLabelTexture() {
 }
 
 /**
- * Creates a thick, softly rounded, high-resolution flexible glass petal geometry
- * whose vertices bend, cup, and curl organically in real time (zero rigid hinge boards!).
- *
- * Local rest coordinates before deformation:
- *  - u in [-1, 1] across width (x = u * halfW)
- *  - h in [0, 1] from anchored base (y = 0) to softly rounded tip (y = L)
- *  - w in [-1, 1] across slab thickness (z = w * halfT)
+ * Handcrafted organic rounded glass cube geometry (Variation A: Smoked Quartz Frost).
  */
-function createFlexiblePetalMesh(S, T, segW, segH, material) {
+function createHandcraftedOrganicCube(size, radius, segments, irregularity, asymmetry) {
+  const geo = new RoundedBoxGeometry(size, size, size, segments, radius);
+  const pos = geo.attributes.position;
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+
+    const waveX =
+      Math.sin(y * 1.45 + z * 1.15) * Math.cos(z * 0.85) * irregularity +
+      Math.sin(y * 2.7 - z * 2.1) * (irregularity * 0.28);
+    const waveY =
+      Math.sin(x * 1.25 + z * 1.4) * Math.cos(x * 0.75) * irregularity +
+      Math.cos(x * 2.4 + z * 1.9) * (irregularity * 0.28);
+    const waveZ =
+      Math.sin(x * 1.15 + y * 1.35) * Math.cos(y * 0.8) * irregularity +
+      Math.sin(x * 2.2 - y * 2.5) * (irregularity * 0.28);
+
+    const asymY = (x * 0.35 - z * 0.2) * asymmetry * (y > 0 ? 1.15 : 0.65);
+    const asymX = (y * 0.22 + z * 0.15) * asymmetry * 0.8;
+    const asymZ = (y * 0.18 - x * 0.18) * asymmetry * 0.75;
+
+    const rCenter = Math.sqrt(x * x + y * y + z * z);
+    const pinch = 1 - Math.exp(-rCenter * 1.1) * 0.025;
+
+    pos.setXYZ(
+      i,
+      (x + waveX + asymX) * pinch,
+      (y + waveY + asymY) * pinch,
+      (z + waveZ + asymZ) * pinch
+    );
+  }
+
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/**
+ * Creates a flexible curved frosted-glass petal mesh with two-pass optical translucency
+ * (FrontSide frosted glass + directional Fresnel rim scattering) that bends smoothly along
+ * an elastic arc as it blooms open.
+ */
+function createFlexiblePetal(S, T, segW, segH, frontMat, fresnelMat) {
   const geo = new THREE.BoxGeometry(S, S, T, segW, segH, 2);
   const posAttr = geo.attributes.position;
   const count = posAttr.count;
 
-  // Store normalized parametric coordinates (u, h, w) for fast per-frame organic bending
   const uArr = new Float32Array(count);
   const hArr = new Float32Array(count);
   const wArr = new Float32Array(count);
@@ -135,30 +170,26 @@ function createFlexiblePetalMesh(S, T, segW, segH, material) {
   const halfT = T / 2;
 
   for (let i = 0; i < count; i++) {
-    const x = posAttr.getX(i);
-    const y = posAttr.getY(i);
-    const z = posAttr.getZ(i);
-
-    uArr[i] = clamp(x / halfS, -1, 1);
-    hArr[i] = clamp((y + halfS) / S, 0, 1);
-    wArr[i] = clamp(z / halfT, -1, 1);
+    uArr[i] = clamp(posAttr.getX(i) / halfS, -1, 1);
+    hArr[i] = clamp((posAttr.getY(i) + halfS) / S, 0, 1);
+    wArr[i] = clamp(posAttr.getZ(i) / halfT, -1, 1);
   }
 
-  const mesh = new THREE.Mesh(geo, material);
+  const group = new THREE.Group();
+  const mesh = new THREE.Mesh(geo, frontMat);
+  mesh.renderOrder = 3;
+  group.add(mesh);
 
-  /**
-   * Deforms the petal smoothly from a rounded vertical glass wall (bloom = 0)
-   * into a gracefully curved, cupped, organic lotus-like glass petal (bloom = 1).
-   */
+  const rimMesh = new THREE.Mesh(geo, fresnelMat);
+  rimMesh.scale.setScalar(1.0015);
+  rimMesh.renderOrder = 4;
+  group.add(rimMesh);
+
   function deform(bloom, elapsed, phaseOffset, isLid = false) {
     const arr = posAttr.array;
     const b = clamp(bloom, 0, 1);
-
-    // Subtle organic breathing wave
     const breath = Math.sin(elapsed * 0.9 + phaseOffset) * 0.012;
 
-    // Max bend angle: graceful open lotus bowl (~86 deg outward with elegant S-curve)
-    // so petals bloom into an elevated sculptural chalice rather than drooping downward!
     const maxBend = isLid ? 1.32 : 1.46;
     const steps = 12;
 
@@ -177,8 +208,6 @@ function createFlexiblePetalMesh(S, T, segW, segH, material) {
 
     for (let k = 1; k <= steps; k++) {
       const sNorm = k / steps;
-      // Fluid organic arc: anchored smoothly at base, graceful outward curve through body,
-      // delicate slight upward lotus-tip poise at the outer edge!
       const archCurve = Math.pow(sNorm, 0.88) * maxBend * b;
       const tipPoise = Math.sin(sNorm * Math.PI) * 0.22 * b;
       const closedPillow = Math.sin(sNorm * Math.PI) * 0.04 * (1 - b);
@@ -213,19 +242,13 @@ function createFlexiblePetalMesh(S, T, segW, segH, material) {
       const topDist = Math.max(0, h - 0.72) / 0.28;
       const edgeDist = Math.max(0, absU - 0.72) / 0.28;
 
-      // Soft organic corner rounding (smooth glass edges, zero harsh crease)
       const cornerRound = topDist * topDist * edgeDist * edgeDist;
       const rimSoften = smoothstep(0.6, 1.0, Math.max(absU, topDist));
       const localThickness = halfT * (1 - rimSoften * 0.36);
 
-      // Gentle lotus-petal width taper toward tip as it blooms
       const petalTaper = 1 - b * (0.16 * h * h + 0.04 * Math.sin(h * Math.PI)) - cornerRound * 0.14;
       const xBase = u * halfS * petalTaper;
-
-      // Graceful transverse cupping across width (edges curl softly inward like a glass petal)
       const cupDepth = (u * u - 0.33) * (0.025 * (1 - b) + 0.26 * b * Math.sin(h * Math.PI));
-
-      // Subtle organic handcrafted surface wave
       const organicWave =
         Math.sin(u * 2.2 + h * 3.1 + phaseOffset) * Math.cos(h * 1.9) * 0.016 +
         breath * Math.sin(h * Math.PI);
@@ -242,17 +265,13 @@ function createFlexiblePetalMesh(S, T, segW, segH, material) {
     geo.computeVertexNormals();
   }
 
-  return { mesh, geo, deform };
+  return { group, mesh, geo, deform };
 }
 
-/**
- * Creates a softly rounded organic glass base cushion (anchored in space, never detaches).
- */
-function createOrganicBase(S, T, segs, material) {
+function createOrganicBase(S, T, segs, frontMat, fresnelMat) {
   const geo = new THREE.BoxGeometry(S * 1.02, T * 1.25, S * 1.02, segs, 2, segs);
   const pos = geo.attributes.position;
   const halfS = (S * 1.02) / 2;
-  const halfT = (T * 1.25) / 2;
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
@@ -263,7 +282,6 @@ function createOrganicBase(S, T, segs, material) {
     const nz = clamp(z / halfS, -1, 1);
     const r = Math.min(1, Math.sqrt(nx * nx + nz * nz) / 1.414);
 
-    // Softly rounded pillowed edges + subtle handcrafted irregularity
     const edgeRound = smoothstep(0.65, 1.0, Math.max(Math.abs(nx), Math.abs(nz)));
     const cornerTuck = Math.pow(Math.abs(nx) * Math.abs(nz), 2.2) * 0.14;
     const wave = Math.sin(x * 1.8 + z * 1.6) * 0.012;
@@ -276,97 +294,203 @@ function createOrganicBase(S, T, segs, material) {
     );
   }
   geo.computeVertexNormals();
-  const mesh = new THREE.Mesh(geo, material);
-  return { mesh, geo };
+
+  const group = new THREE.Group();
+  const mesh = new THREE.Mesh(geo, frontMat);
+  mesh.renderOrder = 3;
+  group.add(mesh);
+  const rim = new THREE.Mesh(geo, fresnelMat);
+  rim.scale.setScalar(1.0015);
+  rim.renderOrder = 4;
+  group.add(rim);
+  return { group, mesh, geo };
 }
 
 /**
- * Builds the Unified Organic Blooming Glass Sculpture:
- * - Closed (0%): A softly rounded, handcrafted smoky frosted-glass cube with subtle
- *   organic contours and etched "LUCY WANG. / MULTIDISCIPLINARY CREATIVE" typography.
- * - Unfolding (14–44%): All 4 curved glass walls and the arched upper canopy bloom open
- *   together in ONE continuous, overlapping, fluid flower-like sculptural transformation —
- *   gently flexing, cupping, and curling outward around the anchored glass base!
+ * Approved Variation A ("Smoked Quartz Frost") Organic Blooming Glass Sculpture:
+ * Two-pass optical translucent smoky blue-grey frosted glass with handcrafted organic
+ * asymmetry, delicate blue-white Fresnel edge scattering, and fluid flower-like unfolding.
  */
 export function createBloomingGlassSculpture(isMobile) {
-  const S = 1.92;
-  const T = 0.092;
+  const S = 2.02;
+  const T = 0.088;
   const half = S / 2;
   const segW = isMobile ? 12 : 22;
   const segH = isMobile ? 14 : 26;
 
   const root = new THREE.Group();
-  const maps = createFrostedMaps(isMobile ? 256 : 512);
+  const maps = createMicroFrostMaps(isMobile ? 256 : 512);
   const frontLabelTex = createFrontFaceLabelTexture();
 
-  // Smoky blue-grey translucent frosted glass (soft reflections, no neon outline)
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#8096B6'),
-    emissive: new THREE.Color('#0E1C32'),
-    emissiveIntensity: 0.24,
-    metalness: 0.02,
+  // --- Variation A: Two-pass optical Smoked Quartz Frost materials ---
+  const shellBackMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#6C798C'),
+    roughness: 0.55,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+    envMapIntensity: 0.9,
+    side: THREE.BackSide,
+  });
+
+  const shellBackFresnelMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color('#9AB8DC') },
+      uStrength: { value: 0.24 },
+      uPower: { value: 2.2 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      void main() {
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * (-normal));
+        vViewDirW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uStrength;
+      uniform float uPower;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      void main() {
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+        gl_FragColor = vec4(uColor, pow(1.0 - ndotv, uPower) * uStrength);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.BackSide,
+  });
+
+  const shellFrontMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#AEB8C4'),
     roughness: 0.34,
     roughnessMap: maps?.roughnessMap || null,
     normalMap: maps?.normalMap || null,
-    normalScale: new THREE.Vector2(0.28, 0.28),
-    transmission: isMobile ? 0.38 : 0.62,
-    thickness: 0.85,
-    ior: 1.38,
-    attenuationColor: new THREE.Color('#6EA6EB'),
-    attenuationDistance: 2.6,
+    normalScale: new THREE.Vector2(0.24, 0.24),
+    metalness: 0.02,
+    ior: 1.45,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.22,
+    specularIntensity: 1.0,
+    specularColor: new THREE.Color('#E8F2FF'),
+    envMapIntensity: 1.55,
     transparent: true,
-    opacity: 0.92,
-    clearcoat: 0.52,
-    clearcoatRoughness: 0.24,
-    sheen: 0.55,
-    sheenRoughness: 0.48,
-    sheenColor: new THREE.Color('#CCE4FF'),
-    envMapIntensity: 1.5,
-    side: THREE.DoubleSide,
+    opacity: 0.34,
+    depthWrite: false,
+    side: THREE.FrontSide,
   });
 
-  // Slightly airier translucent material for the arching upper canopy veil
-  const canopyMat = glassMat.clone();
+  const createFresnelMat = (strength = 0.62) =>
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color('#CBE0FA') },
+        uStrength: { value: strength },
+        uPower: { value: 2.35 },
+        uLightDir: { value: new THREE.Vector3(0.58, 0.72, 0.38).normalize() },
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vNormalW;
+        varying vec3 vViewDirW;
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vViewDirW = normalize(cameraPosition - worldPos.xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColor;
+        uniform float uStrength;
+        uniform float uPower;
+        uniform vec3 uLightDir;
+        varying vec3 vNormalW;
+        varying vec3 vViewDirW;
+        void main() {
+          float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+          float fresnel = pow(1.0 - ndotv, uPower);
+          float lightMod = 0.28 + 0.72 * clamp(dot(normalize(vNormalW), uLightDir) * 0.5 + 0.5, 0.0, 1.0);
+          gl_FragColor = vec4(uColor, fresnel * uStrength * lightMod);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.FrontSide,
+    });
+
+  const shellFresnelMat = createFresnelMat(0.62);
+
+  // Matching Smoked Quartz Frost material for the blooming curved petals
+  const petalFrontMat = shellFrontMat.clone();
+  petalFrontMat.side = THREE.DoubleSide;
+  petalFrontMat.opacity = 0;
+
+  const petalFresnelMat = createFresnelMat(0);
+  petalFresnelMat.side = THREE.DoubleSide;
+
+  const canopyFrontMat = shellFrontMat.clone();
+  canopyFrontMat.side = THREE.DoubleSide;
+  canopyFrontMat.opacity = 0;
+
+  const canopyFresnelMat = createFresnelMat(0);
+  canopyFresnelMat.side = THREE.DoubleSide;
 
   const labelMat = new THREE.MeshBasicMaterial({
     map: frontLabelTex,
     transparent: true,
-    opacity: 0.96,
+    opacity: 0.94,
     depthWrite: false,
   });
 
-  // Seamless sculptural RoundedBoxGeometry shell for the closed state (0-16%)
-  const closedShellMat = glassMat.clone();
-  const closedShellGeo = new RoundedBoxGeometry(S, S, S, isMobile ? 6 : 10, 0.18);
-  const csPos = closedShellGeo.attributes.position;
-  for (let i = 0; i < csPos.count; i++) {
-    const x = csPos.getX(i);
-    const y = csPos.getY(i);
-    const z = csPos.getZ(i);
-    csPos.setXYZ(
-      i,
-      x + Math.sin(y * 1.5 + z * 1.1) * Math.cos(z * 0.8) * 0.018,
-      y + Math.sin(x * 1.2 + z * 1.4) * Math.cos(x * 0.7) * 0.018,
-      z + Math.sin(x * 1.1 + y * 1.3) * Math.cos(y * 0.8) * 0.018
-    );
-  }
-  closedShellGeo.computeVertexNormals();
-  const closedShellMesh = new THREE.Mesh(closedShellGeo, closedShellMat);
-  root.add(closedShellMesh);
+  const geometries = [];
 
-  // Blooming petals group (crossfades seamlessly from the closed organic cube right as bloom starts!)
+  // 0. Closed Handcrafted Smoked Quartz Organic Cube (Variation A exact geometry)
+  const closedGeo = createHandcraftedOrganicCube(S, 0.24, isMobile ? 8 : 14, 0.032, 0.048);
+  geometries.push(closedGeo);
+
+  const closedGroup = new THREE.Group();
+  const cBack = new THREE.Mesh(closedGeo, shellBackMat);
+  cBack.renderOrder = 1;
+  closedGroup.add(cBack);
+
+  const cBackRim = new THREE.Mesh(closedGeo, shellBackFresnelMat);
+  cBackRim.renderOrder = 2;
+  closedGroup.add(cBackRim);
+
+  const cFront = new THREE.Mesh(closedGeo, shellFrontMat);
+  cFront.renderOrder = 3;
+  closedGroup.add(cFront);
+
+  const cFrontRim = new THREE.Mesh(closedGeo, shellFresnelMat);
+  cFrontRim.scale.setScalar(1.0015);
+  cFrontRim.renderOrder = 4;
+  closedGroup.add(cFrontRim);
+  root.add(closedGroup);
+
+  // Etched front typography
+  const labelGeo = new THREE.PlaneGeometry(S * 0.88, S * 0.88);
+  geometries.push(labelGeo);
+  const labelMesh = new THREE.Mesh(labelGeo, labelMat);
+  labelMesh.position.set(0, 0, half + 0.04);
+  labelMesh.renderOrder = 5;
+  root.add(labelMesh);
+
+  // 1. Blooming Smoked Quartz Petals group
   const bloomGroup = new THREE.Group();
+  bloomGroup.visible = false;
   root.add(bloomGroup);
 
-  const geometries = [closedShellGeo];
-
-  // 1. Anchored organic rounded base
-  const base = createOrganicBase(S, T, isMobile ? 10 : 18, glassMat);
-  base.mesh.position.set(0, -half, 0);
-  bloomGroup.add(base.mesh);
+  const base = createOrganicBase(S, T, isMobile ? 10 : 18, petalFrontMat, petalFresnelMat);
+  base.group.position.set(0, -half, 0);
+  bloomGroup.add(base.group);
   geometries.push(base.geo);
 
-  // 2. Four coordinated flexible curved glass petals seamlessly anchored to the base rim
   const petalConfigs = [
     { name: 'front', pos: [0, -half, half * 0.94], rotY: 0, phase: 0.0, delay: 0.0 },
     { name: 'right', pos: [half * 0.94, -half, 0], rotY: Math.PI / 2, phase: 1.4, delay: 0.02 },
@@ -382,8 +506,8 @@ export function createBloomingGlassSculpture(isMobile) {
     anchor.position.set(...cfg.pos);
     anchor.rotation.y = cfg.rotY;
 
-    const petal = createFlexiblePetalMesh(S, T, segW, segH, glassMat);
-    anchor.add(petal.mesh);
+    const petal = createFlexiblePetal(S, T, segW, segH, petalFrontMat, petalFresnelMat);
+    anchor.add(petal.group);
     bloomGroup.add(anchor);
 
     petals.push({ ...cfg, anchor, ...petal });
@@ -391,56 +515,35 @@ export function createBloomingGlassSculpture(isMobile) {
     geometries.push(petal.geo);
   }
 
-  // 3. Organic arched upper canopy — sits flush across the top (+z) when closed,
-  //    then gracefully arches upward & back in fluid harmony with the 4 blooming petals!
+  // Organic arched upper canopy veil
   const canopyAnchor = new THREE.Group();
   canopyAnchor.position.set(0, half * 0.94, -half * 0.94);
   canopyAnchor.rotation.y = 0;
-  canopyAnchor.rotation.x = Math.PI / 2; // local +Y points forward (+Z) across the top of the cube!
-  const canopy = createFlexiblePetalMesh(S, T * 0.88, segW, segH, canopyMat);
-  canopyAnchor.add(canopy.mesh);
+  canopyAnchor.rotation.x = Math.PI / 2;
+  const canopy = createFlexiblePetal(S, T * 0.88, segW, segH, canopyFrontMat, canopyFresnelMat);
+  canopyAnchor.add(canopy.group);
   bloomGroup.add(canopyAnchor);
   panelMeshes.push(canopy.mesh);
   geometries.push(canopy.geo);
 
-  // 4. Etched front typography ("LUCY WANG. / MULTIDISCIPLINARY CREATIVE")
-  const labelGeo = new THREE.PlaneGeometry(S * 0.92, S * 0.92);
-  geometries.push(labelGeo);
-  const labelMesh = new THREE.Mesh(labelGeo, labelMat);
-  labelMesh.position.set(0, 0, half + 0.06);
-  root.add(labelMesh);
-
-  // Subtle blue-white edge accent lights (soft reflections, no neon bloom)
-  const rimLightTop = new THREE.PointLight('#CBE4FF', 2.8, 5.2, 1.6);
-  rimLightTop.position.set(half * 1.15, half * 1.3, -half * 0.4);
-  root.add(rimLightTop);
-
-  const rimLightBottom = new THREE.PointLight('#64A8FF', 3.4, 4.6, 1.5);
-  rimLightBottom.position.set(half * 1.1, -half * 0.85, half * 1.1);
-  root.add(rimLightBottom);
-
-  // Soft warm-cool internal heart glow revealed as the glass blossom opens
-  const blossomLight = new THREE.PointLight('#8FC5FF', 0, 4.8, 1.6);
-  blossomLight.position.set(0, -0.1, 0);
-  root.add(blossomLight);
-
   let lastBloomKey = -1;
 
   function update(progress, elapsed, reducedMotion) {
-    // Unified continuous bloom curve: 14% -> 44% (all parts move together in overlapping harmony!)
     const rawBloom = smoothstep(0.14, 0.44, progress);
     const bloom = easeFluid(rawBloom);
     const surfaceDissolve = smoothstep(0.735, 0.835, progress);
-
-    // Subtle organic breathing only while visible
     const activeTime = reducedMotion ? 0 : elapsed;
 
-    // Seamless crossfade from single closed organic rounded glass cube -> blooming curved petals (12-19%)
-    const shellToBloom = smoothstep(0.12, 0.19, progress);
-    closedShellMesh.visible = shellToBloom < 0.99;
-    closedShellMat.opacity = clamp(0.94 * (1 - shellToBloom), 0, 0.94);
+    // Seamless crossfade from closed Variation A Smoked Quartz cube -> blooming curved petals
+    const shellToBloom = smoothstep(0.12, 0.2, progress);
+    const shellFade = 1 - shellToBloom;
+    closedGroup.visible = shellFade > 0.005;
+    shellBackMat.opacity = 0.22 * shellFade;
+    shellBackFresnelMat.uniforms.uStrength.value = 0.24 * shellFade;
+    shellFrontMat.opacity = 0.34 * shellFade;
+    shellFresnelMat.uniforms.uStrength.value = 0.62 * shellFade;
 
-    // Deform all 4 flexible glass petals together with tiny overlapping phase offsets (0-3.5%)
+    // Deform all 4 flexible Smoked Quartz petals + arched canopy in coordinated harmony
     const bloomKey = Math.round(bloom * 1000) + (reducedMotion ? 0 : Math.round(activeTime * 30) * 10000);
     if (bloomKey !== lastBloomKey) {
       lastBloomKey = bloomKey;
@@ -450,8 +553,7 @@ export function createBloomingGlassSculpture(isMobile) {
         p.deform(localBloom, activeTime, p.phase, false);
       }
 
-      // Upper canopy gracefully lifts & arches backward in fluid harmony with the blooming petals
-      const canopyBloom = easeFluid(smoothstep(0.13, 0.40, progress));
+      const canopyBloom = easeFluid(smoothstep(0.13, 0.4, progress));
       canopy.deform(canopyBloom * 0.65, activeTime, 5.5, true);
       const backBloom = easeFluid(smoothstep(0.17, 0.45, progress));
       canopyAnchor.position.set(
@@ -462,26 +564,21 @@ export function createBloomingGlassSculpture(isMobile) {
       canopyAnchor.rotation.x = Math.PI / 2 - canopyBloom * 1.55;
     }
 
-    // Smooth material opacity
-    const baseAlpha = shellToBloom * (1 - surfaceDissolve);
-    bloomGroup.visible = baseAlpha > 0.005;
-    glassMat.opacity = clamp(0.9 * baseAlpha, 0, 0.9);
-    const canopyVeilFade = 1 - smoothstep(0.28, 0.44, progress) * 0.72;
-    canopyMat.opacity = clamp(0.88 * canopyVeilFade * baseAlpha, 0, 0.88);
+    const petalAlpha = shellToBloom * (1 - surfaceDissolve);
+    bloomGroup.visible = petalAlpha > 0.005;
+    petalFrontMat.opacity = clamp(0.36 * petalAlpha, 0, 0.36);
+    petalFresnelMat.uniforms.uStrength.value = 0.52 * petalAlpha;
 
-    // Front etched typography dissolves gently right as the bloom begins (11-20%)
-    labelMat.opacity = clamp(0.96 * (1 - smoothstep(0.11, 0.2, progress)), 0, 0.96);
+    const canopyVeil = 1 - smoothstep(0.28, 0.44, progress) * 0.72;
+    canopyFrontMat.opacity = clamp(0.34 * canopyVeil * petalAlpha, 0, 0.34);
+    canopyFresnelMat.uniforms.uStrength.value = 0.48 * canopyVeil * petalAlpha;
 
-    // Gentle floating & settling
+    labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.11, 0.19, progress)), 0, 0.94);
+
     const idleWeight = (1 - bloom) * (reducedMotion ? 0 : 1);
-    const floatY = Math.sin(activeTime * 1.05) * 0.1 * idleWeight;
-    const baseY = THREE.MathUtils.lerp(0.06, -0.42, bloom);
+    const floatY = Math.sin(activeTime * 0.95) * 0.08 * idleWeight;
+    const baseY = THREE.MathUtils.lerp(0.08, -0.4, bloom);
     root.position.set(0, baseY + floatY, 0);
-
-    const lightAlpha = baseAlpha;
-    rimLightTop.intensity = 2.8 * lightAlpha;
-    rimLightBottom.intensity = 3.4 * lightAlpha;
-    blossomLight.intensity = 3.2 * bloom * lightAlpha;
 
     root.visible = surfaceDissolve < 0.995;
 
@@ -494,9 +591,14 @@ export function createBloomingGlassSculpture(isMobile) {
     update,
     dispose() {
       geometries.forEach((g) => g.dispose());
-      closedShellMat.dispose();
-      glassMat.dispose();
-      canopyMat.dispose();
+      shellBackMat.dispose();
+      shellBackFresnelMat.dispose();
+      shellFrontMat.dispose();
+      shellFresnelMat.dispose();
+      petalFrontMat.dispose();
+      petalFresnelMat.dispose();
+      canopyFrontMat.dispose();
+      canopyFresnelMat.dispose();
       labelMat.dispose();
       if (maps) {
         maps.normalMap.dispose();

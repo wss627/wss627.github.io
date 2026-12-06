@@ -34,46 +34,41 @@ export function createGlassIcons(isMobile) {
     return m;
   };
 
-  // Delicate transparent frosted-glass / smoky blue-grey acrylic material
+  // Desaturated Smoked Quartz frosted glass material matching approved Variation A
   const baseGlassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#8BA4C4'),
-      emissive: new THREE.Color('#13284A'),
-      emissiveIntensity: 0.2,
-      transmission: isMobile ? 0.45 : 0.65,
-      opacity: 0.34,
+      color: new THREE.Color('#AEB8C4'),
+      emissive: new THREE.Color('#0C1628'),
+      emissiveIntensity: 0.14,
+      opacity: 0.3,
       transparent: true,
       depthWrite: false,
-      roughness: 0.26,
-      metalness: 0.04,
-      ior: 1.4,
-      thickness: 0.38,
-      attenuationColor: new THREE.Color('#7FB4FF'),
-      attenuationDistance: 2.6,
+      roughness: 0.32,
+      metalness: 0.02,
+      ior: 1.45,
       clearcoat: 0.65,
-      clearcoatRoughness: 0.2,
-      sheen: 0.5,
-      sheenColor: new THREE.Color('#D4E8FF'),
+      clearcoatRoughness: 0.22,
+      specularIntensity: 1.0,
+      specularColor: new THREE.Color('#E8F2FF'),
       envMapIntensity: 1.5,
       side: THREE.DoubleSide,
     })
   );
 
-  // Very subtle brushed-silver detail material for minimal silhouettes
+  // Subtle cool brushed-silver detail material for minimal silhouettes
   const silverDetailMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#C8D8EE'),
-      emissive: new THREE.Color('#244C88'),
-      emissiveIntensity: 0.25,
-      transmission: isMobile ? 0.25 : 0.38,
-      opacity: 0.44,
+      color: new THREE.Color('#D2DCE8'),
+      emissive: new THREE.Color('#142542'),
+      emissiveIntensity: 0.18,
+      opacity: 0.4,
       transparent: true,
       depthWrite: false,
-      roughness: 0.22,
-      metalness: 0.35,
-      ior: 1.44,
-      clearcoat: 0.8,
-      envMapIntensity: 1.75,
+      roughness: 0.24,
+      metalness: 0.32,
+      ior: 1.46,
+      clearcoat: 0.75,
+      envMapIntensity: 1.7,
       side: THREE.DoubleSide,
     })
   );
@@ -81,9 +76,9 @@ export function createGlassIcons(isMobile) {
   // Whisper-thin silver-blue rim edge highlight
   const edgeMat = trackMat(
     new THREE.LineBasicMaterial({
-      color: new THREE.Color('#C8E2FF'),
+      color: new THREE.Color('#CBE0FA'),
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.34,
     })
   );
 
@@ -324,9 +319,9 @@ export function createGlassIcons(isMobile) {
     const surfaceDissolve = smoothstep(0.735, 0.835, progress);
     const solidAlpha = 1 - surfaceDissolve;
 
-    baseGlassMat.opacity = clamp(0.34 * solidAlpha, 0, 0.34);
-    silverDetailMat.opacity = clamp(0.44 * solidAlpha, 0, 0.44);
-    edgeMat.opacity = clamp(0.36 * solidAlpha, 0, 0.36);
+    baseGlassMat.opacity = clamp(0.3 * solidAlpha, 0, 0.3);
+    silverDetailMat.opacity = clamp(0.4 * solidAlpha, 0, 0.4);
+    edgeMat.opacity = clamp(0.34 * solidAlpha, 0, 0.34);
 
     const blink = reducedMotion ? 0.85 : Math.sin(elapsed * 5.0) > 0 ? 0.9 : 0.2;
     recMat.opacity = clamp(blink * solidAlpha, 0, 0.9);
