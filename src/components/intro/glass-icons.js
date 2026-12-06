@@ -611,7 +611,7 @@ export function createGlassIcons(isMobile) {
         uBaseColor: { value: new THREE.Color('#74AAF0') },
         uPulseColor: { value: new THREE.Color('#EAF4FF') },
         // Mobile gets brighter base line + flowing starlight glints; desktop keeps the subtler look
-        uSparkle: { value: isMobile ? 1.0 : 0.0 },
+        uSparkle: { value: 1.0 },
       },
       vertexShader: /* glsl */ `
         attribute float aLineT;
@@ -728,7 +728,7 @@ export function createGlassIcons(isMobile) {
     lineMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
     lineMat.uniforms.uGlobalOpacity.value = clamp(0.75 * solidAlpha, 0, 0.75);
     outerLineMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
-    outerLineMat.uniforms.uGlobalOpacity.value = clamp((isMobile ? 0.78 : 0.36) * cosmosIn * solidAlpha, 0, 0.8);
+    outerLineMat.uniforms.uGlobalOpacity.value = clamp((isMobile ? 0.78 : 0.62) * cosmosIn * solidAlpha, 0, 0.8);
 
     for (let i = 0; i < items.length; i++) {
       const entry = items[i];
@@ -833,8 +833,11 @@ export function createGlassIcons(isMobile) {
       oPosArr[vIdx + 1] = from.group.position.y;
       oPosArr[vIdx + 2] = from.group.position.z - 0.2;
 
-      oPosArr[vIdx + 3] = to[0];
-      oPosArr[vIdx + 4] = to[1];
+      // Desktop: stretch each ray along its direction so it crosses the window edge while
+      // still visible (the shader taper reaches zero only far beyond the viewport).
+      const reach = isMobile ? 1.0 : 1.9;
+      oPosArr[vIdx + 3] = from.group.position.x + (to[0] - from.group.position.x) * reach;
+      oPosArr[vIdx + 4] = from.group.position.y + (to[1] - from.group.position.y) * reach;
       oPosArr[vIdx + 5] = to[2];
 
       oAlphaArr[aIdx] = a;
