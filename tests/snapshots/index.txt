@@ -76,19 +76,19 @@ ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 H
 [a] #work
 [img] /projects/illustrations/orankid-bunny.jpg alt=""
 [img] /projects/illustrations/orankid-bunny-light.jpg alt=""
-AI English Speaking App Review — Toko vs. SpeakKilmainham Gaol Books · ReelsAccount Security for Creators — LCCNET iPASCalifornia Umbrella · Retail GraphicsSkyscanner TW CollaborationGoJESS · Product VisualsCoupang Affiliate Program — Coupang TW CollaborationCroatia Travel Vlog · YouTubeitalki — 1-on-1 Online Language LearningIceland Travel Vlog · YouTubeShiny Handmade · Packaging
+AI English Speaking App Review — Toko vs. SpeakKilmainham Gaol Books · ReelsAccount Security for Creators — LCCNET iPASIreland Cost of Living · YouTubeSkyscanner TW CollaborationGoJESS · Taro Bubble Tea HeroCoupang Affiliate Program — Coupang TW CollaborationCroatia Travel Vlog · YouTubeitalki — 1-on-1 Online Language LearningIceland Travel Vlog · YouTubeShiny Handmade · Packaging
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-toko.jpg alt=""
 [a] #work
 [img] /projects/social-media/kilmainham-gaol-books/reels-cover.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-lccnet.jpg alt=""
-[a] #work
-[img] /projects/graphic-design/california-umbrella/showcase-cover.jpg alt=""
+[a] /youtube/
+[img] /projects/youtube/ireland-living-cost-cover.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-skyscanner.jpg alt=""
 [a] #work
-[img] /projects/graphic-design/gojess/03-matcha-banner.jpg alt=""
+[img] /projects/graphic-design/gojess/01-hero-desktop.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-coupang.jpg alt=""
 [a] /youtube/
@@ -99,19 +99,19 @@ AI English Speaking App Review — Toko vs. SpeakKilmainham Gaol Books · ReelsA
 [img] /projects/youtube/iceland-cover.jpg alt=""
 [a] #work
 [img] /projects/branding/shiny/04-tags-packaging.jpg alt=""
-AI English Speaking App Review — Toko vs. SpeakKilmainham Gaol Books · ReelsAccount Security for Creators — LCCNET iPASCalifornia Umbrella · Retail GraphicsSkyscanner TW CollaborationGoJESS · Product VisualsCoupang Affiliate Program — Coupang TW CollaborationCroatia Travel Vlog · YouTubeitalki — 1-on-1 Online Language LearningIceland Travel Vlog · YouTubeShiny Handmade · Packaging
+AI English Speaking App Review — Toko vs. SpeakKilmainham Gaol Books · ReelsAccount Security for Creators — LCCNET iPASIreland Cost of Living · YouTubeSkyscanner TW CollaborationGoJESS · Taro Bubble Tea HeroCoupang Affiliate Program — Coupang TW CollaborationCroatia Travel Vlog · YouTubeitalki — 1-on-1 Online Language LearningIceland Travel Vlog · YouTubeShiny Handmade · Packaging
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-toko.jpg alt=""
 [a] #work
 [img] /projects/social-media/kilmainham-gaol-books/reels-cover.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-lccnet.jpg alt=""
-[a] #work
-[img] /projects/graphic-design/california-umbrella/showcase-cover.jpg alt=""
+[a] /youtube/
+[img] /projects/youtube/ireland-living-cost-cover.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-skyscanner.jpg alt=""
 [a] #work
-[img] /projects/graphic-design/gojess/03-matcha-banner.jpg alt=""
+[img] /projects/graphic-design/gojess/01-hero-desktop.jpg alt=""
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-coupang.jpg alt=""
 [a] /youtube/
