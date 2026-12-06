@@ -352,12 +352,74 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
-  // Right face (+X): User's silhouette artwork with BLACK made transparent via alphaMap,
-  // styled as a delicate semi-transparent frosted watermark resting on the Smoked Quartz glass.
-  const rightSilhouetteMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#E8F1FC'),
+  // Right face (+X): User's silhouette sculpted as a semi-transparent frosted glass bas-relief (浮雕)
+  // using multi-tap height-map bevel normals for lit upper-left rims & subtle recessed shadows.
+  const rightSilhouetteMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: null },
+      uOpacity: { value: 1.0 },
+      uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uOpacity;
+      uniform vec2 uTexel;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+
+      void main() {
+        float hC = texture2D(uMap, vUv).r;
+
+        // Multi-tap height gradient for smooth, sculptural frosted-glass relief bevels
+        vec2 step1 = uTexel * 2.2;
+        vec2 step2 = uTexel * 5.0;
+        float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).r * 0.38;
+        float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).r * 0.38;
+        float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv - vec2(0.0, step2.y)).r * 0.38;
+        float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv + vec2(0.0, step2.y)).r * 0.38;
+
+        // Raised relief normal: top-left edges face the studio key light
+        float gx = hL - hR;
+        float gy = hD - hU;
+        vec2 lightDir2D = normalize(vec2(-0.62, 0.78));
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.0, -1.0, 1.0);
+
+        float highlight = max(bevel, 0.0);
+        float shadow = max(-bevel, 0.0);
+
+        // Subtle grazing-angle sheen so the embossed edges catch light as the cube rotates
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+        float sheen = 0.8 + 0.38 * pow(1.0 - ndotv, 1.4);
+
+        vec3 baseCol = vec3(0.84, 0.90, 0.98);
+        vec3 hiCol = vec3(0.98, 0.995, 1.0);
+        vec3 shCol = vec3(0.05, 0.09, 0.16);
+
+        float bodyAlpha = smoothstep(0.06, 0.85, hC) * 0.26;
+        float hiAlpha = highlight * 0.62 * sheen;
+        float shAlpha = shadow * 0.48;
+
+        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.9) * uOpacity;
+        if (totalAlpha <= 0.004) discard;
+
+        vec3 col = (baseCol * bodyAlpha + hiCol * hiAlpha + shCol * shAlpha) / max(bodyAlpha + hiAlpha + shAlpha, 0.001);
+        gl_FragColor = vec4(col, totalAlpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.36,
     depthWrite: false,
   });
 
@@ -368,7 +430,7 @@ export function createBloomingGlassSculpture(isMobile) {
   texLoader.load(silhouetteUrl, (tex) => {
     tex.anisotropy = 8;
     rightSilhouetteTex = tex;
-    rightSilhouetteMat.alphaMap = tex;
+    rightSilhouetteMat.uniforms.uMap.value = tex;
     rightSilhouetteMat.needsUpdate = true;
   });
 
@@ -396,10 +458,10 @@ export function createBloomingGlassSculpture(isMobile) {
     shellFrontMat.opacity = 0.34 * alpha;
     shellFresnelMat.uniforms.uStrength.value = 0.62 * alpha;
 
-    // Front etched typography & right-face silhouette watermark fade gently as cube melts (10-19%)
+    // Front etched typography & right-face glass relief fade gently as cube melts (10-19%)
     const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
     labelMat.opacity = 0.94 * faceArtFade;
-    rightSilhouetteMat.opacity = 0.36 * faceArtFade;
+    rightSilhouetteMat.uniforms.uOpacity.value = faceArtFade;
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
