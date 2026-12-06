@@ -360,6 +360,31 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
+  // Right face (+X): White circular silhouette medallion of Lucy's profile photo
+  const rightSilhouetteMat = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+  });
+  const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette.svg`;
+  const texLoader = new THREE.TextureLoader();
+  let rightSilhouetteTex = null;
+  texLoader.load(silhouetteUrl, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    rightSilhouetteTex = tex;
+    rightSilhouetteMat.map = tex;
+    rightSilhouetteMat.needsUpdate = true;
+  });
+
+  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.7, S * 0.7);
+  const rightLabelMesh = new THREE.Mesh(rightLabelGeo, rightSilhouetteMat);
+  rightLabelMesh.position.set(half + 0.04, 0, 0);
+  rightLabelMesh.rotation.y = Math.PI / 2;
+  rightLabelMesh.renderOrder = 5;
+  root.add(rightLabelMesh);
+
   function update(progress, elapsed, reducedMotion) {
     // Organic top-to-bottom melting dissolution (14% -> 35%)
     const cubeDissolve = smoothstep(0.14, 0.35, progress);
@@ -377,8 +402,10 @@ export function createBloomingGlassSculpture(isMobile) {
     shellFrontMat.opacity = 0.34 * alpha;
     shellFresnelMat.uniforms.uStrength.value = 0.62 * alpha;
 
-    // Front etched typography dissolves gently first (10-19%)
-    labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.10, 0.19, progress)), 0, 0.94);
+    // Front etched typography & right-face silhouette medallion fade gently as cube melts (10-19%)
+    const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
+    labelMat.opacity = 0.94 * faceArtFade;
+    rightSilhouetteMat.opacity = 0.9 * faceArtFade;
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
@@ -395,11 +422,14 @@ export function createBloomingGlassSculpture(isMobile) {
     dispose() {
       cubeGeo.dispose();
       labelGeo.dispose();
+      rightLabelGeo.dispose();
       shellBackMat.dispose();
       shellBackFresnelMat.dispose();
       shellFrontMat.dispose();
       shellFresnelMat.dispose();
       labelMat.dispose();
+      rightSilhouetteMat.dispose();
+      if (rightSilhouetteTex) rightSilhouetteTex.dispose();
       if (maps) {
         maps.normalMap.dispose();
         maps.roughnessMap.dispose();
