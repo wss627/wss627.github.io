@@ -469,9 +469,10 @@ body {
 /* Desktop About: more breathing room between "Ideas across disciplines." and the portrait/text */
 @media (min-width: 851px) {
   .about .about-body { margin-top: clamp(72px, 9vh, 112px); }
-  /* match the space above the heading to the space below it */
-  .section.about { padding-top: calc(clamp(72px, 9vh, 112px) - 1px); }
+  /* equal space: section top line -> heading, and portrait caption -> section end.
+     The caption hangs 27px below the portrait (absolute), so add it to the bottom. */
+  .section.about {
+    padding-top: calc(clamp(72px, 9vh, 112px) - 1px);
+    padding-bottom: calc(clamp(72px, 9vh, 112px) + 27px);
+  }
 }
-
-/* Brand Collaborations grid: CTA card without the "Start a Project" info row fills its cell */
-.editorial-project-grid .editorial-project.editorial-cta-card.is-pitch-only { grid-template-rows: 1fr; }
