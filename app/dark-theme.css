@@ -630,3 +630,12 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   background: var(--line);
   pointer-events: none;
 }
+
+/* Mobile filter bar: prevent tapped/focused tab button top border from being clipped */
+@media (max-width: 600px) {
+  .work .portfolio-filters { padding-top: 4px; }
+  .portfolio-filters button:hover,
+  .portfolio-filters button:focus-visible,
+  .portfolio-filters .portfolio-filter-link:hover,
+  .portfolio-filters .portfolio-filter-link:focus-visible { transform: none; }
+}
