@@ -79,22 +79,20 @@ function createFrontFaceLabelTexture() {
 
   ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
-  const titleText = 'L U C Y   W A N G';
   ctx.font = '600 68px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
-  const titleWidth = ctx.measureText(titleText).width;
-  ctx.fillText(titleText, size / 2, size * 0.456);
+  ctx.fillText('L U C Y   W A N G', size / 2, size * 0.456);
 
-  // Enlarge PORTFOLIO and justify letter-spacing so left & right edges align flush with LUCY WANG
+  // Center PORTFOLIO naturally beneath LUCY WANG with moderate, clean tracking
   const subChars = 'PORTFOLIO'.split('');
-  ctx.font = '500 36px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+  ctx.font = '500 34px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
   const charWidths = subChars.map((ch) => ctx.measureText(ch).width);
-  const rawSubWidth = charWidths.reduce((a, b) => a + b, 0);
-  const extraGap = (titleWidth - rawSubWidth) / Math.max(1, subChars.length - 1);
+  const tracking = 10;
+  const totalSubWidth = charWidths.reduce((a, b) => a + b, 0) + tracking * (subChars.length - 1);
   ctx.textAlign = 'left';
-  let cursorX = size / 2 - titleWidth / 2;
+  let cursorX = size / 2 - totalSubWidth / 2;
   for (let i = 0; i < subChars.length; i++) {
     ctx.fillText(subChars[i], cursorX, size * 0.562);
-    cursorX += charWidths[i] + extraGap;
+    cursorX += charWidths[i] + tracking;
   }
 
   const tex = new THREE.CanvasTexture(canvas);
