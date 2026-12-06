@@ -337,5 +337,91 @@ const base = import.meta.env.BASE_URL;
         window.location.href = `mailto:${parts.join('@')}`;
       });
     }
+
+    // 5. Mobile-only scroll motion echoing the intro's stardust shatter:
+    //    section headings dissolve into glowing dust and reassemble letter by letter,
+    //    experience / education rows drift in, and the contact email gets a CTA nudge.
+    const mobileMotion = window.matchMedia('(max-width: 600px)').matches && !reducedMotion;
+    if (mobileMotion && typeof IntersectionObserver !== 'undefined') {
+      document.documentElement.classList.add('has-mobile-stardust');
+      const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+      const splitHeading = (heading: HTMLElement) => {
+        const labelSource = heading.cloneNode(true) as HTMLElement;
+        labelSource.querySelectorAll('br').forEach((br) => br.replaceWith(' '));
+        heading.setAttribute('aria-label', (labelSource.textContent || '').replace(/\s+/g, ' ').trim());
+        let charIndex = 0;
+        const splitNode = (node: Node) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent || '';
+            if (!text.trim()) return;
+            const frag = document.createDocumentFragment();
+            text.split(/(\s+)/).forEach((part) => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) {
+                frag.appendChild(document.createTextNode(' '));
+                return;
+              }
+              const word = document.createElement('span');
+              word.className = 'sd-word';
+              word.setAttribute('aria-hidden', 'true');
+              [...part].forEach((ch) => {
+                const span = document.createElement('span');
+                span.className = 'sd-char';
+                span.textContent = ch;
+                span.style.setProperty('--dx', `${rand(-70, 70).toFixed(1)}px`);
+                span.style.setProperty('--dy', `${rand(-46, 46).toFixed(1)}px`);
+                span.style.setProperty('--r', `${rand(-40, 40).toFixed(1)}deg`);
+                span.style.setProperty('--d', `${(charIndex * 0.028 + rand(0, 0.12)).toFixed(3)}s`);
+                charIndex += 1;
+                word.appendChild(span);
+              });
+              frag.appendChild(word);
+            });
+            node.parentNode?.replaceChild(frag, node);
+          } else if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName !== 'BR') {
+            [...node.childNodes].forEach(splitNode);
+          }
+        };
+        [...heading.childNodes].forEach(splitNode);
+        // a few drifting stardust motes that gather into the heading, then fade
+        for (let i = 0; i < 12; i += 1) {
+          const mote = document.createElement('span');
+          mote.className = 'sd-mote';
+          mote.setAttribute('aria-hidden', 'true');
+          mote.style.setProperty('--x', `${rand(5, 95).toFixed(1)}%`);
+          mote.style.setProperty('--y', `${rand(10, 90).toFixed(1)}%`);
+          mote.style.setProperty('--dx', `${rand(-90, 90).toFixed(1)}px`);
+          mote.style.setProperty('--dy', `${rand(-60, 60).toFixed(1)}px`);
+          mote.style.setProperty('--d', `${rand(0, 0.35).toFixed(3)}s`);
+          heading.appendChild(mote);
+        }
+        heading.classList.add('sd-heading');
+      };
+
+      const headings = Array.from(
+        document.querySelectorAll<HTMLElement>('main .section-heading h2, main .content-band h2')
+      );
+      headings.forEach(splitHeading);
+
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('.experience-row, .education-row'));
+      rows.forEach((row) => {
+        row.classList.add('sd-rise');
+        const siblings = Array.from(row.parentElement?.children || []);
+        row.style.setProperty('--d', `${Math.min(siblings.indexOf(row), 5) * 0.06}s`);
+      });
+
+      const motionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            motionObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.35, rootMargin: '0px 0px -8% 0px' }
+      );
+      [...headings, ...rows].forEach((el) => motionObserver.observe(el));
+    }
   </script>
 </Base>
