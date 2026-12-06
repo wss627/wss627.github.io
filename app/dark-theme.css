@@ -602,22 +602,29 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   }
   .has-mobile-stardust .sd-rise.is-in { opacity: 1; transform: none; }
 
-  /* Contact: more room under "it matter." and a gentle call-to-action on the email */
+  /* Contact: more room under "it matter." and a gentle call-to-action on the email
+     (keep overflow: visible so the leading pulse dot's circular glow is never clipped) */
   .contact .contact-hero-row { row-gap: 34px; }
-  .contact .contact-email { position: relative; overflow: hidden; }
-  .contact .contact-email::before {
+  .contact .contact-email { position: relative; overflow: visible; }
+  .contact .contact-email::after {
     content: "";
     position: absolute;
-    inset: 0 auto 0 -40%;
-    width: 40%;
-    background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent-bright) 26%, transparent), transparent);
-    animation: contact-email-shimmer 3.6s ease-in-out infinite;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent-bright) 50%, transparent 100%) no-repeat;
+    background-size: 42% 100%;
+    background-position: -60% 0;
+    animation: contact-email-shimmer 3.2s ease-in-out infinite;
     pointer-events: none;
   }
   .contact .contact-email .arrow { animation: contact-email-nudge 1.8s ease-in-out infinite; }
   @keyframes contact-email-shimmer {
-    0%, 55% { left: -40%; }
-    85%, 100% { left: 110%; }
+    0%, 45% { background-position: -60% 0; opacity: 0; }
+    55% { opacity: 1; }
+    85% { background-position: 160% 0; opacity: 1; }
+    100% { background-position: 160% 0; opacity: 0; }
   }
   @keyframes contact-email-nudge {
     0%, 60%, 100% { transform: translate(0, 0); }
@@ -625,6 +632,6 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   }
 }
 @media (max-width: 600px) and (prefers-reduced-motion: reduce) {
-  .contact .contact-email::before,
+  .contact .contact-email::after,
   .contact .contact-email .arrow { animation: none; }
 }
