@@ -471,18 +471,75 @@ export function createGlassIcons(isMobile) {
     .map(([a, b]) => [itemById.get(a), itemById.get(b)])
     .filter(([a, b]) => a && b);
 
-  // Dynamic constellation lines connecting the floating 3D stars
+  // Dynamic constellation lines with flowing luminous electric-starlight current shader
   const linePositions = new Float32Array(activeEdges.length * 2 * 3);
-  const lineColors = new Float32Array(activeEdges.length * 2 * 3);
+  const lineT = new Float32Array(activeEdges.length * 2);
+  const lineSeeds = new Float32Array(activeEdges.length * 2);
+  const lineAlphas = new Float32Array(activeEdges.length * 2);
+  for (let e = 0; e < activeEdges.length; e++) {
+    lineT[e * 2] = 0.0;
+    lineT[e * 2 + 1] = 1.0;
+    const edgePhase = (e * 0.37) % 1.0;
+    lineSeeds[e * 2] = edgePhase;
+    lineSeeds[e * 2 + 1] = edgePhase;
+  }
+
   const lineGeo = trackGeo(new THREE.BufferGeometry());
   lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
-  lineGeo.setAttribute('color', new THREE.BufferAttribute(lineColors, 3));
+  lineGeo.setAttribute('aLineT', new THREE.BufferAttribute(lineT, 1));
+  lineGeo.setAttribute('aSeed', new THREE.BufferAttribute(lineSeeds, 1));
+  lineGeo.setAttribute('aAlpha', new THREE.BufferAttribute(lineAlphas, 1));
 
   const lineMat = trackMat(
-    new THREE.LineBasicMaterial({
-      vertexColors: true,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uGlobalOpacity: { value: 0.65 },
+        uBaseColor: { value: new THREE.Color('#7EB5F5') },
+        uPulseColor: { value: new THREE.Color('#F2F8FF') },
+      },
+      vertexShader: /* glsl */ `
+        attribute float aLineT;
+        attribute float aSeed;
+        attribute float aAlpha;
+        varying float vLineT;
+        varying float vSeed;
+        varying float vAlpha;
+        void main() {
+          vLineT = aLineT;
+          vSeed = aSeed;
+          vAlpha = aAlpha;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uGlobalOpacity;
+        uniform vec3 uBaseColor;
+        uniform vec3 uPulseColor;
+        varying float vLineT;
+        varying float vSeed;
+        varying float vAlpha;
+
+        void main() {
+          if (vAlpha <= 0.005) discard;
+          // Primary flowing electric starlight pulse gliding along each constellation line
+          float head1 = fract(uTime * 0.42 + vSeed);
+          float d1 = min(abs(vLineT - head1), 1.0 - abs(vLineT - head1));
+          float pulse1 = exp(-pow(d1 * 7.2, 2.0));
+
+          // Secondary softer trailing current in opposite direction for living cosmic flow
+          float head2 = fract(-uTime * 0.24 + vSeed * 1.7 + 0.5);
+          float d2 = min(abs(vLineT - head2), 1.0 - abs(vLineT - head2));
+          float pulse2 = exp(-pow(d2 * 5.8, 2.0)) * 0.45;
+
+          float energy = clamp(pulse1 + pulse2, 0.0, 1.0);
+          vec3 col = mix(uBaseColor, uPulseColor, energy * 0.92);
+          float alpha = (0.22 + energy * 0.78) * vAlpha * uGlobalOpacity;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
       transparent: true,
-      opacity: 0.38,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
@@ -585,7 +642,8 @@ export function createGlassIcons(isMobile) {
     const cosmosIn = smoothstep(0.30, 0.46, progress);
     starSpriteMat.opacity = clamp(0.58 * cosmosIn * solidAlpha, 0, 0.6);
     bgStarMat.opacity = clamp(0.45 * cosmosIn * solidAlpha, 0, 0.45);
-    lineMat.opacity = clamp(0.42 * solidAlpha, 0, 0.42);
+    lineMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
+    lineMat.uniforms.uGlobalOpacity.value = clamp(0.75 * solidAlpha, 0, 0.75);
     outerLineMat.opacity = clamp(0.24 * cosmosIn * solidAlpha, 0, 0.24);
 
     for (let i = 0; i < items.length; i++) {
@@ -635,20 +693,21 @@ export function createGlassIcons(isMobile) {
       group.scale.setScalar(Math.max(0.001, s));
     }
 
-    // Update live 3D constellation star-lines connecting emerged icons
+    // Update live 3D constellation star-lines with flowing electric light current
     const posArr = lineGeo.attributes.position.array;
-    const colArr = lineGeo.attributes.color.array;
+    const alphaAttrArr = lineGeo.attributes.aAlpha.array;
 
     for (let e = 0; e < activeEdges.length; e++) {
       const [a, b] = activeEdges[e];
       const linkAlpha = Math.min(a.emerge, b.emerge);
       const vIdx = e * 6;
+      const aIdx = e * 2;
 
       if (linkAlpha <= 0.02 || !a.group.visible || !b.group.visible) {
         posArr[vIdx] = posArr[vIdx + 1] = posArr[vIdx + 2] = 0;
         posArr[vIdx + 3] = posArr[vIdx + 4] = posArr[vIdx + 5] = 0;
-        colArr[vIdx] = colArr[vIdx + 1] = colArr[vIdx + 2] = 0;
-        colArr[vIdx + 3] = colArr[vIdx + 4] = colArr[vIdx + 5] = 0;
+        alphaAttrArr[aIdx] = 0;
+        alphaAttrArr[aIdx + 1] = 0;
         continue;
       }
 
@@ -660,23 +719,14 @@ export function createGlassIcons(isMobile) {
       posArr[vIdx + 4] = b.group.position.y;
       posArr[vIdx + 5] = b.group.position.z - 0.18;
 
-      // Soft starlight pulse along constellation lines (brighter if either icon is hovered)
       const isHighlighted = hoveredId === a.spec.id || hoveredId === b.spec.id;
-      const pulse = reducedMotion ? 1 : 0.78 + 0.22 * Math.sin(elapsed * 1.4 + e * 0.9);
-      const intensity = linkAlpha * pulse * (isHighlighted ? 1.4 : 0.85);
-
-      // Soft cool ice-blue starlight color (#9BC4F5 scaled by intensity)
-      colArr[vIdx] = 0.61 * intensity;
-      colArr[vIdx + 1] = 0.77 * intensity;
-      colArr[vIdx + 2] = 0.96 * intensity;
-
-      colArr[vIdx + 3] = 0.61 * intensity;
-      colArr[vIdx + 4] = 0.77 * intensity;
-      colArr[vIdx + 5] = 0.96 * intensity;
+      const intensity = linkAlpha * (isHighlighted ? 1.45 : 1.0);
+      alphaAttrArr[aIdx] = intensity;
+      alphaAttrArr[aIdx + 1] = intensity;
     }
 
     lineGeo.attributes.position.needsUpdate = true;
-    lineGeo.attributes.color.needsUpdate = true;
+    lineGeo.attributes.aAlpha.needsUpdate = true;
 
     // Update faint tapered outer cosmic rays reaching into deep space
     const oPosArr = outerLineGeo.attributes.position.array;
