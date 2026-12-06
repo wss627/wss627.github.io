@@ -232,11 +232,14 @@ html[data-theme="light"] .editorial-project-info { border-bottom: 2px solid colo
 html[data-theme="light"] .editorial-cta-media,
 html[data-theme="light"] .editorial-cta-media:hover,
 html[data-theme="light"] .editorial-cta-media:focus-visible {
-  background: var(--panel);
+  background: var(--paper);
   color: var(--ink);
 }
 html[data-theme="light"] .editorial-cta-headline em {
   color: var(--accent);
+}
+html[data-theme="light"] .editorial-cta-media .editorial-project-index {
+  background: var(--panel);
 }
 html[data-theme="light"] .youtube-back-btn { border-color: var(--line); background: var(--panel); color: var(--ink); }
 html[data-theme="light"] .youtube-back-btn:hover,
