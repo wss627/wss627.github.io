@@ -113,8 +113,8 @@ export const imageDimensions = {
   "/projects/graphic-design/mushroom-farm/packaging-mockup.jpg": { width: 1200, height: 896 },
   "/projects/graphic-design/mushroom-farm/process-01-ideas.jpg": { width: 1600, height: 883 },
   "/projects/graphic-design/mushroom-farm/process-02-logo.jpg": { width: 1600, height: 929 },
-  "/projects/illustrations/christmas-ipad.jpg": { width: 1200, height: 900 },
-  "/projects/illustrations/christmas-ipad-light.jpg": { width: 1200, height: 900 },
+  "/projects/illustrations/christmas-cards.jpg": { width: 1200, height: 900 },
+  "/projects/illustrations/christmas-cards-light.jpg": { width: 1200, height: 900 },
   "/projects/illustrations/orankid-bunny.jpg": { width: 1200, height: 900 },
   "/projects/illustrations/orankid-bunny-light.jpg": { width: 1200, height: 900 },
 };

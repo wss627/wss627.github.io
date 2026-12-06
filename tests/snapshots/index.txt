@@ -58,8 +58,8 @@ ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 H
 [a] #work
 [img] /projects/youtube/youtube-channel-wall.jpg alt=""
 [a] #work
-[img] /projects/illustrations/christmas-ipad.jpg alt=""
-[img] /projects/illustrations/christmas-ipad-light.jpg alt=""
+[img] /projects/illustrations/christmas-cards.jpg alt=""
+[img] /projects/illustrations/christmas-cards-light.jpg alt=""
 [a] #work
 [img] /projects/illustrations/orankid-bunny.jpg alt=""
 [img] /projects/illustrations/orankid-bunny-light.jpg alt=""
@@ -73,8 +73,8 @@ ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 H
 [a] #work
 [img] /projects/youtube/youtube-channel-wall.jpg alt=""
 [a] #work
-[img] /projects/illustrations/christmas-ipad.jpg alt=""
-[img] /projects/illustrations/christmas-ipad-light.jpg alt=""
+[img] /projects/illustrations/christmas-cards.jpg alt=""
+[img] /projects/illustrations/christmas-cards-light.jpg alt=""
 [a] #work
 [img] /projects/illustrations/orankid-bunny.jpg alt=""
 [img] /projects/illustrations/orankid-bunny-light.jpg alt=""
