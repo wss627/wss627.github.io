@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { mountIntroScene } from './cube-scene';
@@ -46,7 +46,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [hoveredIcon, setHoveredIcon] = useState(null);
-  const [toast, setToast] = useState('');
+  const pendingScrollYRef = useRef(null);
+  const completedRef = useRef(false);
 
   // Decide on mount whether to activate the homepage intro (respecting sessionStorage & deep links)
   useEffect(() => {
@@ -78,6 +79,31 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       setEnabled(true);
     }
   }, [isHomepage]);
+
+  // Synchronously restore exact scroll offset on the real homepage the instant the intro unmounts
+  // so there is zero visual jump and scrolling back up stays at the top of the real homepage!
+  useLayoutEffect(() => {
+    if (!enabled && pendingScrollYRef.current !== null) {
+      const targetY = pendingScrollYRef.current;
+      pendingScrollYRef.current = null;
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+    }
+  }, [enabled]);
+
+  const dismissIntroIntoHomepage = (preserveExcess = true) => {
+    if (!isHomepage || completedRef.current) return;
+    completedRef.current = true;
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    const track = trackRef.current;
+    const introSpan = track ? Math.max(0, track.offsetHeight - window.innerHeight) : 0;
+    const excessY = preserveExcess ? Math.max(0, window.scrollY - introSpan) : 0;
+    pendingScrollYRef.current = excessY;
+    setEnabled(false);
+  };
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -121,12 +147,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             const p = clamp(self.progress, 0, 1);
             controller.setProgress(p);
             setProgress(p);
-            if (isHomepage && p >= 0.98) {
-              try {
-                window.sessionStorage.setItem(SESSION_KEY, '1');
-              } catch {
-                // ignore
-              }
+            // Once fully entered the real homepage (99.5%+), unmount intro permanently for this session
+            // so scrolling back up stays cleanly at the top of the real website!
+            if (isHomepage && p >= 0.995) {
+              dismissIntroIntoHomepage(true);
             }
           },
         },
@@ -184,17 +208,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   const handleSkip = () => {
     if (isHomepage) {
-      try {
-        window.sessionStorage.setItem(SESSION_KEY, '1');
-      } catch {
-        // ignore
-      }
-      const track = trackRef.current;
-      const destY = track ? Math.max(0, track.offsetTop + track.offsetHeight - window.innerHeight) : 0;
-      window.scrollTo({
-        top: destY,
-        behavior: reducedMotion ? 'auto' : 'smooth',
-      });
+      dismissIntroIntoHomepage(false);
       return;
     }
     scrollToProgress(1);
@@ -358,12 +372,6 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           />
         </div>
       </div>
-
-      {toast && (
-        <div className="intro-click-toast" role="status" aria-live="polite">
-          {toast}
-        </div>
-      )}
     </div>
   );
 }
