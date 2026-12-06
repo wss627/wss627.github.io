@@ -99,6 +99,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       const targetY = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
       window.scrollTo({ top: targetY, behavior: 'instant' });
+      // Intro is over: hand scroll memory back to the browser so returning to the homepage via
+      // a subpage's Back button restores the visitor's previous scroll position.
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'auto';
+      }
 
       if (targetY === 0 && isHomepage && holdHeroRef.current) {
         holdHeroRef.current = false;
