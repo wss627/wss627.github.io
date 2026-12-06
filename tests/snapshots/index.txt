@@ -4,6 +4,9 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
+LUCY PORTFOLIO®Skip Intro →
+[a] #home
+Scroll to unfold
 LUCY PORTFOLIO®Creative & Digital Portfolio
 [a] #home
 WorkAboutExperienceEducationContact →

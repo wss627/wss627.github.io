@@ -42,14 +42,16 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
   const canvasRef = useRef(null);
   const triggerRef = useRef(null);
 
-  const [enabled, setEnabled] = useState(!isHomepage);
+  const [enabled, setEnabled] = useState(true);
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [hoveredIcon, setHoveredIcon] = useState(null);
   const pendingScrollYRef = useRef(null);
+  const holdHeroRef = useRef(false);
   const completedRef = useRef(false);
 
-  // Decide on mount whether to activate the homepage intro (respecting sessionStorage & deep links)
+  // Always start with the intro whenever entering the website (skip only on explicit ?intro=0,
+  // deep links like ?project=/#section, or prefers-reduced-motion).
   useEffect(() => {
     if (!isHomepage) {
       setEnabled(true);
@@ -57,6 +59,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     }
 
     const params = new URLSearchParams(window.location.search);
+    const forceHide = params.get('intro') === '0';
     const forceShow = params.get('intro') === '1' || params.has('p');
     const hasDeepLink = params.has('project') || Boolean(window.location.hash && window.location.hash !== '#home');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,30 +70,61 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       return;
     }
 
-    if (hasDeepLink || prefersReduced) {
+    if (forceHide || hasDeepLink || prefersReduced) {
       setEnabled(false);
       return;
     }
 
-    try {
-      const seen = window.sessionStorage.getItem(SESSION_KEY) === '1';
-      setEnabled(!seen);
-    } catch {
-      setEnabled(true);
+    // Ensure fresh entry / reload always begins at the very top of the intro
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
     }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setEnabled(true);
   }, [isHomepage]);
 
-  // Synchronously restore exact scroll offset on the real homepage the instant the intro unmounts
-  // so there is zero visual jump and scrolling back up stays at the top of the real homepage!
+  // Synchronously land at top ("Hi, I'm Lucy" hero) when intro finishes and hold briefly (~850ms)
+  // so residual wheel/touch momentum never overshoots past the hero greeting!
   useLayoutEffect(() => {
     if (!enabled && pendingScrollYRef.current !== null) {
       const targetY = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
       window.scrollTo({ top: targetY, behavior: 'instant' });
-    }
-  }, [enabled]);
 
-  const dismissIntroIntoHomepage = (preserveExcess = true) => {
+      if (targetY === 0 && isHomepage && holdHeroRef.current) {
+        holdHeroRef.current = false;
+        const holdMs = 850;
+        const holdUntil = performance.now() + holdMs;
+        const blockInertia = (e) => {
+          if (performance.now() < holdUntil) {
+            e.preventDefault();
+          }
+        };
+        const pinTop = () => {
+          if (performance.now() < holdUntil && window.scrollY > 0) {
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
+        };
+        window.addEventListener('wheel', blockInertia, { passive: false });
+        window.addEventListener('touchmove', blockInertia, { passive: false });
+        window.addEventListener('scroll', pinTop, { passive: true });
+        const timer = window.setTimeout(() => {
+          window.removeEventListener('wheel', blockInertia);
+          window.removeEventListener('touchmove', blockInertia);
+          window.removeEventListener('scroll', pinTop);
+        }, holdMs + 40);
+        return () => {
+          window.clearTimeout(timer);
+          window.removeEventListener('wheel', blockInertia);
+          window.removeEventListener('touchmove', blockInertia);
+          window.removeEventListener('scroll', pinTop);
+        };
+      }
+    }
+    return undefined;
+  }, [enabled, isHomepage]);
+
+  const dismissIntroIntoHomepage = (holdHero = true) => {
     if (!isHomepage || completedRef.current) return;
     completedRef.current = true;
     try {
@@ -98,10 +132,9 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     } catch {
       // ignore storage errors
     }
-    const track = trackRef.current;
-    const introSpan = track ? Math.max(0, track.offsetHeight - window.innerHeight) : 0;
-    const excessY = preserveExcess ? Math.max(0, window.scrollY - introSpan) : 0;
-    pendingScrollYRef.current = excessY;
+    // Always land cleanly on the "Hi, I'm Lucy" hero (y = 0)
+    holdHeroRef.current = holdHero;
+    pendingScrollYRef.current = 0;
     setEnabled(false);
   };
 

@@ -412,26 +412,20 @@ export function createGlassIcons(isMobile) {
     { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.54, end: 0.62, pos: [2.15, -1.32, 0.45], mobilePos: [0.92, -1.38, 0.25], rot: [0.14, -0.28, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
   ];
 
-  // Celestial constellation connections between neighboring creative stars
+  // Open, graceful celestial constellation (no spiderweb cross-triangles)
   const CONSTELLATION_PAIRS = [
     ['mouse', 'camera'],
     ['camera', 'film-roll'],
+    ['film-roll', 'clapperboard'],
     ['camera', 'lens'],
     ['lens', 'polaroid'],
     ['polaroid', 'pen-tool'],
-    ['polaroid', 'laptop'],
-    ['film-roll', 'clapperboard'],
-    ['film-roll', 'pen-tool'],
-    ['camera', 'pen-tool'],
     ['pen-tool', 'laptop'],
-    ['pen-tool', 'clapperboard'],
     ['pen-tool', 'airplane'],
-    ['clapperboard', 'camcorder'],
-    ['camcorder', 'passport'],
-    ['camcorder', 'airplane'],
     ['airplane', 'globe'],
-    ['passport', 'globe'],
-    ['laptop', 'globe'],
+    ['airplane', 'camcorder'],
+    ['camcorder', 'clapperboard'],
+    ['camcorder', 'passport'],
   ];
 
   const items = [];
@@ -548,20 +542,8 @@ export function createGlassIcons(isMobile) {
   constellationLines.frustumCulled = false;
   root.add(constellationLines);
 
-  // Faint outer cosmic rays extending from perimeter icons toward distant off-center stars
-  // (vertex colors taper from soft starlight near the icon -> whisper-faint mist in deep space)
-  const OUTER_COSMIC_RAYS = [
-    { from: 'mouse', to: [-5.8, 2.6, -1.8] },
-    { from: 'camera', to: [-5.6, 1.4, -1.5] },
-    { from: 'film-roll', to: [-2.8, 3.7, -1.9] },
-    { from: 'clapperboard', to: [2.6, 3.8, -1.8] },
-    { from: 'camcorder', to: [5.7, 2.3, -1.6] },
-    { from: 'passport', to: [5.9, -0.9, -1.7] },
-    { from: 'globe', to: [4.6, -3.1, -1.5] },
-    { from: 'polaroid', to: [-4.7, -3.0, -1.6] },
-    { from: 'lens', to: [-5.7, -1.2, -1.7] },
-    { from: 'laptop', to: [-0.8, -3.7, -1.6] },
-  ];
+  // Removed radial edge-shooting outer rays to avoid spiderweb visual clutter
+  const OUTER_COSMIC_RAYS = [];
   const activeOuterRays = OUTER_COSMIC_RAYS
     .map((r) => ({ from: itemById.get(r.from), to: r.to }))
     .filter((r) => Boolean(r.from));
