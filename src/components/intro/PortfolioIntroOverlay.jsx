@@ -98,6 +98,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     if (!enabled && pendingScrollYRef.current !== null) {
       const targetY = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
+      // Unpin .page-shell back into normal document flow BEFORE resetting scrollY so iOS Safari
+      // lands cleanly at y = 0 ("Hi, I'm Lucy") instead of shifting after layout changes.
+      const root = document.documentElement;
+      if (root.dataset.intro === 'play') root.dataset.intro = 'done';
+      root.style.removeProperty('--intro-page-reveal');
       window.scrollTo({ top: targetY, behavior: 'instant' });
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
       // a subpage's Back button restores the visitor's previous scroll position.
@@ -177,7 +182,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         setProgress(visualP);
-        if (isHomepage && !lockPreset && visualP >= 0.994 && latestScrollP >= 0.99) {
+        if (isHomepage && !lockPreset && visualP >= 0.968 && latestScrollP >= 0.96) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -199,7 +204,12 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (lockPreset) return;
-            const p = clamp(self.progress, 0, 1);
+            const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const rawP = clamp(window.scrollY / maxDocScroll, 0, 1);
+            // On iOS Safari, collapsing/expanding toolbars can leave ScrollTrigger's cached end
+            // slightly above the physical scroll bottom; blend in rawP near the end so mobile
+            // always completes cleanly into the "Hi, I'm Lucy" hero.
+            const p = clamp(rawP > 0.9 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
             latestScrollP = p;
             controller.setProgress(p);
           },
@@ -236,7 +246,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.86, 0.985, progress);
+  const pageReveal = smoothstep(0.84, 0.965, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
@@ -282,10 +292,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     scrollToProgress(0);
   };
 
-  // Longer unhurried cosmic stardust glide before unveiling the real homepage (88% -> 98.5%)
+  // Longer unhurried cosmic stardust glide before unveiling the real homepage (84% -> 96.5%)
   const stage1Opacity = 1 - smoothstep(0.11, 0.18, progress);
-  const backdropOpacity = isHomepage ? 1 - smoothstep(0.88, 0.985, progress) : 1;
-  const stageOpacity = isHomepage ? 1 - smoothstep(0.972, 0.996, progress) : 1;
+  const backdropOpacity = isHomepage ? 1 - smoothstep(0.84, 0.965, progress) : 1;
+  const stageOpacity = isHomepage ? 1 - smoothstep(0.945, 0.972, progress) : 1;
   const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.93, 0.988, progress);
   const demoRevealTranslate = (1 - demoRevealOpacity) * 20;
   const stageMeta = getStageMeta(progress);
