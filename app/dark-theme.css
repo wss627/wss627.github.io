@@ -611,3 +611,22 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   .youtube-card-media > span,
   .youtube-project-cover > span { display: none; }
 }
+
+/* Education ("Learning in motion."): extend top and bottom boundary lines edge-to-edge */
+.section.education,
+.section.skills {
+  position: relative;
+  border-top: 0;
+}
+.section.education::before,
+.section.skills::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 1px;
+  transform: translateX(-50%);
+  background: var(--line);
+  pointer-events: none;
+}
