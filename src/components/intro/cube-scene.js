@@ -173,7 +173,7 @@ export function mountIntroScene(
   };
   const onPointerMoveDrag = (e) => {
     if (!isDragging) return;
-    dragRotY += (e.clientX - lastDragX) * 0.008;
+    dragRotY = clamp(dragRotY + (e.clientX - lastDragX) * 0.007, -0.52, 0.52);
     lastDragX = e.clientX;
   };
   const onPointerUp = () => {
@@ -229,17 +229,17 @@ export function mountIntroScene(
     // --- Stage 1 & 2: Smoked Quartz Cube & Direct Dissolution ---
     const { bloom, surfaceDissolve, baseY } = sculpture.update(p, elapsed, reducedMotion);
 
+    // Keep rotation centered on the 3/4 two-face showcase (-0.72 rad) and strictly bounded
+    // to [-1.32, -0.18] so the front "LUCY WANG" face and right silhouette face always stay in view!
     const idleWeight = (1 - bloom) * (reducedMotion ? 0 : 1);
-    const idleRotY = (-0.42 + Math.sin(elapsed * 0.48) * 0.14) * idleWeight;
+    const idleRotY = -0.72 + Math.sin(elapsed * 0.48) * 0.08 * idleWeight;
     const floatTiltX = Math.cos(elapsed * 1.25) * 0.045 * idleWeight;
-    const bloomRotY = -0.34 * bloom + (reducedMotion ? 0 : Math.sin(elapsed * 0.25) * 0.08 * bloom);
-    // Wider horizontal cursor-driven Y-rotation so moving the mouse left/right smoothly turns
-    // the cube to showcase both the front title face and the right-side silhouette medallion
-    const parallaxY = isMobile || reducedMotion ? 0 : -smoothPtrX * 1.15 * (1 - surfaceDissolve);
-    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.3 * (1 - surfaceDissolve);
+    const parallaxY = isMobile || reducedMotion ? 0 : -smoothPtrX * 0.52 * (1 - surfaceDissolve);
+    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.24 * (1 - surfaceDissolve);
 
-    sculpture.root.rotation.y = idleRotY + bloomRotY + dragRotY * (1 - surfaceDissolve) + parallaxY;
-    sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.34, bloom) + floatTiltX + parallaxX;
+    const targetRotY = idleRotY + dragRotY * (1 - surfaceDissolve) + parallaxY;
+    sculpture.root.rotation.y = clamp(targetRotY, -1.32, -0.18);
+    sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.32, bloom) + floatTiltX + parallaxX;
 
     if (!isMobile && !reducedMotion) {
       sculpture.root.position.x = smoothPtrX * 0.22 * (1 - surfaceDissolve);
