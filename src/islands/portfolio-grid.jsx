@@ -537,7 +537,8 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             </article>
           );
         })}
-        {visibleProjects.length > 0 && activeCategory !== "youtube" && activeCategory !== "brand-collaborations" && (() => {
+        {/* "Have a project in mind?" CTA card appears only in the All Projects tab */}
+        {visibleProjects.length > 0 && activeCategory === "all" && (() => {
           const desktopSpan = (3 - (visibleProjects.length % 3)) % 3;
           const mobileSpan = (2 - (visibleProjects.length % 2)) % 2;
           if (desktopSpan === 0 && mobileSpan === 0) return null;
