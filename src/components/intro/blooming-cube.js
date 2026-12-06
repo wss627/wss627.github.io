@@ -466,53 +466,73 @@ export function createBloomingGlassSculpture(isMobile) {
       void main() {
         float hC = texture2D(uMap, vUv).r;
 
-        // Multi-tap height gradient for smooth, outward-embossed glass-relief bevels
-        vec2 step1 = uTexel * 2.0;
-        vec2 step2 = uTexel * 4.5;
-        float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).r * 0.38;
-        float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).r * 0.38;
-        float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv - vec2(0.0, step2.y)).r * 0.38;
-        float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv + vec2(0.0, step2.y)).r * 0.38;
+        // 3-scale height gradient for a deep, deeply-extruded transparent crystal glass relief
+        vec2 s1 = uTexel * 2.2;
+        vec2 s2 = uTexel * 6.0;
+        vec2 s3 = uTexel * 12.5;
+        float hL =
+          texture2D(uMap, vUv - vec2(s1.x, 0.0)).r * 0.45 +
+          texture2D(uMap, vUv - vec2(s2.x, 0.0)).r * 0.35 +
+          texture2D(uMap, vUv - vec2(s3.x, 0.0)).r * 0.20;
+        float hR =
+          texture2D(uMap, vUv + vec2(s1.x, 0.0)).r * 0.45 +
+          texture2D(uMap, vUv + vec2(s2.x, 0.0)).r * 0.35 +
+          texture2D(uMap, vUv + vec2(s3.x, 0.0)).r * 0.20;
+        float hD =
+          texture2D(uMap, vUv - vec2(0.0, s1.y)).r * 0.45 +
+          texture2D(uMap, vUv - vec2(0.0, s2.y)).r * 0.35 +
+          texture2D(uMap, vUv - vec2(0.0, s3.y)).r * 0.20;
+        float hU =
+          texture2D(uMap, vUv + vec2(0.0, s1.y)).r * 0.45 +
+          texture2D(uMap, vUv + vec2(0.0, s2.y)).r * 0.35 +
+          texture2D(uMap, vUv + vec2(0.0, s3.y)).r * 0.20;
 
-        // Outward-raised relief normal: upper-left faces the key light, lower-right casts shadow outward
+        // Outward-extruded crystal normal: upper-left catches bright specular light, lower-right casts deep shadow
         float gx = hL - hR;
         float gy = hD - hU;
+        float edgeMag = clamp(length(vec2(gx, gy)) * 1.9, 0.0, 1.0);
         vec2 lightDir2D = normalize(vec2(-0.65, 0.76));
-        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.1, -1.0, 1.0);
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.6, -1.0, 1.0);
 
-        float raisedMask = smoothstep(0.08, 0.75, hC);
+        float raisedMask = smoothstep(0.08, 0.72, hC);
         float outsideMask = 1.0 - raisedMask;
 
-        // Crisp specular highlight ONLY on the raised outward bevel facing the light
-        float highlight = max(bevel, 0.0) * smoothstep(0.05, 0.55, hC);
+        // Intense glossy crystal highlight along the raised upper-left bevel
+        float highlight = pow(max(bevel, 0.0), 0.85) * smoothstep(0.04, 0.52, hC);
+        // Subtle secondary glass refraction rim so every hair/face contour stays legible even perpendicular to light
+        float refractRim = edgeMag * (0.28 + 0.22 * raisedMask);
 
-        // Soft ambient drop shadow cast onto the glass surface toward bottom-right (away from lightDir2D)
-        vec2 shadowOff1 = lightDir2D * (uTexel * 6.5);
-        vec2 shadowOff2 = lightDir2D * (uTexel * 13.0);
+        // Deep outward cast drop shadow thrown onto the Smoked Quartz cube toward bottom-right
+        vec2 shOff1 = lightDir2D * (uTexel * 7.5);
+        vec2 shOff2 = lightDir2D * (uTexel * 15.0);
+        vec2 shOff3 = lightDir2D * (uTexel * 22.0);
         float castShadow = (
-          texture2D(uMap, vUv + shadowOff1).r * 0.65 +
-          texture2D(uMap, vUv + shadowOff2).r * 0.35
+          texture2D(uMap, vUv + shOff1).r * 0.50 +
+          texture2D(uMap, vUv + shOff2).r * 0.32 +
+          texture2D(uMap, vUv + shOff3).r * 0.18
         ) * outsideMask;
-        float bevelShadow = max(-bevel, 0.0) * (0.35 + 0.65 * outsideMask);
-        float shadow = clamp(castShadow * 0.58 + bevelShadow * 0.42, 0.0, 1.0);
+        float bevelShadow = max(-bevel, 0.0) * (0.28 + 0.72 * outsideMask);
+        float shadow = clamp(castShadow * 0.72 + bevelShadow * 0.52, 0.0, 1.0);
 
-        // Subtle grazing-angle sheen + gentle convex dome shading so the relief pops OUTWARD
+        // Grazing-angle glass sheen as the user rotates the cube
         float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
-        float sheen = 0.85 + 0.35 * pow(1.0 - ndotv, 1.4);
-        float domeGrad = 0.92 + 0.14 * clamp(dot(vUv - vec2(0.5), lightDir2D) * 2.0, -1.0, 1.0);
+        float sheen = 0.9 + 0.42 * pow(1.0 - ndotv, 1.35);
 
-        vec3 baseCol = vec3(0.84, 0.91, 0.99) * domeGrad;
-        vec3 hiCol = vec3(0.99, 1.0, 1.0);
-        vec3 shCol = vec3(0.03, 0.06, 0.12);
+        // Nearly 100% transparent body (whisper-thin 0.06 glass sheen) so the relief reads as pure molded crystal
+        vec3 glassTint = vec3(0.82, 0.91, 1.0);
+        vec3 hiCol = vec3(1.0, 1.0, 1.0);
+        vec3 shCol = vec3(0.015, 0.035, 0.085);
 
-        float bodyAlpha = raisedMask * 0.32;
-        float hiAlpha = highlight * 0.68 * sheen;
-        float shAlpha = shadow * 0.52;
+        float bodyAlpha = raisedMask * 0.065;
+        float rimAlpha = refractRim * 0.26 * sheen;
+        float hiAlpha = highlight * 0.88 * sheen;
+        float shAlpha = shadow * 0.68;
 
-        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.92) * uOpacity;
+        float weightSum = bodyAlpha + rimAlpha + hiAlpha + shAlpha;
+        float totalAlpha = clamp(weightSum, 0.0, 0.94) * uOpacity;
         if (totalAlpha <= 0.004) discard;
 
-        vec3 col = (baseCol * bodyAlpha + hiCol * hiAlpha + shCol * shAlpha) / max(bodyAlpha + hiAlpha + shAlpha, 0.001);
+        vec3 col = (glassTint * (bodyAlpha + rimAlpha) + hiCol * hiAlpha + shCol * shAlpha) / max(weightSum, 0.001);
         gl_FragColor = vec4(col, totalAlpha);
       }
     `,
