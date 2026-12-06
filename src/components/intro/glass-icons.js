@@ -456,6 +456,43 @@ export function createGlassIcons(isMobile) {
   constellationLines.frustumCulled = false;
   root.add(constellationLines);
 
+  // Faint outer cosmic rays extending from perimeter icons toward distant off-center stars
+  // (vertex colors taper from soft starlight near the icon -> whisper-faint mist in deep space)
+  const OUTER_COSMIC_RAYS = [
+    { from: 'mouse', to: [-5.8, 2.6, -1.8] },
+    { from: 'camera', to: [-5.6, 1.4, -1.5] },
+    { from: 'film-roll', to: [-2.8, 3.7, -1.9] },
+    { from: 'clapperboard', to: [2.6, 3.8, -1.8] },
+    { from: 'camcorder', to: [5.7, 2.3, -1.6] },
+    { from: 'passport', to: [5.9, -0.9, -1.7] },
+    { from: 'globe', to: [4.6, -3.1, -1.5] },
+    { from: 'polaroid', to: [-4.7, -3.0, -1.6] },
+    { from: 'lens', to: [-5.7, -1.2, -1.7] },
+    { from: 'laptop', to: [-0.8, -3.7, -1.6] },
+  ];
+  const activeOuterRays = OUTER_COSMIC_RAYS
+    .map((r) => ({ from: itemById.get(r.from), to: r.to }))
+    .filter((r) => Boolean(r.from));
+
+  const outerPositions = new Float32Array(activeOuterRays.length * 2 * 3);
+  const outerColors = new Float32Array(activeOuterRays.length * 2 * 3);
+  const outerLineGeo = trackGeo(new THREE.BufferGeometry());
+  outerLineGeo.setAttribute('position', new THREE.BufferAttribute(outerPositions, 3));
+  outerLineGeo.setAttribute('color', new THREE.BufferAttribute(outerColors, 3));
+
+  const outerLineMat = trackMat(
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  const outerCosmicLines = new THREE.LineSegments(outerLineGeo, outerLineMat);
+  outerCosmicLines.frustumCulled = false;
+  root.add(outerCosmicLines);
+
   // Ultra-fine ambient deep-space stardust behind the constellation
   const starCount = isMobile ? 90 : 210;
   const bgStarPos = new Float32Array(starCount * 3);
@@ -514,6 +551,7 @@ export function createGlassIcons(isMobile) {
     starSpriteMat.opacity = clamp(0.58 * cosmosIn * solidAlpha, 0, 0.6);
     bgStarMat.opacity = clamp(0.45 * cosmosIn * solidAlpha, 0, 0.45);
     lineMat.opacity = clamp(0.42 * solidAlpha, 0, 0.42);
+    outerLineMat.opacity = clamp(0.24 * cosmosIn * solidAlpha, 0, 0.24);
 
     for (let i = 0; i < items.length; i++) {
       const entry = items[i];
@@ -604,6 +642,46 @@ export function createGlassIcons(isMobile) {
 
     lineGeo.attributes.position.needsUpdate = true;
     lineGeo.attributes.color.needsUpdate = true;
+
+    // Update faint tapered outer cosmic rays reaching into deep space
+    const oPosArr = outerLineGeo.attributes.position.array;
+    const oColArr = outerLineGeo.attributes.color.array;
+    for (let r = 0; r < activeOuterRays.length; r++) {
+      const { from, to } = activeOuterRays[r];
+      const vIdx = r * 6;
+      const a = from.emerge;
+
+      if (a <= 0.02 || !from.group.visible) {
+        oPosArr[vIdx] = oPosArr[vIdx + 1] = oPosArr[vIdx + 2] = 0;
+        oPosArr[vIdx + 3] = oPosArr[vIdx + 4] = oPosArr[vIdx + 5] = 0;
+        oColArr[vIdx] = oColArr[vIdx + 1] = oColArr[vIdx + 2] = 0;
+        oColArr[vIdx + 3] = oColArr[vIdx + 4] = oColArr[vIdx + 5] = 0;
+        continue;
+      }
+
+      const scaleX = isMobile ? 0.48 : 1.0;
+      oPosArr[vIdx] = from.group.position.x;
+      oPosArr[vIdx + 1] = from.group.position.y;
+      oPosArr[vIdx + 2] = from.group.position.z - 0.2;
+
+      oPosArr[vIdx + 3] = to[0] * scaleX;
+      oPosArr[vIdx + 4] = to[1];
+      oPosArr[vIdx + 5] = to[2];
+
+      const pulse = reducedMotion ? 1 : 0.8 + 0.2 * Math.sin(elapsed * 1.1 + r * 1.3);
+      const nearIntensity = a * pulse * 0.65;
+      const farIntensity = a * pulse * 0.04; // fades smoothly into deep space
+
+      oColArr[vIdx] = 0.56 * nearIntensity;
+      oColArr[vIdx + 1] = 0.72 * nearIntensity;
+      oColArr[vIdx + 2] = 0.94 * nearIntensity;
+
+      oColArr[vIdx + 3] = 0.56 * farIntensity;
+      oColArr[vIdx + 4] = 0.72 * farIntensity;
+      oColArr[vIdx + 5] = 0.94 * farIntensity;
+    }
+    outerLineGeo.attributes.position.needsUpdate = true;
+    outerLineGeo.attributes.color.needsUpdate = true;
   }
 
   return {
