@@ -497,3 +497,8 @@
     max-width: 110px;
   }
 }
+
+/* Same-tab reloads skip the intro: hide the overlay pre-hydration so it never flashes */
+html[data-intro="skip"] .intro-demo-root.is-homepage-overlay {
+  display: none !important;
+}

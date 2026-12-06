@@ -50,8 +50,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
   const holdHeroRef = useRef(false);
   const completedRef = useRef(false);
 
-  // Always start with the intro whenever entering the website (skip only on explicit ?intro=0,
-  // deep links like ?project=/#section, or prefers-reduced-motion).
+  // Play the intro once per browser tab session: reloading the same tab lands straight on the
+  // homepage; a new tab/window (fresh sessionStorage) plays it again. The decision is made
+  // pre-paint by the Base.astro bootstrap (html[data-intro]) so reloads never flash the intro.
+  // Also skipped on explicit ?intro=0, deep links like ?project=/#section, or prefers-reduced-motion.
   useEffect(() => {
     if (!isHomepage) {
       setEnabled(true);
@@ -70,7 +72,14 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       return;
     }
 
-    if (forceHide || hasDeepLink || prefersReduced) {
+    let seenThisSession = document.documentElement.dataset.intro === 'skip';
+    try {
+      seenThisSession = seenThisSession || window.sessionStorage.getItem(SESSION_KEY) === '1';
+    } catch {
+      // ignore storage errors
+    }
+
+    if (forceHide || hasDeepLink || prefersReduced || seenThisSession) {
       setEnabled(false);
       return;
     }
