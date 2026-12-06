@@ -399,8 +399,9 @@ const base = import.meta.env.BASE_URL;
         heading.classList.add('sd-heading');
       };
 
+      // Exclude Selected Works (.work) — only animate the remaining section headings
       const headings = Array.from(
-        document.querySelectorAll<HTMLElement>('main .section-heading h2, main .content-band h2')
+        document.querySelectorAll<HTMLElement>('main .section:not(.work) .section-heading h2, main .content-band h2')
       );
       headings.forEach(splitHeading);
 

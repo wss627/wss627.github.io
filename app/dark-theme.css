@@ -552,61 +552,55 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 
 /* ── Mobile scroll motion (echoes the intro's stardust shatter) ───────────────────────── */
 @media (max-width: 600px) {
-  /* Section headings: letters drift in as glowing dust and reassemble */
+  /* Section headings: crisp shattered starlight fragments reassemble (no blur or hazy glow) */
   .has-mobile-stardust .sd-heading { position: relative; }
   .has-mobile-stardust .sd-word { display: inline-block; white-space: nowrap; }
   .has-mobile-stardust .sd-char {
     display: inline-block;
     opacity: 0;
-    filter: blur(7px);
-    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r)) scale(.35);
-    text-shadow: 0 0 14px color-mix(in srgb, var(--accent-bright) 85%, transparent);
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--r)) scale(.28);
     transition:
-      transform 1.05s cubic-bezier(.16, .84, .24, 1) var(--d),
-      opacity .55s ease var(--d),
-      filter .9s ease var(--d),
-      text-shadow 1.2s ease calc(var(--d) + .55s);
-    will-change: transform, opacity, filter;
+      transform 1s cubic-bezier(.16, .84, .24, 1) var(--d),
+      opacity .45s ease var(--d);
+    will-change: transform, opacity;
   }
   .has-mobile-stardust .sd-heading.is-in .sd-char {
     opacity: 1;
-    filter: blur(0);
     transform: none;
-    text-shadow: 0 0 0 transparent;
   }
   .has-mobile-stardust .sd-mote {
     position: absolute;
     left: var(--x);
     top: var(--y);
-    width: 3px;
-    height: 3px;
+    width: 2px;
+    height: 2px;
     border-radius: 50%;
     background: #EAF4FF;
-    box-shadow: 0 0 8px 2px color-mix(in srgb, var(--accent-bright) 80%, transparent);
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(var(--dx), var(--dy), 0) scale(1.4);
+    transform: translate3d(var(--dx), var(--dy), 0) scale(1.2);
+  }
+  html[data-theme="light"] .has-mobile-stardust .sd-mote {
+    background: var(--accent-bright);
   }
   .has-mobile-stardust .sd-heading.is-in .sd-mote {
-    animation: sd-mote-gather 1.3s cubic-bezier(.22, 1, .36, 1) var(--d) both;
+    animation: sd-mote-gather 1.15s cubic-bezier(.22, 1, .36, 1) var(--d) both;
   }
   @keyframes sd-mote-gather {
-    0% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(1.4); }
-    25% { opacity: 1; }
+    0% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(1.2); }
+    25% { opacity: .95; }
     100% { opacity: 0; transform: translate3d(0, 0, 0) scale(.2); }
   }
 
-  /* Experience & education rows drift in as they scroll into view */
+  /* Experience & education rows drift in crisply as they scroll into view */
   .has-mobile-stardust .sd-rise {
     opacity: 0;
     transform: translate3d(-18px, 16px, 0);
-    filter: blur(3px);
     transition:
-      opacity .7s ease var(--d),
-      transform .85s cubic-bezier(.22, 1, .36, 1) var(--d),
-      filter .7s ease var(--d);
+      opacity .65s ease var(--d),
+      transform .8s cubic-bezier(.22, 1, .36, 1) var(--d);
   }
-  .has-mobile-stardust .sd-rise.is-in { opacity: 1; transform: none; filter: none; }
+  .has-mobile-stardust .sd-rise.is-in { opacity: 1; transform: none; }
 
   /* Contact: more room under "it matter." and a gentle call-to-action on the email */
   .contact .contact-hero-row { row-gap: 34px; }
