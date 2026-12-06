@@ -426,12 +426,19 @@
 .editorial-project-grid { grid-auto-rows: auto; }
 .editorial-project, .editorial-project:nth-child(even), .editorial-project:nth-child(3n) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   align-content: start;
   width: 100%;
   max-width: none;
+  min-width: 0;
   min-height: 0;
   margin: 0;
+}
+.editorial-project-info,
+.editorial-project-aside {
+  min-width: 0;
+  max-width: 100%;
 }
 .editorial-project-media,
 .editorial-project.ratio-landscape .editorial-project-media,
@@ -1865,14 +1872,21 @@ button.editorial-project-media {
   text-transform: none;
 }
 
-/* Keep "Lucy Heading to The World" on a single line in the project card */
-.editorial-project[data-slug="lucy-heading-to-the-world"] .editorial-project-info h3 {
-  display: block;
-  white-space: nowrap;
-  font-size: clamp(13px, 1.24vw, 17.5px);
+/* Keep "Lucy Heading to The World" on a single line only on wide desktop cards; allow wrapping on tablet/mobile so it never overflows the 2-column grid */
+@media (min-width: 851px) {
+  .editorial-project[data-slug="lucy-heading-to-the-world"] .editorial-project-info h3 {
+    display: block;
+    white-space: nowrap;
+    font-size: clamp(13px, 1.24vw, 17.5px);
+  }
+  .editorial-project[data-slug="lucy-heading-to-the-world"] .editorial-project-aside {
+    max-width: 38%;
+  }
 }
-.editorial-project[data-slug="lucy-heading-to-the-world"] .editorial-project-aside {
-  max-width: 38%;
+@media (max-width: 850px) {
+  .editorial-project {
+    overflow: hidden;
+  }
 }
 
 /* Silky scroll-settle & idle-sweep transitions (exponential ease-out) */
