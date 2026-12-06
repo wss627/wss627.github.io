@@ -229,6 +229,20 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     };
   }, [enabled, isHomepage]);
 
+  // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
+  // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
+  const pageReveal = smoothstep(0.86, 0.985, progress);
+  useEffect(() => {
+    if (!isHomepage) return;
+    const root = document.documentElement;
+    if (!enabled) {
+      if (root.dataset.intro === 'play') root.dataset.intro = 'done';
+      root.style.removeProperty('--intro-page-reveal');
+      return;
+    }
+    root.style.setProperty('--intro-page-reveal', pageReveal.toFixed(4));
+  }, [enabled, isHomepage, pageReveal]);
+
   if (!enabled) return null;
 
   const scrollToProgress = (targetP) => {
@@ -282,8 +296,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       <header
         className="intro-topbar"
         style={{
-          opacity: isHomepage ? stageOpacity : 1,
-          visibility: isHomepage && stageOpacity < 0.02 ? 'hidden' : 'visible',
+          opacity: isHomepage ? Math.min(stageOpacity, 1 - smoothstep(0.86, 0.94, progress)) : 1,
+          visibility: isHomepage && Math.min(stageOpacity, 1 - smoothstep(0.86, 0.94, progress)) < 0.02 ? 'hidden' : 'visible',
         }}
       >
         <a
