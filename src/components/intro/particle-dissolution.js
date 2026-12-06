@@ -99,16 +99,24 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         localNorm.z * 0.7 + (rand() - 0.5) * 1.4
       );
 
+      const isTwinkleStar = !isCube && rand() < 0.08;
+
       samples.push({
         mesh,
         isCube,
+        isTwinkleStar,
         localPos,
         driftDir,
         phase: rand(),
         turbulenceSeed: rand() * Math.PI * 2,
-        // Ultra-fine sand-grain particle sizes (powdery luminous stardust!)
-        size: isCube ? 0.42 + rand() * 0.85 : 0.36 + rand() * 0.78,
-        colorMix: rand(),
+        twinkleSpeed: 3.2 + rand() * 4.4,
+        // Powdery fine sand grains + ~8% bright twinkling star glints
+        size: isTwinkleStar
+          ? 1.5 + rand() * 1.4
+          : isCube
+          ? 0.42 + rand() * 0.85
+          : 0.36 + rand() * 0.78,
+        colorMix: isTwinkleStar ? rand() * 0.25 : rand(),
       });
     }
   }
@@ -140,6 +148,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
   const alphas = new Float32Array(count);
+  const sparkles = new Float32Array(count);
   const colors = new Float32Array(count * 3);
 
   const cWhite = new THREE.Color('#F2F7FF');
@@ -151,6 +160,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     const s = samples[i];
     sizes[i] = s.size;
     alphas[i] = 0;
+    sparkles[i] = s.isTwinkleStar ? 1.0 : 0.0;
 
     if (s.colorMix < 0.45) {
       tmpColor.lerpColors(cWhite, cIce, s.colorMix / 0.45);
@@ -166,6 +176,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
   geometry.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
+  geometry.setAttribute('aSparkle', new THREE.BufferAttribute(sparkles, 1));
   geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
 
   const material = new THREE.ShaderMaterial({
@@ -175,13 +186,16 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     vertexShader: /* glsl */ `
       attribute float aSize;
       attribute float aAlpha;
+      attribute float aSparkle;
       attribute vec3 aColor;
       uniform float uPixelRatio;
       varying float vAlpha;
+      varying float vSparkle;
       varying vec3 vColor;
 
       void main() {
         vAlpha = aAlpha;
+        vSparkle = aSparkle;
         vColor = aColor;
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mvPosition;
@@ -191,6 +205,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     `,
     fragmentShader: /* glsl */ `
       varying float vAlpha;
+      varying float vSparkle;
       varying vec3 vColor;
 
       void main() {
@@ -198,9 +213,19 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         vec2 c = gl_PointCoord - vec2(0.5);
         float d = length(c);
         if (d > 0.5) discard;
+
         float core = smoothstep(0.5, 0.06, d);
-        float alpha = pow(core, 1.65) * vAlpha;
-        gl_FragColor = vec4(vColor, alpha);
+        float shape = pow(core, 1.65);
+
+        // Crisp 4-point celestial star glint for twinkling accent stars
+        if (vSparkle > 0.5) {
+          float crossH = exp(-abs(c.y) * 18.0) * smoothstep(0.5, 0.0, abs(c.x));
+          float crossV = exp(-abs(c.x) * 18.0) * smoothstep(0.5, 0.0, abs(c.y));
+          float pinpoint = smoothstep(0.24, 0.0, d);
+          shape = clamp(pinpoint * 1.15 + (crossH + crossV) * 0.72, 0.0, 1.0);
+        }
+
+        gl_FragColor = vec4(vColor, shape * vAlpha);
       }
     `,
     transparent: true,
@@ -288,8 +313,13 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.65 + turbY + streamY;
         posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.35 + turbZ + streamZ;
 
-        const shimmer = reducedMotion ? 1.0 : 0.74 + 0.26 * Math.sin(elapsed * 2.2 + s.turbulenceSeed);
-        alphaArr[i] = clamp(ignite * iconFadeOut * shimmer * 0.9, 0, 0.94);
+        const shimmer = reducedMotion
+          ? 1.0
+          : s.isTwinkleStar
+          ? 0.22 + 0.78 * Math.pow(0.5 + 0.5 * Math.sin(elapsed * s.twinkleSpeed + s.turbulenceSeed), 3.0)
+          : 0.74 + 0.26 * Math.sin(elapsed * 2.2 + s.turbulenceSeed);
+        const maxPeak = s.isTwinkleStar ? 1.0 : 0.88;
+        alphaArr[i] = clamp(ignite * iconFadeOut * shimmer * maxPeak, 0, 1.0);
       }
     }
 
