@@ -39,8 +39,13 @@ export function heroWall() {
   ];
 
   const graphicPinnedOrder = ['donut-postcard', 'cafe-humble', 'mushroom-farm', 'shiny-handmade'];
+  const wallExcludedSlugs = new Set(['retail-product-and-campaign-design', 'investor-website-redesign']);
   const graphicDesignLane = allProjects
-    .filter((project) => project.categories?.includes('graphic-design') || project.slug === 'shiny-handmade')
+    .filter(
+      (project) =>
+        !wallExcludedSlugs.has(project.slug) &&
+        (project.categories?.includes('graphic-design') || graphicPinnedOrder.includes(project.slug))
+    )
     .sort((a, b) => {
       const rankA = graphicPinnedOrder.includes(a.slug) ? graphicPinnedOrder.indexOf(a.slug) : graphicPinnedOrder.length;
       const rankB = graphicPinnedOrder.includes(b.slug) ? graphicPinnedOrder.indexOf(b.slug) : graphicPinnedOrder.length;

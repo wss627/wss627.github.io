@@ -42,12 +42,16 @@ test('heroWall: every tile has a slug, a title and a graphic or cover, and slugs
   }
 });
 
-test('heroWall lane 1: graphic-design projects plus shiny-handmade, at most 6', () => {
+test('heroWall lane 1: graphic-design & pinned branding projects (excluding metric posters), at most 6', () => {
   const [lane] = heroWall().wallColumns;
-  const eligible = projects.filter((p) => p.categories?.includes('graphic-design') || p.slug === 'shiny-handmade');
+  const excluded = new Set(['retail-product-and-campaign-design', 'investor-website-redesign']);
+  const eligible = projects.filter(
+    (p) => !excluded.has(p.slug) && (p.categories?.includes('graphic-design') || pinnedOrder.includes(p.slug))
+  );
   assert.equal(lane.length, Math.min(6, eligible.length));
   for (const tile of lane) {
-    assert.ok(tile.categories?.includes('graphic-design') || tile.slug === 'shiny-handmade', tile.slug);
+    assert.ok(!excluded.has(tile.slug), tile.slug);
+    assert.ok(tile.categories?.includes('graphic-design') || pinnedOrder.includes(tile.slug), tile.slug);
   }
 });
 
@@ -62,12 +66,12 @@ test('heroWall lane 1: pinned slugs come first in pinned order, the rest keep da
   assert.deepEqual(rest, [...rest].sort((a, b) => dataOrder.indexOf(a) - dataOrder.indexOf(b)));
 });
 
-test('heroWall lane 1: pinned branding projects without the graphic-design category are left out', () => {
+test('heroWall lane 1: cafe-humble and mushroom-farm replace the +90% and +40% metric covers', () => {
   const slugs = heroWall().wallColumns[0].map((tile) => tile.slug);
-  for (const slug of ['cafe-humble', 'mushroom-farm']) {
-    const project = projects.find((p) => p.slug === slug);
-    if (project && !project.categories?.includes('graphic-design')) assert.ok(!slugs.includes(slug), slug);
-  }
+  assert.ok(slugs.includes('cafe-humble'));
+  assert.ok(slugs.includes('mushroom-farm'));
+  assert.ok(!slugs.includes('retail-product-and-campaign-design'));
+  assert.ok(!slugs.includes('investor-website-redesign'));
 });
 
 test('heroWall lanes 1 and 2: n is renumbered 01, 02, ... by position', () => {
