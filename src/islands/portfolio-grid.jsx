@@ -340,7 +340,26 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
         categories: [activeCategory],
         media_ratio: "square",
       }));
-    return [...cmsHighlights, ...reelHighlights].map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
+    // Mobile (2-col grid) fills the 4th cell with one more collaboration from a different brand;
+    // hidden on desktop where the 3-col row is already complete.
+    const usedBrands = new Set([...cmsHighlights, ...reelHighlights].map((item) => String(item.client || item.brand || "").split("·")[0].trim()));
+    const usedUrls = new Set([...cmsUrls, ...reelHighlights.map((item) => item.url)]);
+    const mobileExtra = featuredBrandCollaborations.find(
+      (reel) => !usedUrls.has(reel.url) && !usedBrands.has(String(reel.brand || "").split("·")[0].trim())
+    );
+    const extraHighlights = mobileExtra
+      ? [{
+          ...mobileExtra,
+          client: mobileExtra.brand,
+          view_count: collabViewCounts[mobileExtra.url] ?? mobileExtra.view_count ?? null,
+          external_videos: [mobileExtra.url],
+          external: true,
+          categories: [activeCategory],
+          media_ratio: "square",
+          mobileOnly: true,
+        }]
+      : [];
+    return [...cmsHighlights, ...reelHighlights, ...extraHighlights].map((project, index) => ({ ...project, n: String(index + 1).padStart(2, "0") }));
   }, [activeCategory, projects, collabViewCounts, youtubeThumbs]);
 
   const hasModalMeta = Boolean(
@@ -377,7 +396,18 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
         </div>
         <div className="portfolio-bar-meta">
           <span className="portfolio-count" aria-live="polite" aria-atomic="true">
-            {String(visibleProjects.length).padStart(2, "0")} PROJECTS
+            {/* mobile-only extra cards count on the 2-column grid but not on desktop */}
+            {visibleProjects.some((project) => project.mobileOnly) ? (
+              <>
+                <span className="portfolio-count-desktop">
+                  {String(visibleProjects.filter((project) => !project.mobileOnly).length).padStart(2, "0")}
+                </span>
+                <span className="portfolio-count-mobile">{String(visibleProjects.length).padStart(2, "0")}</span>
+              </>
+            ) : (
+              String(visibleProjects.length).padStart(2, "0")
+            )}{" "}
+            PROJECTS
           </span>
         </div>
       </div>
@@ -472,7 +502,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
           );
           return (
             <article
-              className={`editorial-project ratio-${mediaRatio} ${hasViewMetric ? "has-view-metric" : ""}`}
+              className={`editorial-project ratio-${mediaRatio} ${hasViewMetric ? "has-view-metric" : ""}${project.mobileOnly ? " is-mobile-only" : ""}`}
               data-slug={project.slug}
               key={project.cms ? project.id : project.slug || project.url}
             >
