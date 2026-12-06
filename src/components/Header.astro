@@ -14,7 +14,18 @@ const { home = '' } = Astro.props;
     <a class="wordmark" href={`${home}#home`} aria-label="LUCY PORTFOLIO home" translate="no">LUCY PORTFOLIO<span>®</span></a>
     <span class="brand-owner">Creative &amp; Digital Portfolio</span>
   </div>
-  <nav aria-label="Main navigation">
+  <button
+    type="button"
+    class="nav-toggle"
+    aria-expanded="false"
+    aria-controls="main-nav-menu"
+    aria-label="Toggle navigation menu"
+  >
+    <span class="nav-toggle-bar" aria-hidden="true"></span>
+    <span class="nav-toggle-bar" aria-hidden="true"></span>
+    <span class="nav-toggle-bar" aria-hidden="true"></span>
+  </button>
+  <nav id="main-nav-menu" aria-label="Main navigation">
     <a href={`${home}#work`}>Work</a>
     <a href={`${home}#about`}>About</a>
     <a href={`${home}#experience`}>Experience</a>
@@ -23,3 +34,50 @@ const { home = '' } = Astro.props;
     <ThemeSwitcher client:load />
   </nav>
 </header>
+
+<script>
+  const topbar = document.querySelector('.topbar');
+  const toggleBtn = topbar?.querySelector('.nav-toggle');
+  const nav = topbar?.querySelector('nav');
+
+  if (topbar && toggleBtn && nav) {
+    const closeMenu = () => {
+      topbar.classList.remove('is-menu-open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    const toggleMenu = () => {
+      const willOpen = !topbar.classList.contains('is-menu-open');
+      topbar.classList.toggle('is-menu-open', willOpen);
+      toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    };
+
+    toggleBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleMenu();
+    });
+
+    nav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', (event) => {
+      if (topbar.classList.contains('is-menu-open') && !topbar.contains(event.target as Node)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && topbar.classList.contains('is-menu-open')) {
+        closeMenu();
+        (toggleBtn as HTMLButtonElement).focus();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768 && topbar.classList.contains('is-menu-open')) {
+        closeMenu();
+      }
+    });
+  }
+</script>
