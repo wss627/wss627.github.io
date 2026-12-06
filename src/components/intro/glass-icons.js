@@ -417,6 +417,7 @@ export function createGlassIcons(isMobile) {
     ['mouse', 'camera'],
     ['camera', 'film-roll'],
     ['camera', 'lens'],
+    ['lens', 'pen-tool'],
     ['lens', 'polaroid'],
     ['polaroid', 'laptop'],
     ['film-roll', 'clapperboard'],
