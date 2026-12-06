@@ -490,3 +490,10 @@ body {
 @media (max-width: 600px) {
   .section.work .portfolio-view-all { margin-left: 6%; margin-right: auto; text-align: left; }
 }
+
+/* Mobile brand-collab wall: clean photos — no index, play arrow, brand pill or view count on top */
+@media (max-width: 600px) {
+  .collab-wall-media .collab-wall-index,
+  .collab-wall-media .collab-wall-play,
+  .collab-wall-media .collab-wall-overlay { display: none; }
+}
