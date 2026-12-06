@@ -64,7 +64,7 @@ function createStudioEnvironment(renderer) {
  */
 export function mountIntroScene(
   canvas,
-  { isMobile = false, reducedMotion = false, onHoverIcon = null } = {}
+  { isMobile = false, reducedMotion = false, onHoverIcon = null, onVisualProgress = null } = {}
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -159,12 +159,15 @@ export function mountIntroScene(
   let smoothPtrY = 0;
   let rafId = 0;
   let disposed = false;
+  let lastReportedP = -1;
   const clock = new THREE.Clock();
+  let elapsed = 0;
 
   function setProgress(p, immediate = false) {
     targetProgress = clamp(p, 0, 1);
     if (immediate) {
       currentProgress = targetProgress;
+      if (onVisualProgress) onVisualProgress(currentProgress);
     }
   }
 
@@ -178,11 +181,27 @@ export function mountIntroScene(
     if (disposed) return;
     rafId = requestAnimationFrame(renderFrame);
 
-    const elapsed = clock.getElapsedTime();
-    const lerpSpeed = reducedMotion ? 1 : 0.12;
-    currentProgress += (targetProgress - currentProgress) * lerpSpeed;
-    if (Math.abs(targetProgress - currentProgress) < 0.0002) {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    elapsed += dt;
+
+    // Velocity-capped velvet inertia (Solution A):
+    // Tracks normal scrolling smoothly while preventing violent fast-flings from skipping scenes.
+    if (reducedMotion) {
       currentProgress = targetProgress;
+    } else {
+      const diff = targetProgress - currentProgress;
+      const maxStep = 0.28 * dt; // max ~28% progress per second (~3.5s minimum full visual playthrough)
+      const smoothStep = diff * Math.min(1, dt * 6.5);
+      const clampedStep = clamp(smoothStep, -maxStep * 1.4, maxStep);
+      currentProgress = clamp(currentProgress + clampedStep, 0, 1);
+      if (Math.abs(targetProgress - currentProgress) < 0.0003) {
+        currentProgress = targetProgress;
+      }
+    }
+
+    if (onVisualProgress && Math.abs(currentProgress - lastReportedP) > 0.0008) {
+      lastReportedP = currentProgress;
+      onVisualProgress(currentProgress);
     }
 
     smoothPtrX += (pointerX - smoothPtrX) * 0.12;

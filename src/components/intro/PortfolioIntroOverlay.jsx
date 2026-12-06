@@ -118,17 +118,25 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     const track = trackRef.current;
     if (!canvas || !track) return undefined;
 
+    const params = new URLSearchParams(window.location.search);
+    const presetParam = params.get('p');
+    let lockPreset = presetParam !== null && !Number.isNaN(Number(presetParam));
+    let latestScrollP = lockPreset ? clamp(Number(presetParam), 0, 1) : 0;
+
     const controller = mountIntroScene(canvas, {
       isMobile: currentMobile,
       reducedMotion: currentReduced,
       onHoverIcon: (info) => setHoveredIcon(info),
+      // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
+      onVisualProgress: (visualP) => {
+        setProgress(visualP);
+        if (isHomepage && !lockPreset && visualP >= 0.994 && latestScrollP >= 0.99) {
+          dismissIntroIntoHomepage(true);
+        }
+      },
     });
 
-    const params = new URLSearchParams(window.location.search);
-    const presetParam = params.get('p');
-    let lockPreset = presetParam !== null && !Number.isNaN(Number(presetParam));
-
-    const scrubState = { p: lockPreset ? clamp(Number(presetParam), 0, 1) : 0 };
+    const scrubState = { p: latestScrollP };
     if (lockPreset) {
       controller.setProgress(scrubState.p, true);
       setProgress(scrubState.p);
@@ -140,18 +148,13 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           trigger: track,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: currentReduced ? true : 0.55,
+          scrub: currentReduced ? true : 1.15,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (lockPreset) return;
             const p = clamp(self.progress, 0, 1);
+            latestScrollP = p;
             controller.setProgress(p);
-            setProgress(p);
-            // Once fully entered the real homepage (99.5%+), unmount intro permanently for this session
-            // so scrolling back up stays cleanly at the top of the real website!
-            if (isHomepage && p >= 0.995) {
-              dismissIntroIntoHomepage(true);
-            }
           },
         },
       });
