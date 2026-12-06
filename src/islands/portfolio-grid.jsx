@@ -121,10 +121,15 @@ function AnimatedStatNumber({ value, delay = 0, duration = 1250, as = "strong" }
 
 // youtubeThumbs: { [video id]: built URL of the local thumbnail }, made with thumbFor() in
 // the .astro page.
+const MOBILE_PREVIEW_COUNT = 4;
+
 export default function PortfolioGrid({ projects, collabViewCounts = {}, youtubeThumbs = {} }) {
   // The static HTML has no query string, so the first render always uses the defaults and
   // matches the server HTML. The effect below applies ?category= and ?project= after mount.
   const [activeCategory, setActiveCategory] = useState("all");
+  // Mobile "All Projects": show the first 4 cards until the visitor taps the expand toggle
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+  const gridAnchorRef = useRef(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const thumbUrls = useMemo(() => new Set(Object.values(youtubeThumbs)), [youtubeThumbs]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -160,6 +165,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   const handleSelectCategory = useCallback(
     (category) => {
       setActiveCategory(category);
+      setMobileExpanded(false);
       syncUrlParams(category, selectedProject?.slug || null, false);
     },
     [selectedProject, syncUrlParams]
@@ -421,8 +427,9 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
           View all brand collaborations <span aria-hidden="true">→</span>
         </a>
       )}
+      <div ref={gridAnchorRef} className="portfolio-grid-anchor" aria-hidden="true" />
       <IdleSweepGrid
-        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""} ${activeCategory === "youtube" ? "is-youtube-grid" : ""}`}
+        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""} ${activeCategory === "youtube" ? "is-youtube-grid" : ""}${activeCategory === "all" && !mobileExpanded && visibleProjects.length > MOBILE_PREVIEW_COUNT ? " is-mobile-collapsed" : ""}`}
         itemSelector=".editorial-project"
         paused={Boolean(selectedProject) || sweepPaused}
         resetKey={activeCategory}
@@ -611,6 +618,27 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
         })()}
         {visibleProjects.length === 0 && <p className="portfolio-empty">No published projects in this category yet.</p>}
       </IdleSweepGrid>
+      {activeCategory === "all" && visibleProjects.length > MOBILE_PREVIEW_COUNT && (
+        <div className="portfolio-mobile-expand">
+          <button
+            type="button"
+            className="portfolio-mobile-expand-btn"
+            aria-expanded={mobileExpanded}
+            onClick={() => {
+              if (mobileExpanded) {
+                setMobileExpanded(false);
+                // keep the visitor oriented: return to the top of the grid after collapsing
+                gridAnchorRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+              } else {
+                setMobileExpanded(true);
+              }
+            }}
+          >
+            <span>{mobileExpanded ? "Show less" : `Show all ${visibleProjects.length} projects`}</span>
+            <span className="portfolio-mobile-expand-icon" aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {selectedProject &&
         typeof document !== "undefined" &&
         createPortal(
