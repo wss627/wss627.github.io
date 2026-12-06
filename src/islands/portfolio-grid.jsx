@@ -537,13 +537,13 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             </article>
           );
         })}
-        {visibleProjects.length > 0 && activeCategory !== "youtube" && (() => {
+        {visibleProjects.length > 0 && activeCategory !== "youtube" && activeCategory !== "brand-collaborations" && (() => {
           const desktopSpan = (3 - (visibleProjects.length % 3)) % 3;
           const mobileSpan = (2 - (visibleProjects.length % 2)) % 2;
           if (desktopSpan === 0 && mobileSpan === 0) return null;
           return (
             <article
-              className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}${activeCategory === "brand-collaborations" ? " is-pitch-only" : ""}`}
+              className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}`}
               aria-label="Start a project with Lucy"
             >
               <a className="editorial-cta-media" href="#contact" aria-label="Have a project in mind? Let’s work together.">
@@ -564,20 +564,17 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
                   Get in touch <span aria-hidden="true">→</span>
                 </span>
               </a>
-              {/* Brand Collaborations view: CTA shows only the pitch panel, no "Start a Project" info row */}
-              {activeCategory !== "brand-collaborations" && (
-                <div className="editorial-project-info">
-                  <div className="editorial-project-meta">
-                    <h3>Start a Project</h3>
-                    <p>Dublin · Remote Worldwide</p>
-                  </div>
-                  <div className="editorial-project-aside">
-                    <div className="project-category-tags">
-                      <span>Contact</span>
-                    </div>
+              <div className="editorial-project-info">
+                <div className="editorial-project-meta">
+                  <h3>Start a Project</h3>
+                  <p>Dublin · Remote Worldwide</p>
+                </div>
+                <div className="editorial-project-aside">
+                  <div className="project-category-tags">
+                    <span>Contact</span>
                   </div>
                 </div>
-              )}
+              </div>
             </article>
           );
         })()}
