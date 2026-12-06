@@ -353,11 +353,11 @@ export function createBloomingGlassSculpture(isMobile) {
   root.add(labelMesh);
 
   // Right face (+X): User's silhouette artwork with BLACK made transparent via alphaMap,
-  // leaving only the crisp white silhouette medallion on the Smoked Quartz glass.
+  // styled as a delicate semi-transparent frosted watermark resting on the Smoked Quartz glass.
   const rightSilhouetteMat = new THREE.MeshBasicMaterial({
-    color: new THREE.Color('#FFFFFF'),
+    color: new THREE.Color('#E8F1FC'),
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.36,
     depthWrite: false,
   });
 
@@ -396,10 +396,10 @@ export function createBloomingGlassSculpture(isMobile) {
     shellFrontMat.opacity = 0.34 * alpha;
     shellFresnelMat.uniforms.uStrength.value = 0.62 * alpha;
 
-    // Front etched typography & right-face silhouette medallion fade gently as cube melts (10-19%)
+    // Front etched typography & right-face silhouette watermark fade gently as cube melts (10-19%)
     const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
     labelMat.opacity = 0.94 * faceArtFade;
-    rightSilhouetteMat.opacity = 0.9 * faceArtFade;
+    rightSilhouetteMat.opacity = 0.36 * faceArtFade;
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
