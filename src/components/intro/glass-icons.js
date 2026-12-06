@@ -355,10 +355,10 @@ export function createGlassIcons(isMobile) {
       }
     });
 
-    // Soft glowing starlight node anchored behind each floating icon
+    // Delicate starlight node scaled proportionally to miniature 3D glass icons
     const starSprite = new THREE.Sprite(starSpriteMat);
-    starSprite.scale.setScalar(0.55);
-    starSprite.position.set(0, 0, -0.22);
+    starSprite.scale.setScalar(0.28);
+    starSprite.position.set(0, 0, -0.14);
     group.add(starSprite);
 
     root.add(group);
@@ -398,8 +398,8 @@ export function createGlassIcons(isMobile) {
   constellationLines.frustumCulled = false;
   root.add(constellationLines);
 
-  // Subtle ambient deep-space starfield twinkling behind the constellation
-  const starCount = isMobile ? 45 : 95;
+  // Ultra-fine ambient deep-space stardust behind the constellation
+  const starCount = isMobile ? 90 : 210;
   const bgStarPos = new Float32Array(starCount * 3);
   let sSeed = 51923;
   const sRand = () => {
@@ -407,16 +407,16 @@ export function createGlassIcons(isMobile) {
     return (sSeed - 1) / 2147483646;
   };
   for (let i = 0; i < starCount; i++) {
-    bgStarPos[i * 3] = (sRand() - 0.5) * 11.5;
-    bgStarPos[i * 3 + 1] = (sRand() - 0.5) * 6.8;
-    bgStarPos[i * 3 + 2] = -2.8 + sRand() * 2.4;
+    bgStarPos[i * 3] = (sRand() - 0.5) * 12.5;
+    bgStarPos[i * 3 + 1] = (sRand() - 0.5) * 7.4;
+    bgStarPos[i * 3 + 2] = -3.0 + sRand() * 2.6;
   }
   const bgStarGeo = trackGeo(new THREE.BufferGeometry());
   bgStarGeo.setAttribute('position', new THREE.BufferAttribute(bgStarPos, 3));
   const bgStarMat = trackMat(
     new THREE.PointsMaterial({
       map: starTex,
-      size: isMobile ? 0.14 : 0.16,
+      size: isMobile ? 0.055 : 0.062,
       color: new THREE.Color('#CBE2FF'),
       transparent: true,
       opacity: 0,
@@ -494,10 +494,11 @@ export function createGlassIcons(isMobile) {
 
       // Gentle star twinkle pulse on each icon's celestial node
       const twinkle = reducedMotion ? 1 : 0.86 + 0.18 * Math.sin(elapsed * 2.1 + i * 1.7);
-      starSprite.scale.setScalar(0.58 * twinkle * (hoveredId === spec.id ? 1.35 : 1));
+      starSprite.scale.setScalar(0.32 * twinkle * (hoveredId === spec.id ? 1.4 : 1));
 
-      const mobileFactor = isMobile ? 0.66 : 0.9;
-      const s = mobileFactor * (0.18 + easeOut * 0.82) * entry.hoverScale * (1 + surfaceDissolve * 0.08);
+      // 70% smaller miniature translucent glass celestial charms
+      const mobileFactor = isMobile ? 0.22 : 0.28;
+      const s = mobileFactor * (0.2 + easeOut * 0.8) * entry.hoverScale * (1 + surfaceDissolve * 0.08);
       group.scale.setScalar(Math.max(0.001, s));
     }
 

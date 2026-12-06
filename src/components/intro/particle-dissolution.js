@@ -106,21 +106,22 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         driftDir,
         phase: rand(),
         turbulenceSeed: rand() * Math.PI * 2,
-        size: isCube ? 1.4 + rand() * 2.6 : 1.3 + rand() * 2.5,
+        // Ultra-fine sand-grain particle sizes (powdery luminous stardust!)
+        size: isCube ? 0.42 + rand() * 0.85 : 0.36 + rand() * 0.78,
         colorMix: rand(),
       });
     }
   }
 
-  // Dense organic sampling directly across the Smoked Quartz cube surface
-  const cubeBudget = isMobile ? 550 : 1400;
-  const perCubeMesh = Math.max(80, Math.round(cubeBudget / Math.max(1, cubeMeshes.length)));
+  // Dense, powdery fine-sand sampling across the Smoked Quartz cube surface
+  const cubeBudget = isMobile ? 1400 : 4200;
+  const perCubeMesh = Math.max(120, Math.round(cubeBudget / Math.max(1, cubeMeshes.length)));
   for (const m of cubeMeshes) {
     sampleMesh(m, perCubeMesh, true);
   }
 
-  // Surface sampling across all 12 translucent 3D icons
-  const perIconBudget = isMobile ? 55 : 130;
+  // Fine sand-grain surface sampling across all 12 miniature 3D icons
+  const perIconBudget = isMobile ? 110 : 320;
   for (const entry of iconItems) {
     const childMeshes = [];
     entry.group.traverse((obj) => {
@@ -184,8 +185,8 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         vColor = aColor;
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mvPosition;
-        float distScale = 24.0 / max(1.0, -mvPosition.z);
-        gl_PointSize = aSize * distScale * uPixelRatio;
+        float distScale = 12.5 / max(1.0, -mvPosition.z);
+        gl_PointSize = max(1.15, aSize * distScale * uPixelRatio);
       }
     `,
     fragmentShader: /* glsl */ `

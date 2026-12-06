@@ -213,11 +213,13 @@ export function mountIntroScene(
     sculpture.root.rotation.y = idleRotY + bloomRotY + parallaxY;
     sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.36, bloom) + parallaxX;
 
-    const scale = (isMobile ? 0.74 : 0.94) * (1 + surfaceDissolve * 0.06);
+    // 50% smaller jewel-like Smoked Quartz cube scale
+    const scale = (isMobile ? 0.38 : 0.48) * (1 + surfaceDissolve * 0.06);
     sculpture.root.scale.setScalar(scale);
 
-    glowMat.opacity = clamp(0.85 * (1 - surfaceDissolve), 0, 0.85);
-    glowPlane.position.y = baseY - 1.25;
+    glowMat.opacity = clamp(0.7 * (1 - surfaceDissolve), 0, 0.7);
+    glowPlane.position.y = baseY - 0.72;
+    glowPlane.scale.setScalar(0.55);
 
     // --- Stage 3 (36-84%): 12 Minimal Translucent 3D Glass Icons ---
     glassIcons.update(p, elapsed, reducedMotion);
