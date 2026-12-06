@@ -11,19 +11,61 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
- * Builds 12 minimal, lightweight translucent 3D frosted-glass icons representing:
+ * Generates a soft luminous star-glow CanvasTexture for constellation nodes.
+ */
+function createStarGlowTexture(size = 128) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const c = size / 2;
+  const grad = ctx.createRadialGradient(c, c, 0, c, c, c);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  grad.addColorStop(0.14, 'rgba(218, 236, 255, 0.85)');
+  grad.addColorStop(0.38, 'rgba(138, 186, 248, 0.28)');
+  grad.addColorStop(0.7, 'rgba(92, 148, 232, 0.06)');
+  grad.addColorStop(1, 'rgba(8, 11, 18, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Whisper-soft 4-point celestial starlight cross
+  ctx.save();
+  ctx.translate(c, c);
+  for (let a = 0; a < 2; a++) {
+    const ray = ctx.createLinearGradient(-c * 0.72, 0, c * 0.72, 0);
+    ray.addColorStop(0, 'rgba(200, 226, 255, 0)');
+    ray.addColorStop(0.5, 'rgba(240, 248, 255, 0.55)');
+    ray.addColorStop(1, 'rgba(200, 226, 255, 0)');
+    ctx.fillStyle = ray;
+    ctx.fillRect(-c * 0.72, -1.1, c * 1.44, 2.2);
+    ctx.rotate(Math.PI / 2);
+  }
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Builds 12 soft, rounded, minimal translucent 3D frosted-glass icons connected
+ * like a celestial constellation across dark space:
  *  - Photography: Camera, Camera lens, Film roll, Polaroid
  *  - Video production: Camcorder, Clapperboard
  *  - Graphic design: Pen tool, Laptop, Computer mouse
  *  - Travel: Airplane, Passport, Globe
  *
- * Each object emerges from inside the opened organic glass box, floats at varied
- * 3D depths with gentle orbital motion, and dissolves into surface particles at 72-86%.
+ * Soft sculpted edges (zero harsh CAD wireframes), luminous star anchors,
+ * delicate dynamic constellation lines connecting neighboring stars, and subtle
+ * deep-space star dust.
  */
 export function createGlassIcons(isMobile) {
   const root = new THREE.Group();
   const geometries = [];
   const materials = [];
+  const textures = [];
 
   const trackGeo = (g) => {
     geometries.push(g);
@@ -34,170 +76,170 @@ export function createGlassIcons(isMobile) {
     return m;
   };
 
-  // Desaturated Smoked Quartz frosted glass material matching approved Variation A
+  // Soft, desaturated Smoked Quartz frosted glass (matching approved Variation A)
   const baseGlassMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#AEB8C4'),
-      emissive: new THREE.Color('#0C1628'),
-      emissiveIntensity: 0.14,
-      opacity: 0.3,
+      color: new THREE.Color('#B4C0CE'),
+      emissive: new THREE.Color('#101C32'),
+      emissiveIntensity: 0.16,
+      opacity: 0.28,
       transparent: true,
       depthWrite: false,
-      roughness: 0.32,
+      roughness: 0.34,
       metalness: 0.02,
-      ior: 1.45,
-      clearcoat: 0.65,
-      clearcoatRoughness: 0.22,
+      ior: 1.44,
+      clearcoat: 0.68,
+      clearcoatRoughness: 0.24,
       specularIntensity: 1.0,
-      specularColor: new THREE.Color('#E8F2FF'),
-      envMapIntensity: 1.5,
+      specularColor: new THREE.Color('#ECF4FF'),
+      envMapIntensity: 1.55,
       side: THREE.DoubleSide,
     })
   );
 
-  // Subtle cool brushed-silver detail material for minimal silhouettes
+  // Soft luminous silver-ice accent material (gentle rounded details, no harsh wireframes)
   const silverDetailMat = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#D2DCE8'),
-      emissive: new THREE.Color('#142542'),
-      emissiveIntensity: 0.18,
-      opacity: 0.4,
+      color: new THREE.Color('#D8E3F0'),
+      emissive: new THREE.Color('#1B3258'),
+      emissiveIntensity: 0.22,
+      opacity: 0.38,
       transparent: true,
       depthWrite: false,
       roughness: 0.24,
-      metalness: 0.32,
+      metalness: 0.28,
       ior: 1.46,
-      clearcoat: 0.75,
-      envMapIntensity: 1.7,
+      clearcoat: 0.8,
+      envMapIntensity: 1.75,
       side: THREE.DoubleSide,
-    })
-  );
-
-  // Whisper-thin silver-blue rim edge highlight
-  const edgeMat = trackMat(
-    new THREE.LineBasicMaterial({
-      color: new THREE.Color('#CBE0FA'),
-      transparent: true,
-      opacity: 0.34,
     })
   );
 
   const recMat = trackMat(
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color('#FF5A6B'),
+      color: new THREE.Color('#FF6475'),
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.82,
     })
   );
 
-  function addPart(group, geo, mat = baseGlassMat, withEdges = true) {
+  const starTex = createStarGlowTexture(128);
+  if (starTex) textures.push(starTex);
+
+  const starSpriteMat = trackMat(
+    new THREE.SpriteMaterial({
+      map: starTex,
+      color: new THREE.Color('#DCEBFF'),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+
+  function addPart(group, geo, mat = baseGlassMat) {
     trackGeo(geo);
     const mesh = new THREE.Mesh(geo, mat);
-    if (withEdges) {
-      const eGeo = trackGeo(new THREE.EdgesGeometry(geo, 32));
-      const lines = new THREE.LineSegments(eGeo, edgeMat);
-      mesh.add(lines);
-    }
     group.add(mesh);
     return mesh;
   }
 
-  // --- Photography (4) ---
+  // --- Soft, Gently Rounded 3D Sculpted Icon Builders (zero sharp edges!) ---
 
   function buildCamera() {
     const g = new THREE.Group();
-    addPart(g, new RoundedBoxGeometry(0.84, 0.52, 0.28, 3, 0.06), baseGlassMat, false);
-    const prism = addPart(g, new RoundedBoxGeometry(0.3, 0.14, 0.2, 2, 0.03), baseGlassMat, false);
+    addPart(g, new RoundedBoxGeometry(0.84, 0.54, 0.28, 5, 0.11));
+    const prism = addPart(g, new RoundedBoxGeometry(0.32, 0.16, 0.22, 4, 0.06));
     prism.position.set(0, 0.31, -0.01);
-    const shutter = addPart(g, new THREE.CylinderGeometry(0.048, 0.048, 0.06, 14), silverDetailMat, false);
+    const shutter = addPart(g, new THREE.CapsuleGeometry(0.042, 0.03, 6, 12), silverDetailMat);
     shutter.position.set(0.26, 0.29, 0);
-    const barrel = addPart(g, new THREE.CylinderGeometry(0.18, 0.21, 0.2, 24), baseGlassMat, false);
+    const barrel = addPart(g, new THREE.CylinderGeometry(0.19, 0.22, 0.2, 28));
     barrel.rotation.x = Math.PI / 2;
-    barrel.position.set(0, -0.02, 0.2);
-    const ring = addPart(g, new THREE.TorusGeometry(0.16, 0.018, 10, 28), silverDetailMat, false);
-    ring.position.set(0, -0.02, 0.3);
+    barrel.position.set(0, -0.02, 0.19);
+    const ring = addPart(g, new THREE.TorusGeometry(0.165, 0.024, 14, 32), silverDetailMat);
+    ring.position.set(0, -0.02, 0.29);
     return g;
   }
 
   function buildLens() {
     const g = new THREE.Group();
-    const barrel = addPart(g, new THREE.CylinderGeometry(0.32, 0.3, 0.38, 28), baseGlassMat, false);
+    const barrel = addPart(g, new THREE.CylinderGeometry(0.32, 0.3, 0.36, 32));
     barrel.rotation.x = Math.PI / 2;
-    const frontRing = addPart(g, new THREE.TorusGeometry(0.29, 0.022, 10, 32), silverDetailMat, false);
-    frontRing.position.z = 0.19;
-    const innerRing = addPart(g, new THREE.TorusGeometry(0.17, 0.014, 10, 24), silverDetailMat, false);
-    innerRing.position.z = 0.2;
+    const frontRing = addPart(g, new THREE.TorusGeometry(0.295, 0.028, 14, 36), silverDetailMat);
+    frontRing.position.z = 0.18;
+    const innerRing = addPart(g, new THREE.TorusGeometry(0.17, 0.018, 12, 28), silverDetailMat);
+    innerRing.position.z = 0.19;
     return g;
   }
 
   function buildFilmRoll() {
     const g = new THREE.Group();
-    // 35mm canister body
-    addPart(g, new THREE.CylinderGeometry(0.2, 0.2, 0.56, 22), baseGlassMat, false);
-    const capTop = addPart(g, new THREE.CylinderGeometry(0.215, 0.215, 0.05, 22), silverDetailMat, false);
-    capTop.position.y = 0.28;
-    const spool = addPart(g, new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16), silverDetailMat, false);
-    spool.position.y = 0.35;
-    // Delicate protruding film tongue
-    const strip = addPart(g, new THREE.BoxGeometry(0.38, 0.42, 0.018), baseGlassMat, true);
-    strip.position.set(0.32, -0.02, 0);
-    strip.rotation.y = 0.14;
+    addPart(g, new THREE.CapsuleGeometry(0.19, 0.28, 10, 22));
+    const spool = addPart(g, new THREE.CapsuleGeometry(0.065, 0.06, 8, 14), silverDetailMat);
+    spool.position.y = 0.31;
+    // Softly rounded curved film ribbon
+    const strip = addPart(g, new RoundedBoxGeometry(0.38, 0.38, 0.03, 3, 0.012));
+    strip.position.set(0.3, -0.02, 0);
+    strip.rotation.y = 0.16;
     return g;
   }
 
   function buildPolaroid() {
     const g = new THREE.Group();
-    addPart(g, new RoundedBoxGeometry(0.62, 0.76, 0.045, 2, 0.016), baseGlassMat, true);
-    const frame = addPart(g, new THREE.BoxGeometry(0.48, 0.46, 0.052), silverDetailMat, false);
+    addPart(g, new RoundedBoxGeometry(0.62, 0.76, 0.065, 4, 0.028));
+    const frame = addPart(g, new RoundedBoxGeometry(0.46, 0.44, 0.072, 3, 0.02), silverDetailMat);
     frame.position.set(0, 0.08, 0.004);
     return g;
   }
 
-  // --- Video Production (2) ---
-
   function buildCamcorder() {
     const g = new THREE.Group();
-    addPart(g, new RoundedBoxGeometry(0.66, 0.38, 0.28, 3, 0.05), baseGlassMat, false);
-    const hood = addPart(g, new THREE.CylinderGeometry(0.1, 0.18, 0.24, 18), baseGlassMat, false);
+    addPart(g, new RoundedBoxGeometry(0.66, 0.38, 0.28, 5, 0.095));
+    const hood = addPart(g, new THREE.CylinderGeometry(0.11, 0.18, 0.24, 24));
     hood.rotation.z = -Math.PI / 2;
-    hood.position.set(0.42, 0, 0);
-    const handle = addPart(g, new RoundedBoxGeometry(0.38, 0.06, 0.1, 2, 0.02), silverDetailMat, false);
+    hood.position.set(0.41, 0, 0);
+    const handle = addPart(g, new RoundedBoxGeometry(0.38, 0.07, 0.11, 4, 0.032), silverDetailMat);
     handle.position.set(-0.04, 0.25, 0);
-    const recDot = addPart(g, new THREE.SphereGeometry(0.042, 10, 10), recMat, false);
-    recDot.position.set(-0.2, 0.08, 0.15);
+    const recDot = addPart(g, new THREE.SphereGeometry(0.045, 14, 14), recMat);
+    recDot.position.set(-0.2, 0.07, 0.15);
     return g;
   }
 
   function buildClapperboard() {
     const g = new THREE.Group();
-    addPart(g, new RoundedBoxGeometry(0.7, 0.48, 0.055, 2, 0.018), baseGlassMat, true);
-    const bar = addPart(g, new RoundedBoxGeometry(0.7, 0.11, 0.062, 2, 0.018), silverDetailMat, true);
+    addPart(g, new RoundedBoxGeometry(0.7, 0.48, 0.07, 4, 0.032));
+    const bar = addPart(g, new RoundedBoxGeometry(0.7, 0.12, 0.078, 4, 0.032), silverDetailMat);
     bar.position.set(0, 0.34, 0);
-    bar.rotation.z = 0.17;
+    bar.rotation.z = 0.16;
     return g;
   }
 
-  // --- Graphic Design (3) ---
-
   function buildPenTool() {
     const g = new THREE.Group();
-    const nib = addPart(g, new THREE.ConeGeometry(0.2, 0.62, 4), baseGlassMat, true);
-    nib.position.y = 0.12;
-    const collar = addPart(g, new RoundedBoxGeometry(0.28, 0.14, 0.14, 2, 0.025), silverDetailMat, false);
-    collar.position.y = -0.25;
-    const anchor = addPart(g, new THREE.SphereGeometry(0.045, 10, 10), silverDetailMat, false);
-    anchor.position.set(0, 0.1, 0.1);
+    // Smooth organic lathe teardrop nib instead of a sharp pyramid!
+    const pts = [
+      new THREE.Vector2(0.005, 0.38),
+      new THREE.Vector2(0.07, 0.24),
+      new THREE.Vector2(0.16, 0.06),
+      new THREE.Vector2(0.18, -0.08),
+      new THREE.Vector2(0.12, -0.18),
+    ];
+    addPart(g, new THREE.LatheGeometry(pts, 24));
+    const collar = addPart(g, new RoundedBoxGeometry(0.26, 0.14, 0.16, 4, 0.05), silverDetailMat);
+    collar.position.y = -0.26;
+    const anchor = addPart(g, new THREE.SphereGeometry(0.052, 14, 14), silverDetailMat);
+    anchor.position.set(0, 0.08, 0.12);
     return g;
   }
 
   function buildLaptop() {
     const g = new THREE.Group();
-    const base = addPart(g, new RoundedBoxGeometry(0.78, 0.04, 0.5, 2, 0.012), baseGlassMat, true);
+    const base = addPart(g, new RoundedBoxGeometry(0.78, 0.055, 0.5, 4, 0.024));
     base.position.set(0, -0.18, 0.08);
-    const screen = addPart(g, new RoundedBoxGeometry(0.78, 0.48, 0.032, 2, 0.012), baseGlassMat, true);
+    const screen = addPart(g, new RoundedBoxGeometry(0.78, 0.48, 0.048, 4, 0.022));
     screen.position.set(0, 0.06, -0.18);
     screen.rotation.x = -0.22;
-    const display = addPart(g, new THREE.BoxGeometry(0.68, 0.38, 0.036), silverDetailMat, false);
+    const display = addPart(g, new RoundedBoxGeometry(0.66, 0.36, 0.052, 3, 0.018), silverDetailMat);
     display.position.set(0, 0.06, -0.178);
     display.rotation.x = -0.22;
     return g;
@@ -205,35 +247,32 @@ export function createGlassIcons(isMobile) {
 
   function buildMouse() {
     const g = new THREE.Group();
-    const body = addPart(g, new THREE.CapsuleGeometry(0.2, 0.24, 10, 18), baseGlassMat, false);
+    const body = addPart(g, new THREE.CapsuleGeometry(0.21, 0.24, 12, 22));
     body.scale.set(1.0, 1.0, 0.62);
-    const wheel = addPart(g, new THREE.CylinderGeometry(0.03, 0.03, 0.09, 12), silverDetailMat, false);
-    wheel.rotation.z = Math.PI / 2;
+    const wheel = addPart(g, new THREE.CapsuleGeometry(0.028, 0.04, 6, 12), silverDetailMat);
     wheel.position.set(0, 0.12, 0.12);
     return g;
   }
 
-  // --- Travel (3) ---
-
   function buildAirplane() {
     const g = new THREE.Group();
+    // Softly curved bezier paper-plane silhouette (no harsh needle tips!)
     const shape = new THREE.Shape();
-    shape.moveTo(0, 0.44);
-    shape.lineTo(0.32, -0.28);
-    shape.lineTo(0.045, -0.15);
-    shape.lineTo(0, -0.3);
-    shape.lineTo(-0.045, -0.15);
-    shape.lineTo(-0.32, -0.28);
-    shape.closePath();
+    shape.moveTo(0, 0.42);
+    shape.quadraticCurveTo(0.18, 0.08, 0.31, -0.24);
+    shape.quadraticCurveTo(0.26, -0.3, 0.06, -0.16);
+    shape.quadraticCurveTo(0, -0.26, -0.06, -0.16);
+    shape.quadraticCurveTo(-0.26, -0.3, -0.31, -0.24);
+    shape.quadraticCurveTo(-0.18, 0.08, 0, 0.42);
     const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.042,
+      depth: 0.045,
       bevelEnabled: true,
-      bevelThickness: 0.015,
-      bevelSize: 0.012,
-      bevelSegments: 2,
+      bevelThickness: 0.028,
+      bevelSize: 0.022,
+      bevelSegments: 4,
     });
     geo.center();
-    const mesh = addPart(g, geo, silverDetailMat, true);
+    const mesh = addPart(g, geo, silverDetailMat);
     mesh.rotation.z = -Math.PI / 5;
     mesh.rotation.x = 0.22;
     return g;
@@ -241,48 +280,70 @@ export function createGlassIcons(isMobile) {
 
   function buildPassport() {
     const g = new THREE.Group();
-    addPart(g, new RoundedBoxGeometry(0.48, 0.66, 0.068, 2, 0.02), baseGlassMat, true);
-    const emblem = addPart(g, new THREE.TorusGeometry(0.12, 0.014, 10, 24), silverDetailMat, false);
-    emblem.position.set(0, 0.04, 0.045);
+    addPart(g, new RoundedBoxGeometry(0.5, 0.68, 0.08, 4, 0.036));
+    const emblem = addPart(g, new THREE.TorusGeometry(0.12, 0.018, 12, 28), silverDetailMat);
+    emblem.position.set(0, 0.04, 0.048);
     return g;
   }
 
   function buildGlobe() {
     const g = new THREE.Group();
-    addPart(g, new THREE.SphereGeometry(0.28, 20, 16), baseGlassMat, false);
-    const eq = addPart(g, new THREE.TorusGeometry(0.285, 0.012, 8, 28), silverDetailMat, false);
+    addPart(g, new THREE.SphereGeometry(0.28, 24, 20));
+    const eq = addPart(g, new THREE.TorusGeometry(0.285, 0.016, 10, 32), silverDetailMat);
     eq.rotation.x = Math.PI / 2;
-    const meridian = addPart(g, new THREE.TorusGeometry(0.35, 0.016, 8, 28, Math.PI * 1.15), silverDetailMat, false);
+    const meridian = addPart(g, new THREE.TorusGeometry(0.35, 0.02, 10, 32, Math.PI * 1.15), silverDetailMat);
     meridian.rotation.z = -0.35;
-    const stand = addPart(g, new THREE.CylinderGeometry(0.14, 0.18, 0.04, 18), silverDetailMat, false);
+    const stand = addPart(g, new THREE.CylinderGeometry(0.13, 0.18, 0.045, 22), silverDetailMat);
     stand.position.y = -0.38;
     return g;
   }
 
-  // Varied 3D depths (z from -1.0 to +1.05), orbital radii & natural non-row spacing
+  // Constellation node positions arranged in a graceful celestial arc across 3D space
   const specs = [
-    // Photography (emerge 36-50%)
-    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.36, end: 0.48, pos: [-2.45, 1.15, 0.65], mobilePos: [-0.95, 1.4, 0.25], rot: [0.18, 0.38, -0.1], orbitR: 0.12, orbitSpd: 0.62, build: buildCamera, mobileShow: true },
-    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.39, end: 0.51, pos: [-3.15, -0.25, -0.65], mobilePos: [-1.05, 0.0, -0.35], rot: [0.22, 0.52, 0.14], orbitR: 0.1, orbitSpd: 0.54, build: buildLens, mobileShow: true },
-    { id: 'film-roll', label: 'Photography · Film Roll', discipline: 'Photography', section: '#work', start: 0.42, end: 0.54, pos: [-1.35, 1.72, -0.75], mobilePos: [-0.4, 2.05, -0.4], rot: [0.16, 0.25, -0.22], orbitR: 0.11, orbitSpd: 0.7, build: buildFilmRoll, mobileShow: false },
-    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.45, end: 0.56, pos: [-2.1, -1.35, 0.45], mobilePos: [-0.92, -1.38, 0.2], rot: [-0.12, 0.3, 0.15], orbitR: 0.13, orbitSpd: 0.58, build: buildPolaroid, mobileShow: true },
+    // Photography constellation wing (left)
+    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.36, end: 0.48, pos: [-2.45, 1.12, 0.55], mobilePos: [-0.95, 1.4, 0.25], rot: [0.16, 0.36, -0.08], orbitR: 0.1, orbitSpd: 0.56, build: buildCamera, mobileShow: true },
+    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.39, end: 0.51, pos: [-3.1, -0.28, -0.55], mobilePos: [-1.05, 0.0, -0.35], rot: [0.2, 0.48, 0.12], orbitR: 0.09, orbitSpd: 0.48, build: buildLens, mobileShow: true },
+    { id: 'film-roll', label: 'Photography · Film Roll', discipline: 'Photography', section: '#work', start: 0.42, end: 0.54, pos: [-1.32, 1.72, -0.65], mobilePos: [-0.4, 2.05, -0.4], rot: [0.14, 0.24, -0.18], orbitR: 0.1, orbitSpd: 0.62, build: buildFilmRoll, mobileShow: false },
+    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.45, end: 0.56, pos: [-2.05, -1.35, 0.4], mobilePos: [-0.92, -1.38, 0.2], rot: [-0.1, 0.28, 0.12], orbitR: 0.11, orbitSpd: 0.52, build: buildPolaroid, mobileShow: true },
 
-    // Video Production (emerge 48-60%)
-    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.48, end: 0.59, pos: [2.45, 1.12, 0.55], mobilePos: [0.95, 1.38, 0.25], rot: [0.16, -0.42, 0.1], orbitR: 0.12, orbitSpd: 0.64, build: buildCamcorder, mobileShow: true },
-    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.51, end: 0.62, pos: [1.45, 1.78, -0.55], mobilePos: [0.55, 2.05, -0.3], rot: [0.12, -0.3, 0.16], orbitR: 0.1, orbitSpd: 0.56, build: buildClapperboard, mobileShow: true },
+    // Video Production constellation wing (upper-right)
+    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.48, end: 0.59, pos: [2.48, 1.08, 0.5], mobilePos: [0.95, 1.38, 0.25], rot: [0.14, -0.38, 0.08], orbitR: 0.1, orbitSpd: 0.58, build: buildCamcorder, mobileShow: true },
+    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.51, end: 0.62, pos: [1.38, 1.75, -0.5], mobilePos: [0.55, 2.05, -0.3], rot: [0.1, -0.28, 0.14], orbitR: 0.09, orbitSpd: 0.5, build: buildClapperboard, mobileShow: true },
 
-    // Graphic Design (emerge 56-68%)
-    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.56, end: 0.66, pos: [-0.6, 0.65, 0.95], mobilePos: [-0.35, 0.68, 0.5], rot: [0.12, 0.24, -0.3], orbitR: 0.09, orbitSpd: 0.72, build: buildPenTool, mobileShow: true },
-    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.58, end: 0.68, pos: [-0.42, -1.62, 0.35], mobilePos: [-0.1, -1.98, 0.15], rot: [0.24, 0.22, -0.05], orbitR: 0.11, orbitSpd: 0.5, build: buildLaptop, mobileShow: true },
-    { id: 'mouse', label: 'Graphic Design · Mouse', discipline: 'Graphic Design', section: '#work', start: 0.60, end: 0.69, pos: [-3.05, 0.95, -0.95], mobilePos: [-1.0, 0.7, -0.4], rot: [0.35, 0.4, 0.2], orbitR: 0.12, orbitSpd: 0.66, build: buildMouse, mobileShow: false },
+    // Graphic Design constellation bridge (center)
+    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.55, end: 0.65, pos: [-0.62, 0.62, 0.85], mobilePos: [-0.35, 0.68, 0.45], rot: [0.1, 0.22, -0.26], orbitR: 0.08, orbitSpd: 0.64, build: buildPenTool, mobileShow: true },
+    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.57, end: 0.67, pos: [-0.42, -1.58, 0.3], mobilePos: [-0.1, -1.98, 0.15], rot: [0.22, 0.2, -0.05], orbitR: 0.09, orbitSpd: 0.46, build: buildLaptop, mobileShow: true },
+    { id: 'mouse', label: 'Graphic Design · Mouse', discipline: 'Graphic Design', section: '#work', start: 0.59, end: 0.68, pos: [-3.05, 0.92, -0.9], mobilePos: [-1.0, 0.7, -0.4], rot: [0.3, 0.36, 0.16], orbitR: 0.1, orbitSpd: 0.58, build: buildMouse, mobileShow: false },
 
-    // Travel (emerge 62-73%)
-    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.62, end: 0.71, pos: [0.95, 0.35, 0.98], mobilePos: [0.48, 0.42, 0.5], rot: [0.22, -0.32, 0.16], orbitR: 0.14, orbitSpd: 0.74, build: buildAirplane, mobileShow: true },
-    { id: 'passport', label: 'Travel · Passport', discipline: 'Travel', section: '#about', start: 0.64, end: 0.72, pos: [3.15, -0.1, -0.55], mobilePos: [1.0, -0.18, -0.3], rot: [0.14, -0.46, 0.12], orbitR: 0.1, orbitSpd: 0.52, build: buildPassport, mobileShow: false },
-    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.66, end: 0.74, pos: [2.15, -1.32, 0.5], mobilePos: [0.92, -1.38, 0.25], rot: [0.15, -0.3, 0.18], orbitR: 0.12, orbitSpd: 0.6, build: buildGlobe, mobileShow: true },
+    // Travel constellation wing (lower-right)
+    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.61, end: 0.70, pos: [0.95, 0.32, 0.92], mobilePos: [0.48, 0.42, 0.45], rot: [0.2, -0.3, 0.14], orbitR: 0.12, orbitSpd: 0.66, build: buildAirplane, mobileShow: true },
+    { id: 'passport', label: 'Travel · Passport', discipline: 'Travel', section: '#about', start: 0.63, end: 0.71, pos: [3.12, -0.14, -0.5], mobilePos: [1.0, -0.18, -0.3], rot: [0.12, -0.44, 0.1], orbitR: 0.09, orbitSpd: 0.48, build: buildPassport, mobileShow: false },
+    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.65, end: 0.73, pos: [2.15, -1.32, 0.45], mobilePos: [0.92, -1.38, 0.25], rot: [0.14, -0.28, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
+  ];
+
+  // Celestial constellation connections between neighboring creative stars
+  const CONSTELLATION_PAIRS = [
+    ['mouse', 'camera'],
+    ['camera', 'film-roll'],
+    ['camera', 'lens'],
+    ['lens', 'polaroid'],
+    ['polaroid', 'laptop'],
+    ['film-roll', 'pen-tool'],
+    ['camera', 'pen-tool'],
+    ['pen-tool', 'laptop'],
+    ['pen-tool', 'clapperboard'],
+    ['pen-tool', 'airplane'],
+    ['clapperboard', 'camcorder'],
+    ['camcorder', 'passport'],
+    ['camcorder', 'airplane'],
+    ['airplane', 'globe'],
+    ['passport', 'globe'],
+    ['laptop', 'globe'],
   ];
 
   const items = [];
+  const itemById = new Map();
+
   for (const spec of specs) {
     if (isMobile && !spec.mobileShow) continue;
     const group = spec.build();
@@ -293,13 +354,78 @@ export function createGlassIcons(isMobile) {
         obj.userData.iconId = spec.id;
       }
     });
+
+    // Soft glowing starlight node anchored behind each floating icon
+    const starSprite = new THREE.Sprite(starSpriteMat);
+    starSprite.scale.setScalar(0.55);
+    starSprite.position.set(0, 0, -0.22);
+    group.add(starSprite);
+
     root.add(group);
-    items.push({
+    const entry = {
       spec,
       group,
+      starSprite,
       hoverScale: 1,
-    });
+      emerge: 0,
+    };
+    items.push(entry);
+    itemById.set(spec.id, entry);
   }
+
+  // Filter active constellation pairs for current viewport (desktop vs mobile)
+  const activeEdges = CONSTELLATION_PAIRS
+    .map(([a, b]) => [itemById.get(a), itemById.get(b)])
+    .filter(([a, b]) => a && b);
+
+  // Dynamic constellation lines connecting the floating 3D stars
+  const linePositions = new Float32Array(activeEdges.length * 2 * 3);
+  const lineColors = new Float32Array(activeEdges.length * 2 * 3);
+  const lineGeo = trackGeo(new THREE.BufferGeometry());
+  lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+  lineGeo.setAttribute('color', new THREE.BufferAttribute(lineColors, 3));
+
+  const lineMat = trackMat(
+    new THREE.LineBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.38,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  const constellationLines = new THREE.LineSegments(lineGeo, lineMat);
+  constellationLines.frustumCulled = false;
+  root.add(constellationLines);
+
+  // Subtle ambient deep-space starfield twinkling behind the constellation
+  const starCount = isMobile ? 45 : 95;
+  const bgStarPos = new Float32Array(starCount * 3);
+  let sSeed = 51923;
+  const sRand = () => {
+    sSeed = (sSeed * 16807) % 2147483647;
+    return (sSeed - 1) / 2147483646;
+  };
+  for (let i = 0; i < starCount; i++) {
+    bgStarPos[i * 3] = (sRand() - 0.5) * 11.5;
+    bgStarPos[i * 3 + 1] = (sRand() - 0.5) * 6.8;
+    bgStarPos[i * 3 + 2] = -2.8 + sRand() * 2.4;
+  }
+  const bgStarGeo = trackGeo(new THREE.BufferGeometry());
+  bgStarGeo.setAttribute('position', new THREE.BufferAttribute(bgStarPos, 3));
+  const bgStarMat = trackMat(
+    new THREE.PointsMaterial({
+      map: starTex,
+      size: isMobile ? 0.14 : 0.16,
+      color: new THREE.Color('#CBE2FF'),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  const bgStars = new THREE.Points(bgStarGeo, bgStarMat);
+  root.add(bgStars);
 
   let hoveredId = null;
 
@@ -308,28 +434,32 @@ export function createGlassIcons(isMobile) {
   }
 
   function update(progress, elapsed, reducedMotion) {
-    // Icons exist from 35% through 86% (dissolving into surface particles 74-84%)
-    if (progress < 0.35 || progress > 0.86) {
+    if (progress < 0.34 || progress > 0.86) {
       root.visible = false;
       return;
     }
     root.visible = true;
 
-    // Surface break-apart fade synced with particle dissolution (74-83%)
     const surfaceDissolve = smoothstep(0.735, 0.835, progress);
     const solidAlpha = 1 - surfaceDissolve;
 
-    baseGlassMat.opacity = clamp(0.3 * solidAlpha, 0, 0.3);
-    silverDetailMat.opacity = clamp(0.4 * solidAlpha, 0, 0.4);
-    edgeMat.opacity = clamp(0.34 * solidAlpha, 0, 0.34);
+    baseGlassMat.opacity = clamp(0.28 * solidAlpha, 0, 0.28);
+    silverDetailMat.opacity = clamp(0.38 * solidAlpha, 0, 0.38);
 
-    const blink = reducedMotion ? 0.85 : Math.sin(elapsed * 5.0) > 0 ? 0.9 : 0.2;
-    recMat.opacity = clamp(blink * solidAlpha, 0, 0.9);
+    const blink = reducedMotion ? 0.82 : Math.sin(elapsed * 4.6) > 0 ? 0.88 : 0.22;
+    recMat.opacity = clamp(blink * solidAlpha, 0, 0.88);
+
+    // Subtle cosmic starlight & deep-space dust fade in with the icons, dissolve with them
+    const cosmosIn = smoothstep(0.36, 0.52, progress);
+    starSpriteMat.opacity = clamp(0.58 * cosmosIn * solidAlpha, 0, 0.6);
+    bgStarMat.opacity = clamp(0.45 * cosmosIn * solidAlpha, 0, 0.45);
+    lineMat.opacity = clamp(0.42 * solidAlpha, 0, 0.42);
 
     for (let i = 0; i < items.length; i++) {
       const entry = items[i];
-      const { spec, group } = entry;
+      const { spec, group, starSprite } = entry;
       const emerge = smoothstep(spec.start, spec.end, progress);
+      entry.emerge = emerge;
 
       if (emerge <= 0.004 || solidAlpha <= 0.005) {
         group.visible = false;
@@ -340,37 +470,79 @@ export function createGlassIcons(isMobile) {
       const target = isMobile ? spec.mobilePos : spec.pos;
       const easeOut = 1 - Math.pow(1 - emerge, 3);
 
-      // Gentle unique orbital path per icon (no flat row!)
       const angle = elapsed * spec.orbitSpd + i * 1.45;
       const orbX = reducedMotion ? 0 : Math.cos(angle) * spec.orbitR;
       const orbY = reducedMotion ? 0 : Math.sin(angle * 0.9) * spec.orbitR;
-      const orbZ = reducedMotion ? 0 : Math.sin(angle * 0.7) * spec.orbitR * 0.8;
-
-      // Emerge from inside the open glass box (0, -0.35, 0)
-      const originY = -0.35 * (1 - easeOut);
+      const orbZ = reducedMotion ? 0 : Math.sin(angle * 0.7) * spec.orbitR * 0.75;
 
       group.position.set(
         target[0] * easeOut + orbX,
-        originY + target[1] * easeOut + orbY,
+        target[1] * easeOut + orbY,
         target[2] * easeOut + orbZ
       );
 
-      // Slow organic 3D rotation
-      const spin = reducedMotion ? 0 : elapsed * (0.28 + (i % 3) * 0.07);
-      const launchTwist = (1 - easeOut) * 1.1;
+      const spin = reducedMotion ? 0 : elapsed * (0.24 + (i % 3) * 0.06);
+      const launchTwist = (1 - easeOut) * 0.9;
       group.rotation.set(
-        spec.rot[0] * easeOut + Math.sin(spin * 0.6) * 0.14,
-        spec.rot[1] * easeOut + launchTwist + Math.cos(spin * 0.5) * 0.22,
-        spec.rot[2] * easeOut + Math.sin(spin * 0.4) * 0.08
+        spec.rot[0] * easeOut + Math.sin(spin * 0.6) * 0.12,
+        spec.rot[1] * easeOut + launchTwist + Math.cos(spin * 0.5) * 0.2,
+        spec.rot[2] * easeOut + Math.sin(spin * 0.4) * 0.07
       );
 
-      const targetHover = hoveredId === spec.id ? 1.16 : 1.0;
+      const targetHover = hoveredId === spec.id ? 1.15 : 1.0;
       entry.hoverScale += (targetHover - entry.hoverScale) * 0.14;
 
-      const mobileFactor = isMobile ? 0.68 : 0.94;
-      const s = mobileFactor * (0.16 + easeOut * 0.84) * entry.hoverScale * (1 + surfaceDissolve * 0.08);
+      // Gentle star twinkle pulse on each icon's celestial node
+      const twinkle = reducedMotion ? 1 : 0.86 + 0.18 * Math.sin(elapsed * 2.1 + i * 1.7);
+      starSprite.scale.setScalar(0.58 * twinkle * (hoveredId === spec.id ? 1.35 : 1));
+
+      const mobileFactor = isMobile ? 0.66 : 0.9;
+      const s = mobileFactor * (0.18 + easeOut * 0.82) * entry.hoverScale * (1 + surfaceDissolve * 0.08);
       group.scale.setScalar(Math.max(0.001, s));
     }
+
+    // Update live 3D constellation star-lines connecting emerged icons
+    const posArr = lineGeo.attributes.position.array;
+    const colArr = lineGeo.attributes.color.array;
+
+    for (let e = 0; e < activeEdges.length; e++) {
+      const [a, b] = activeEdges[e];
+      const linkAlpha = Math.min(a.emerge, b.emerge);
+      const vIdx = e * 6;
+
+      if (linkAlpha <= 0.02 || !a.group.visible || !b.group.visible) {
+        posArr[vIdx] = posArr[vIdx + 1] = posArr[vIdx + 2] = 0;
+        posArr[vIdx + 3] = posArr[vIdx + 4] = posArr[vIdx + 5] = 0;
+        colArr[vIdx] = colArr[vIdx + 1] = colArr[vIdx + 2] = 0;
+        colArr[vIdx + 3] = colArr[vIdx + 4] = colArr[vIdx + 5] = 0;
+        continue;
+      }
+
+      posArr[vIdx] = a.group.position.x;
+      posArr[vIdx + 1] = a.group.position.y;
+      posArr[vIdx + 2] = a.group.position.z - 0.18;
+
+      posArr[vIdx + 3] = b.group.position.x;
+      posArr[vIdx + 4] = b.group.position.y;
+      posArr[vIdx + 5] = b.group.position.z - 0.18;
+
+      // Soft starlight pulse along constellation lines (brighter if either icon is hovered)
+      const isHighlighted = hoveredId === a.spec.id || hoveredId === b.spec.id;
+      const pulse = reducedMotion ? 1 : 0.78 + 0.22 * Math.sin(elapsed * 1.4 + e * 0.9);
+      const intensity = linkAlpha * pulse * (isHighlighted ? 1.4 : 0.85);
+
+      // Soft cool ice-blue starlight color (#9BC4F5 scaled by intensity)
+      colArr[vIdx] = 0.61 * intensity;
+      colArr[vIdx + 1] = 0.77 * intensity;
+      colArr[vIdx + 2] = 0.96 * intensity;
+
+      colArr[vIdx + 3] = 0.61 * intensity;
+      colArr[vIdx + 4] = 0.77 * intensity;
+      colArr[vIdx + 5] = 0.96 * intensity;
+    }
+
+    lineGeo.attributes.position.needsUpdate = true;
+    lineGeo.attributes.color.needsUpdate = true;
   }
 
   return {
@@ -381,6 +553,7 @@ export function createGlassIcons(isMobile) {
     dispose() {
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
+      textures.forEach((t) => t.dispose());
     },
   };
 }

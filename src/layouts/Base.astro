@@ -36,14 +36,14 @@ const SITE_NAME = 'LUCY PORTFOLIO®';
 // and ends in a slash (trailingSlash: 'always'), the same form as dist/ and the sitemap.
 const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 
-// Copied verbatim from app/layout.js. It sets data-theme before first paint.
-const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-theme");const theme=saved==="light"||saved==="dark"?saved:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=theme;const color=theme==="light"?"#F5F0E8":"#090B10";let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta);}meta.content=color;}catch{document.documentElement.dataset.theme="dark";}})();`;
+// Default to dark mode on first visit (preserves user's explicit light/dark choice in localStorage).
+const themeBootstrap = `(()=>{try{const saved=localStorage.getItem("lucy-studio-theme");const theme=saved==="light"||saved==="dark"?saved:"dark";document.documentElement.dataset.theme=theme;const color=theme==="light"?"#F5F0E8":"#090B10";let meta=document.querySelector('meta[name="theme-color"]');if(!meta){meta=document.createElement("meta");meta.name="theme-color";document.head.appendChild(meta);}meta.content=color;}catch{document.documentElement.dataset.theme="dark";}})();`;
 // layout.js also preconnects to the YouTube thumbnail host. That is left out on purpose:
 // the Astro site loads nothing from other origins, and the thumbnails are local files.
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={themeBootstrap} />
