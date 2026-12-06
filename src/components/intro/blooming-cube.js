@@ -157,7 +157,50 @@ export function createBloomingGlassSculpture(isMobile) {
   const maps = createMicroFrostMaps(isMobile ? 256 : 512);
   const frontLabelTex = createFrontFaceLabelTexture();
 
-  // Two-pass optical Smoked Quartz Frost materials (Variation A)
+  // Shared organic top-down melt uniforms (uMeltY sweeps from top +1.35 -> bottom -1.35 in local cube space)
+  const meltUniforms = {
+    uMeltY: { value: 1.6 },
+    uTime: { value: 0 },
+  };
+
+  // Inject soft wavy top-down melting fade into MeshPhysicalMaterial without breaking PBR reflections
+  function applyOrganicMeltShader(mat) {
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uMeltY = meltUniforms.uMeltY;
+      shader.uniforms.uTime = meltUniforms.uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vMeltLocalPos;`
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vMeltLocalPos = position;`
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          uniform float uMeltY;
+          uniform float uTime;
+          varying vec3 vMeltLocalPos;`
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `float meltWave = sin(vMeltLocalPos.x * 2.6 + uTime * 1.3) * 0.14 + cos(vMeltLocalPos.z * 2.4 - uTime * 1.1) * 0.12;
+          float meltLine = uMeltY + meltWave;
+          float meltMask = smoothstep(meltLine + 0.34, meltLine - 0.24, vMeltLocalPos.y);
+          if (meltMask <= 0.004) discard;
+          gl_FragColor.a *= meltMask;
+          #include <dithering_fragment>`
+        );
+    };
+    mat.customProgramCacheKey = () => 'smoked-quartz-top-melt-v1';
+  }
+
+  // Two-pass optical Smoked Quartz Frost materials (Variation A) with organic top-down melt
   const shellBackMat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color('#6C798C'),
     roughness: 0.55,
@@ -168,17 +211,22 @@ export function createBloomingGlassSculpture(isMobile) {
     envMapIntensity: 0.9,
     side: THREE.BackSide,
   });
+  applyOrganicMeltShader(shellBackMat);
 
   const shellBackFresnelMat = new THREE.ShaderMaterial({
     uniforms: {
       uColor: { value: new THREE.Color('#9AB8DC') },
       uStrength: { value: 0.24 },
       uPower: { value: 2.2 },
+      uMeltY: meltUniforms.uMeltY,
+      uTime: meltUniforms.uTime,
     },
     vertexShader: /* glsl */ `
       varying vec3 vNormalW;
       varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
       void main() {
+        vLocalPos = position;
         vec4 worldPos = modelMatrix * vec4(position, 1.0);
         vNormalW = normalize(mat3(modelMatrix) * (-normal));
         vViewDirW = normalize(cameraPosition - worldPos.xyz);
@@ -189,11 +237,17 @@ export function createBloomingGlassSculpture(isMobile) {
       uniform vec3 uColor;
       uniform float uStrength;
       uniform float uPower;
+      uniform float uMeltY;
+      uniform float uTime;
       varying vec3 vNormalW;
       varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
       void main() {
+        float meltWave = sin(vLocalPos.x * 2.6 + uTime * 1.3) * 0.14 + cos(vLocalPos.z * 2.4 - uTime * 1.1) * 0.12;
+        float meltMask = smoothstep(uMeltY + meltWave + 0.34, uMeltY + meltWave - 0.24, vLocalPos.y);
+        if (meltMask <= 0.004) discard;
         float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
-        gl_FragColor = vec4(uColor, pow(1.0 - ndotv, uPower) * uStrength);
+        gl_FragColor = vec4(uColor, pow(1.0 - ndotv, uPower) * uStrength * meltMask);
       }
     `,
     transparent: true,
@@ -220,6 +274,7 @@ export function createBloomingGlassSculpture(isMobile) {
     depthWrite: false,
     side: THREE.FrontSide,
   });
+  applyOrganicMeltShader(shellFrontMat);
 
   const shellFresnelMat = new THREE.ShaderMaterial({
     uniforms: {
@@ -227,11 +282,15 @@ export function createBloomingGlassSculpture(isMobile) {
       uStrength: { value: 0.62 },
       uPower: { value: 2.35 },
       uLightDir: { value: new THREE.Vector3(0.58, 0.72, 0.38).normalize() },
+      uMeltY: meltUniforms.uMeltY,
+      uTime: meltUniforms.uTime,
     },
     vertexShader: /* glsl */ `
       varying vec3 vNormalW;
       varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
       void main() {
+        vLocalPos = position;
         vec4 worldPos = modelMatrix * vec4(position, 1.0);
         vNormalW = normalize(mat3(modelMatrix) * normal);
         vViewDirW = normalize(cameraPosition - worldPos.xyz);
@@ -243,13 +302,22 @@ export function createBloomingGlassSculpture(isMobile) {
       uniform float uStrength;
       uniform float uPower;
       uniform vec3 uLightDir;
+      uniform float uMeltY;
+      uniform float uTime;
       varying vec3 vNormalW;
       varying vec3 vViewDirW;
+      varying vec3 vLocalPos;
       void main() {
+        float meltWave = sin(vLocalPos.x * 2.6 + uTime * 1.3) * 0.14 + cos(vLocalPos.z * 2.4 - uTime * 1.1) * 0.12;
+        float meltLine = uMeltY + meltWave;
+        float meltMask = smoothstep(meltLine + 0.34, meltLine - 0.24, vLocalPos.y);
+        if (meltMask <= 0.004) discard;
+        // Subtle luminous sheen right along the melting rim
+        float rimGlow = exp(-pow((vLocalPos.y - meltLine) * 4.5, 2.0)) * 0.28;
         float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
         float fresnel = pow(1.0 - ndotv, uPower);
         float lightMod = 0.28 + 0.72 * clamp(dot(normalize(vNormalW), uLightDir) * 0.5 + 0.5, 0.0, 1.0);
-        gl_FragColor = vec4(uColor, fresnel * uStrength * lightMod);
+        gl_FragColor = vec4(uColor, (fresnel * uStrength * lightMod + rimGlow) * meltMask);
       }
     `,
     transparent: true,
@@ -293,25 +361,28 @@ export function createBloomingGlassSculpture(isMobile) {
   root.add(labelMesh);
 
   function update(progress, elapsed, reducedMotion) {
-    // Direct ethereal cube dissolution (15% -> 35%): leaves generous room for the extended finale
-    const cubeDissolve = smoothstep(0.15, 0.35, progress);
+    // Organic top-to-bottom melting dissolution (14% -> 35%)
+    const cubeDissolve = smoothstep(0.14, 0.35, progress);
     const activeTime = reducedMotion ? 0 : elapsed;
 
-    const alpha = 1 - cubeDissolve;
-    root.visible = alpha > 0.004;
+    // Sweep wavy melt plane smoothly from above top (+1.55) down past bottom (-1.55)
+    meltUniforms.uMeltY.value = THREE.MathUtils.lerp(1.55, -1.55, cubeDissolve);
+    meltUniforms.uTime.value = activeTime;
+
+    const alpha = 1 - smoothstep(0.28, 0.37, progress);
+    root.visible = cubeDissolve < 0.995 && alpha > 0.004;
 
     shellBackMat.opacity = 0.22 * alpha;
     shellBackFresnelMat.uniforms.uStrength.value = 0.24 * alpha;
     shellFrontMat.opacity = 0.34 * alpha;
-    const rimAlpha = 1 - smoothstep(0.18, 0.36, progress);
-    shellFresnelMat.uniforms.uStrength.value = 0.62 * rimAlpha;
+    shellFresnelMat.uniforms.uStrength.value = 0.62 * alpha;
 
     // Front etched typography dissolves gently first (10-19%)
     labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.10, 0.19, progress)), 0, 0.94);
 
     // Pronounced weightless zero-gravity vertical floating bob
-    const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * alpha;
-    const baseY = 0.08 + cubeDissolve * 0.14;
+    const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
+    const baseY = 0.08 - cubeDissolve * 0.06;
     root.position.set(0, baseY + floatY, 0);
 
     return { bloom: cubeDissolve, surfaceDissolve: cubeDissolve, baseY };

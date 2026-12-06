@@ -218,11 +218,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     scrollToProgress(0);
   };
 
-  // Extra ~2 scroll gestures of twinkling stardust before unveiling the real homepage (84% -> 98%)
+  // Longer unhurried cosmic stardust glide before unveiling the real homepage (88% -> 98.5%)
   const stage1Opacity = 1 - smoothstep(0.11, 0.18, progress);
-  const backdropOpacity = isHomepage ? 1 - smoothstep(0.84, 0.975, progress) : 1;
-  const stageOpacity = isHomepage ? 1 - smoothstep(0.965, 0.996, progress) : 1;
-  const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.92, 0.985, progress);
+  const backdropOpacity = isHomepage ? 1 - smoothstep(0.88, 0.985, progress) : 1;
+  const stageOpacity = isHomepage ? 1 - smoothstep(0.972, 0.996, progress) : 1;
+  const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.93, 0.988, progress);
   const demoRevealTranslate = (1 - demoRevealOpacity) * 20;
   const stageMeta = getStageMeta(progress);
   const pct = Math.round(progress * 100);

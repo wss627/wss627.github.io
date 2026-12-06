@@ -100,14 +100,24 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
       );
 
       const isTwinkleStar = !isCube && rand() < 0.08;
+      // For cube particles, order ignition from TOP (+1.05) -> BOTTOM (-1.05) to match the melting wavefront!
+      const topDownPhase = isCube
+        ? clamp((1.08 - localPos.y) / 2.16, 0, 1) * 0.78 + rand() * 0.22
+        : rand();
 
       samples.push({
         mesh,
         isCube,
         isTwinkleStar,
         localPos,
-        driftDir,
-        phase: rand(),
+        driftDir: isCube
+          ? new THREE.Vector3(
+              localNorm.x * 0.65 + (rand() - 0.5) * 1.6,
+              0.55 + Math.abs(localNorm.y) * 0.75 + rand() * 1.1, // melted stardust rises softly upward!
+              localNorm.z * 0.65 + (rand() - 0.5) * 1.3
+            )
+          : driftDir,
+        phase: topDownPhase,
         turbulenceSeed: rand() * Math.PI * 2,
         twinkleSpeed: 3.2 + rand() * 4.4,
         // Powdery fine sand grains + ~8% bright twinkling star glints
