@@ -187,8 +187,6 @@ html[data-theme="light"] .cms-danger:focus-visible,
 html[data-theme="light"] .cms-danger.is-solid,
 html[data-theme="light"] .cms-edit summary:hover,
 html[data-theme="light"] .cms-edit summary:focus-visible,
-html[data-theme="light"] .editorial-project:hover,
-html[data-theme="light"] .editorial-project:focus-within { border-color: var(--accent); }
 html[data-theme="light"] .editorial-cta-media {
   background: radial-gradient(circle at 82% 24%, rgb(129 36 58 / 8%) 0%, transparent 52%), var(--panel);
   color: var(--ink);
