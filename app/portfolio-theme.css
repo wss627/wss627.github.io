@@ -99,33 +99,17 @@
 .about-role-toggle > span::before { width: 14px; height: 1.75px; }
 .about-role-toggle > span::after { width: 1.75px; height: 14px; }
 .about-role-toggle:hover, .about-role-toggle:focus-visible { background: var(--accent-bright); transform: translate(2px,-2px); }
-.about-portrait-frame:hover .about-role-toggle > span,
-.about-portrait-frame:focus-within .about-role-toggle > span,
 .about-role-disclosure[data-open="true"] .about-role-toggle > span { transform: rotate(45deg); }
 .about-role-popover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: clamp(14px, 2vw, 24px); background: linear-gradient(180deg, #090B1088 0%, #090B10EE 100%); border: 1px solid var(--accent-bright); color: var(--ink); opacity: 0; visibility: hidden; transform: translateY(10px) scale(.985); transition: opacity .28s cubic-bezier(.22, 1, .36, 1), visibility .28s, transform .28s cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
-.about-portrait-frame:hover .about-role-popover,
-.about-portrait-frame:focus-within .about-role-popover,
 .about-role-disclosure[data-open="true"] .about-role-popover { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 .about-role-popover > span { color: var(--muted); font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: 0; transform: translateY(6px); transition: opacity .24s ease, transform .24s cubic-bezier(.22, 1, .36, 1); }
-.about-portrait-frame:hover .about-role-popover > span,
-.about-portrait-frame:focus-within .about-role-popover > span,
 .about-role-disclosure[data-open="true"] .about-role-popover > span { opacity: 1; transform: none; transition-delay: 40ms; }
 .about-role-popover ul { list-style: none; margin: 12px 0 0; padding: 0; }
 .about-role-popover li { border-top: 1px solid var(--line); padding: 9px 0; font-size: clamp(13px, 1.3vw, 18px); font-weight: 650; line-height: 1.12; letter-spacing: -.04em; text-transform: uppercase; opacity: 0; transform: translateX(-12px); transition: opacity .32s cubic-bezier(.22, 1, .36, 1), transform .32s cubic-bezier(.22, 1, .36, 1); }
-.about-portrait-frame:hover .about-role-popover li,
-.about-portrait-frame:focus-within .about-role-popover li,
 .about-role-disclosure[data-open="true"] .about-role-popover li { opacity: 1; transform: none; }
-.about-portrait-frame:hover .about-role-popover li:nth-child(1),
-.about-portrait-frame:focus-within .about-role-popover li:nth-child(1),
 .about-role-disclosure[data-open="true"] .about-role-popover li:nth-child(1) { transition-delay: 70ms; }
-.about-portrait-frame:hover .about-role-popover li:nth-child(2),
-.about-portrait-frame:focus-within .about-role-popover li:nth-child(2),
 .about-role-disclosure[data-open="true"] .about-role-popover li:nth-child(2) { transition-delay: 130ms; }
-.about-portrait-frame:hover .about-role-popover li:nth-child(3),
-.about-portrait-frame:focus-within .about-role-popover li:nth-child(3),
 .about-role-disclosure[data-open="true"] .about-role-popover li:nth-child(3) { transition-delay: 190ms; }
-.about-portrait-frame:hover .about-role-popover li:nth-child(4),
-.about-portrait-frame:focus-within .about-role-popover li:nth-child(4),
 .about-role-disclosure[data-open="true"] .about-role-popover li:nth-child(4) { transition-delay: 250ms; }
 .about-aside-note { display: grid; grid-template-columns: 25px 1fr; align-items: start; gap: 8px; }
 .about-aside-note .asterisk { color: var(--accent-bright); }
