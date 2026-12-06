@@ -79,11 +79,23 @@ function createFrontFaceLabelTexture() {
 
   ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  const titleText = 'L U C Y   W A N G';
   ctx.font = '600 68px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
-  ctx.fillText('L U C Y   W A N G', size / 2, size * 0.468);
+  const titleWidth = ctx.measureText(titleText).width;
+  ctx.fillText(titleText, size / 2, size * 0.456);
 
-  ctx.font = '500 23px "Space Grotesk", "DM Mono", sans-serif';
-  ctx.fillText('C R E A T I V E   P O R T F O L I O', size / 2, size * 0.558);
+  // Enlarge CREATIVE PORTFOLIO and justify letter-spacing so left & right edges align flush with LUCY WANG
+  const subChars = 'CREATIVE PORTFOLIO'.split('');
+  ctx.font = '500 33px "Space Grotesk", "Plus Jakarta Sans", sans-serif';
+  const charWidths = subChars.map((ch) => ctx.measureText(ch).width);
+  const rawSubWidth = charWidths.reduce((a, b) => a + b, 0);
+  const extraGap = (titleWidth - rawSubWidth) / Math.max(1, subChars.length - 1);
+  ctx.textAlign = 'left';
+  let cursorX = size / 2 - titleWidth / 2;
+  for (let i = 0; i < subChars.length; i++) {
+    ctx.fillText(subChars[i], cursorX, size * 0.562);
+    cursorX += charWidths[i] + extraGap;
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;
