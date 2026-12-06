@@ -612,12 +612,15 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   .youtube-project-cover > span { display: none; }
 }
 
-/* Education ("Learning in motion."): extend top and bottom boundary lines edge-to-edge */
+/* About ("Ideas across disciplines.") & Education ("Learning in motion."):
+   full-bleed hairline dividers that taper and fade smoothly toward both viewport edges */
+.section.about,
 .section.education,
 .section.skills {
   position: relative;
   border-top: 0;
 }
+.section.about::before,
 .section.education::before,
 .section.skills::before {
   content: "";
@@ -625,9 +628,18 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   top: 0;
   left: 50%;
   width: 100vw;
-  height: 1px;
+  height: 1.5px;
   transform: translateX(-50%);
-  background: var(--line);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--line) 55%, transparent) 12%,
+    var(--line) 28%,
+    var(--line) 72%,
+    color-mix(in srgb, var(--line) 55%, transparent) 88%,
+    transparent 100%
+  );
+  clip-path: polygon(0 50%, 22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%);
   pointer-events: none;
 }
 
