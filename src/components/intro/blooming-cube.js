@@ -360,50 +360,12 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
-  // Right face (+X): User's silhouette artwork with WHITE made transparent (and outside of circle transparent),
-  // leaving the crisp dark ink hair, sunglasses, ear & shoulder lines directly on the Smoked Quartz glass!
-  const rightSilhouetteMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uMap: { value: null },
-      uOpacity: { value: 0.92 },
-      uInkColor: { value: new THREE.Color('#090E18') },
-      uRingColor: { value: new THREE.Color('#DCEBFF') },
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uMap;
-      uniform float uOpacity;
-      uniform vec3 uInkColor;
-      uniform vec3 uRingColor;
-      varying vec2 vUv;
-
-      void main() {
-        vec4 tex = texture2D(uMap, vUv);
-        float luma = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
-        float dist = length(vUv - vec2(0.5));
-
-        // Clip cleanly to the inner circle (radius ~0.456 of the square image) so outer corners stay transparent
-        float insideCircle = smoothstep(0.458, 0.448, dist);
-        // White pixels -> transparent (0.0), dark ink pixels -> opaque (1.0)
-        float darkInk = smoothstep(0.62, 0.28, luma) * insideCircle;
-
-        // Whisper-delicate circular rim framing the silhouette cleanly on the frosted glass
-        float ring = exp(-pow((dist - 0.456) * 210.0, 2.0)) * 0.42;
-
-        float finalAlpha = clamp(darkInk + ring, 0.0, 1.0) * uOpacity;
-        if (finalAlpha <= 0.005) discard;
-
-        vec3 col = mix(uInkColor, uRingColor, clamp(ring / max(finalAlpha / max(uOpacity, 0.001), 0.001), 0.0, 1.0));
-        gl_FragColor = vec4(col, finalAlpha);
-      }
-    `,
+  // Right face (+X): User's silhouette artwork with BLACK made transparent via alphaMap,
+  // leaving only the crisp white silhouette medallion on the Smoked Quartz glass.
+  const rightSilhouetteMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color('#FFFFFF'),
     transparent: true,
+    opacity: 0.9,
     depthWrite: false,
   });
 
@@ -414,11 +376,11 @@ export function createBloomingGlassSculpture(isMobile) {
   texLoader.load(silhouetteUrl, (tex) => {
     tex.anisotropy = 8;
     rightSilhouetteTex = tex;
-    rightSilhouetteMat.uniforms.uMap.value = tex;
+    rightSilhouetteMat.alphaMap = tex;
     rightSilhouetteMat.needsUpdate = true;
   });
 
-  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.74, S * 0.74);
+  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.65, S * 0.65);
   const rightLabelMesh = new THREE.Mesh(rightLabelGeo, rightSilhouetteMat);
   rightLabelMesh.position.set(half + 0.04, 0, 0);
   rightLabelMesh.rotation.y = Math.PI / 2;
@@ -445,7 +407,7 @@ export function createBloomingGlassSculpture(isMobile) {
     // Front etched typography & right-face silhouette medallion fade gently as cube melts (10-19%)
     const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
     labelMat.opacity = 0.94 * faceArtFade;
-    rightSilhouetteMat.uniforms.uOpacity.value = 0.92 * faceArtFade;
+    rightSilhouetteMat.opacity = 0.9 * faceArtFade;
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
