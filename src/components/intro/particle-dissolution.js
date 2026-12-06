@@ -99,7 +99,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         localNorm.z * 0.7 + (rand() - 0.5) * 1.4
       );
 
-      const isTwinkleStar = !isCube && rand() < 0.08;
+      const isTwinkleStar = !isCube && rand() < (isMobile ? 0.12 : 0.08);
       // For cube particles, order ignition from TOP (+1.05) -> BOTTOM (-1.05) to match the melting wavefront!
       const topDownPhase = isCube
         ? clamp((1.08 - localPos.y) / 2.16, 0, 1) * 0.78 + rand() * 0.22
@@ -120,7 +120,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         phase: topDownPhase,
         turbulenceSeed: rand() * Math.PI * 2,
         twinkleSpeed: 3.2 + rand() * 4.4,
-        // Powdery fine sand grains + ~8% bright twinkling star glints
+        // Powdery fine sand grains + bright twinkling star glints
         size: isTwinkleStar
           ? 1.5 + rand() * 1.4
           : isCube
@@ -132,14 +132,14 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   }
 
   // Dense, powdery fine-sand sampling across the Smoked Quartz cube surface
-  const cubeBudget = isMobile ? 1400 : 4200;
+  const cubeBudget = isMobile ? 2200 : 4200;
   const perCubeMesh = Math.max(120, Math.round(cubeBudget / Math.max(1, cubeMeshes.length)));
   for (const m of cubeMeshes) {
     sampleMesh(m, perCubeMesh, true);
   }
 
   // Fine sand-grain surface sampling across all 12 miniature 3D icons
-  const perIconBudget = isMobile ? 110 : 320;
+  const perIconBudget = isMobile ? 190 : 320;
   for (const entry of iconItems) {
     const childMeshes = [];
     entry.group.traverse((obj) => {
@@ -191,7 +191,8 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
 
   const material = new THREE.ShaderMaterial({
     uniforms: {
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2) },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uSizeBoost: { value: isMobile ? 1.75 : 1.0 },
     },
     vertexShader: /* glsl */ `
       attribute float aSize;
@@ -199,6 +200,7 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
       attribute float aSparkle;
       attribute vec3 aColor;
       uniform float uPixelRatio;
+      uniform float uSizeBoost;
       varying float vAlpha;
       varying float vSparkle;
       varying vec3 vColor;
@@ -209,8 +211,8 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         vColor = aColor;
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mvPosition;
-        float distScale = 12.5 / max(1.0, -mvPosition.z);
-        gl_PointSize = max(1.15, aSize * distScale * uPixelRatio);
+        float distScale = (12.5 * uSizeBoost) / max(1.0, -mvPosition.z);
+        gl_PointSize = max(1.35, aSize * distScale * uPixelRatio);
       }
     `,
     fragmentShader: /* glsl */ `
