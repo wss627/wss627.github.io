@@ -469,4 +469,6 @@ body {
 /* Desktop About: more breathing room between "Ideas across disciplines." and the portrait/text */
 @media (min-width: 851px) {
   .about .about-body { margin-top: clamp(72px, 9vh, 112px); }
+  /* match the space above the heading to the space below it */
+  .section.about { padding-top: calc(clamp(72px, 9vh, 112px) - 1px); }
 }
