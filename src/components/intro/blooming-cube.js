@@ -62,7 +62,8 @@ function createMicroFrostMaps(size = 512) {
 }
 
 /**
- * Etched front-face typography ("LUCY WANG. / MULTIDISCIPLINARY CREATIVE").
+ * Height-map texture for outward-embossed front-face typography ("LUCY WANG / CREATIVE PORTFOLIO").
+ * Drawn as crisp white alpha strokes so the glass-relief shader sculpts real 3D bevels & drop shadows.
  */
 function createFrontFaceLabelTexture() {
   const size = 1024;
@@ -76,19 +77,15 @@ function createFrontFaceLabelTexture() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
-  ctx.shadowColor = 'rgba(180, 212, 250, 0.25)';
-  ctx.shadowBlur = 10;
-  ctx.font = '500 66px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
-  ctx.fillStyle = 'rgba(248, 251, 255, 0.94)';
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(255, 255, 255, 1.0)';
+  ctx.font = '600 68px "Plus Jakarta Sans", "Space Grotesk", sans-serif';
   ctx.fillText('L U C Y   W A N G', size / 2, size * 0.468);
 
-  ctx.shadowBlur = 4;
-  ctx.font = '400 22px "Space Grotesk", "DM Mono", sans-serif';
-  ctx.fillStyle = 'rgba(214, 226, 244, 0.82)';
+  ctx.font = '500 23px "Space Grotesk", "DM Mono", sans-serif';
   ctx.fillText('C R E A T I V E   P O R T F O L I O', size / 2, size * 0.558);
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
@@ -318,10 +315,84 @@ export function createBloomingGlassSculpture(isMobile) {
     side: THREE.FrontSide,
   });
 
-  const labelMat = new THREE.MeshBasicMaterial({
-    map: frontLabelTex,
+  // Outward-embossed frosted glass relief shader for front-face typography ("LUCY WANG / CREATIVE PORTFOLIO")
+  const labelMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: frontLabelTex },
+      uOpacity: { value: 1.0 },
+      uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap;
+      uniform float uOpacity;
+      uniform vec2 uTexel;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
+
+      void main() {
+        float hC = texture2D(uMap, vUv).a;
+
+        // Fine multi-tap height gradient tailored to crisp raised letter strokes
+        vec2 step1 = uTexel * 1.4;
+        vec2 step2 = uTexel * 3.0;
+        float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).a * 0.65 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).a * 0.35;
+        float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).a * 0.65 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).a * 0.35;
+        float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).a * 0.65 + texture2D(uMap, vUv - vec2(0.0, step2.y)).a * 0.35;
+        float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).a * 0.65 + texture2D(uMap, vUv + vec2(0.0, step2.y)).a * 0.35;
+
+        float gx = hL - hR;
+        float gy = hD - hU;
+        vec2 lightDir2D = normalize(vec2(-0.65, 0.76));
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.3, -1.0, 1.0);
+
+        float raisedMask = smoothstep(0.08, 0.72, hC);
+        float outsideMask = 1.0 - raisedMask;
+
+        // Crisp specular highlight on the upper-left raised letter bevels
+        float highlight = max(bevel, 0.0) * smoothstep(0.05, 0.55, hC);
+
+        // Soft drop shadow cast toward bottom-right onto the Smoked Quartz glass
+        vec2 shadowOff1 = lightDir2D * (uTexel * 4.5);
+        vec2 shadowOff2 = lightDir2D * (uTexel * 9.0);
+        float castShadow = (
+          texture2D(uMap, vUv + shadowOff1).a * 0.65 +
+          texture2D(uMap, vUv + shadowOff2).a * 0.35
+        ) * outsideMask;
+        float bevelShadow = max(-bevel, 0.0) * (0.3 + 0.7 * outsideMask);
+        float shadow = clamp(castShadow * 0.65 + bevelShadow * 0.45, 0.0, 1.0);
+
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+        float sheen = 0.88 + 0.32 * pow(1.0 - ndotv, 1.4);
+
+        vec3 baseCol = vec3(0.86, 0.92, 0.99);
+        vec3 hiCol = vec3(1.0, 1.0, 1.0);
+        vec3 shCol = vec3(0.02, 0.05, 0.11);
+
+        float bodyAlpha = raisedMask * 0.48;
+        float hiAlpha = highlight * 0.76 * sheen;
+        float shAlpha = shadow * 0.62;
+
+        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.96) * uOpacity;
+        if (totalAlpha <= 0.004) discard;
+
+        vec3 col = (baseCol * bodyAlpha + hiCol * hiAlpha + shCol * shAlpha) / max(bodyAlpha + hiAlpha + shAlpha, 0.001);
+        gl_FragColor = vec4(col, totalAlpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.94,
     depthWrite: false,
   });
 
@@ -472,9 +543,9 @@ export function createBloomingGlassSculpture(isMobile) {
     shellFrontMat.opacity = 0.34 * alpha;
     shellFresnelMat.uniforms.uStrength.value = 0.62 * alpha;
 
-    // Front etched typography & right-face glass relief fade gently as cube melts (10-19%)
+    // Front glass-relief typography & right-face glass relief fade gently as cube melts (10-19%)
     const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
-    labelMat.opacity = 0.94 * faceArtFade;
+    labelMat.uniforms.uOpacity.value = faceArtFade;
     rightSilhouetteMat.uniforms.uOpacity.value = faceArtFade;
 
     // Pronounced weightless zero-gravity vertical floating bob
