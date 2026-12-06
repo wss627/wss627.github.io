@@ -25,6 +25,10 @@ function withWallCovers(project, index) {
           cover_url: '/projects/digital-marketing/capital-futures-cover.jpg',
           cover_url_light: '/projects/digital-marketing/capital-futures-cover-light.jpg',
         }
+      : project.slug === 'gojess-website-visuals'
+      ? {
+          cover_url: '/projects/graphic-design/gojess/01-hero-desktop.jpg',
+        }
       : {}),
     n: String(index + 1).padStart(2, '0'),
   };
@@ -130,57 +134,12 @@ export function heroWall() {
   ];
 
   const laneThreeGraphics = [
-    {
-      slug: 'wall-default-3-2',
-      title: 'Kilmainham Gaol Books · Reels',
-      client: 'SOCIAL MEDIA',
-      cover_url: '/projects/social-media/kilmainham-gaol-books/reels-cover.jpg',
-      graphic: 'REEL / CONTENT',
-      n: '02',
-    },
-    {
-      slug: 'wall-default-3-3',
-      title: 'Ireland Cost of Living · YouTube',
-      client: 'VIDEO & YOUTUBE',
-      cover_url: '/projects/youtube/ireland-living-cost-cover.jpg',
-      graphic: 'GROWTH / MEDIA',
-      href: '/youtube',
-      n: '03',
-    },
-    {
-      slug: 'wall-default-3-4',
-      title: 'GoJESS · Taro Bubble Tea Hero',
-      client: 'GRAPHIC DESIGN',
-      cover_url: '/projects/graphic-design/gojess/01-hero-desktop.jpg',
-      graphic: 'IDEA / VOICE',
-      n: '04',
-    },
-    {
-      slug: 'wall-default-3-1',
-      title: 'Croatia Travel Vlog · YouTube',
-      client: 'VIDEO & YOUTUBE',
-      cover_url: '/projects/youtube/croatia-cover.jpg',
-      graphic: 'MOTION / FRAME',
-      href: '/youtube',
-      n: '01',
-    },
-    {
-      slug: 'wall-default-3-5',
-      title: 'Iceland Travel Vlog · YouTube',
-      client: 'VIDEO & YOUTUBE',
-      cover_url: '/projects/youtube/iceland-cover.jpg',
-      graphic: 'CUT / PACE',
-      href: '/youtube',
-      n: '05',
-    },
-    {
-      slug: 'wall-default-3-6',
-      title: 'Shiny Handmade · Packaging',
-      client: 'BRANDING',
-      cover_url: '/projects/branding/shiny/04-tags-packaging.jpg',
-      graphic: 'WORK / ARCHIVE',
-      n: '06',
-    },
+    { slug: 'wall-default-3-2', title: 'Creativity in Motion', client: 'CREATIVITY', graphic: 'CREATIVITY / MOTION', n: '02' },
+    { slug: 'wall-default-3-3', title: 'Digital Marketing', client: 'DIGITAL', graphic: 'GROWTH / MEDIA', n: '03' },
+    { slug: 'wall-default-3-4', title: 'Content Strategy', client: 'NARRATIVE', graphic: 'IDEA / VOICE', n: '04' },
+    { slug: 'wall-default-3-1', title: 'Creative Direction', client: 'DESIGN', graphic: 'DESIGN / CRAFT', n: '01' },
+    { slug: 'wall-default-3-5', title: 'Visual Storytelling', client: 'CREATOR', graphic: 'VISUAL / STORY', n: '05' },
+    { slug: 'wall-default-3-6', title: 'Brand Partnerships', client: 'LUCY PORTFOLIO', graphic: 'BRAND / IMPACT', n: '06' },
   ];
 
   const defaultLaneThree = [];

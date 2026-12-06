@@ -93,10 +93,12 @@ test('heroWall lane 1: the two digital-marketing wall covers replace cover_url a
     assert.equal(tile.cover_url, `/projects/digital-marketing/${name}.jpg`);
     assert.equal(tile.cover_url_light, `/projects/digital-marketing/${name}-light.jpg`);
   }
-  for (const tile of lane.filter((t) => !(t.slug in covers))) {
+  for (const tile of lane.filter((t) => !(t.slug in covers) && t.slug !== 'gojess-website-visuals')) {
     const source = projects.find((p) => p.slug === tile.slug);
     assert.equal(tile.cover_url, source.cover_url, tile.slug);
   }
+  const gojess = lane.find((t) => t.slug === 'gojess-website-visuals');
+  if (gojess) assert.equal(gojess.cover_url, '/projects/graphic-design/gojess/01-hero-desktop.jpg');
 });
 
 test('heroWall: data.js projects are not mutated', () => {
