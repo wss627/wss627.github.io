@@ -391,10 +391,10 @@ const base = import.meta.env.BASE_URL;
 
         const img = offCtx.getImageData(0, 0, w, h).data;
         const hits: Array<[number, number, number, number, number]> = [];
-        for (let y = 0; y < h; y += 2) {
-          for (let x = 0; x < w; x += 2) {
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
             const idx = (y * w + x) * 4;
-            if (img[idx + 3] > 110) {
+            if (img[idx + 3] > 120) {
               hits.push([x, y, img[idx], img[idx + 1], img[idx + 2]]);
             }
           }
@@ -404,11 +404,11 @@ const base = import.meta.env.BASE_URL;
           return;
         }
 
-        // Keep ~750 crisp fine grains for 60fps mobile performance
-        const maxParticles = 760;
+        // Ultra-fine magical stardust grains (~1350 tiny pinpoints) for silky 60fps crystallization
+        const maxParticles = 1350;
         const stride = hits.length > maxParticles ? hits.length / maxParticles : 1;
-        const padX = 48;
-        const padY = 64;
+        const padX = 52;
+        const padY = 68;
         const cx = w * 0.5;
         const cy = h * 0.5;
         const isLight = document.documentElement.dataset.theme === 'light';
@@ -419,13 +419,13 @@ const base = import.meta.env.BASE_URL;
         }> = [];
         for (let i = 0; i < hits.length; i += stride) {
           const [px, py, r, g, b] = hits[Math.floor(i)];
-          const angle = Math.atan2(py - cy, px - cx) + rand(-0.9, 0.9);
-          const dist = rand(42, 130);
-          const sx = px + Math.cos(angle) * dist + rand(-22, 22);
-          const sy = py + Math.sin(angle) * dist + rand(-22, 22);
-          // Slight orbital curve as dust swirls back into the letterforms
-          const midAngle = angle + rand(-0.6, 0.6);
-          const midDist = dist * rand(0.35, 0.58);
+          const angle = Math.atan2(py - cy, px - cx) + rand(-1.05, 1.05);
+          const dist = rand(36, 125);
+          const sx = px + Math.cos(angle) * dist + rand(-18, 18);
+          const sy = py + Math.sin(angle) * dist + rand(-18, 18);
+          // Graceful magical swirl curve as dust drifts into the letterforms
+          const midAngle = angle + rand(-0.75, 0.75);
+          const midDist = dist * rand(0.32, 0.56);
           particles.push({
             tx: px + padX,
             ty: py + padY,
@@ -434,9 +434,9 @@ const base = import.meta.env.BASE_URL;
             ctrlX: px + Math.cos(midAngle) * midDist + padX,
             ctrlY: py + Math.sin(midAngle) * midDist + padY,
             r, g, b,
-            size: rand(0.85, 1.85),
-            delay: (px / Math.max(w, 1)) * 0.14 + rand(0, 0.22),
-            sparkle: Math.random() > 0.72 ? rand(0.4, 1) : 0,
+            size: rand(0.55, 1.15),
+            delay: (px / Math.max(w, 1)) * 0.16 + rand(0, 0.24),
+            sparkle: Math.random() > 0.65 ? rand(0.45, 1) : 0,
           });
         }
 
@@ -463,39 +463,47 @@ const base = import.meta.env.BASE_URL;
         }
         ctx.scale(dpr, dpr);
 
-        const duration = 1350;
+        const duration = 1450;
         const start = performance.now();
+        const smooth = (edge0: number, edge1: number, x: number) => {
+          const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        };
         const tick = (now: number) => {
           const elapsed = (now - start) / duration;
           ctx.clearRect(0, 0, cw, ch);
 
-          // Cross-fade into the real crisp DOM heading once the dust locks in
-          const handoff = elapsed <= 0.74 ? 0 : Math.min(1, (elapsed - 0.74) / 0.24);
+          // Continuous magical crystallization: real text rises smoothly (0.50 -> 0.96)
+          // while the last stardust grains are still swirling in — zero pause, zero snap!
+          const handoff = smooth(0.5, 0.96, elapsed);
           if (handoff > 0) heading.style.opacity = handoff.toFixed(3);
-          const dustAlpha = 1 - handoff;
+          const dustFade = 1 - smooth(0.68, 0.99, elapsed);
 
-          if (dustAlpha > 0.005) {
+          if (dustFade > 0.004) {
             for (let i = 0; i < particles.length; i += 1) {
               const p = particles[i];
-              const localT = Math.max(0, Math.min(1, (elapsed - p.delay) / (0.82 - p.delay)));
+              const span = Math.max(0.28, 0.96 - p.delay);
+              const localT = Math.max(0, Math.min(1, (elapsed - p.delay) / span));
               if (localT <= 0) continue;
-              const ease = 1 - Math.pow(1 - localT, 3.1);
+              // Continuous ease-out all the way to arrival so grains never stall before handoff
+              const ease = 1 - Math.pow(1 - localT, 3.4);
               const inv = 1 - ease;
               const x = inv * inv * p.sx + 2 * inv * ease * p.ctrlX + ease * ease * p.tx;
               const y = inv * inv * p.sy + 2 * inv * ease * p.ctrlY + ease * ease * p.ty;
-              const alpha = Math.min(1, localT * 3.2) * dustAlpha;
-              // Crisp starlight glint on selected grains while in flight (dark mode only)
-              if (!isLight && p.sparkle > 0 && localT < 0.85) {
-                const glint = (1 - localT / 0.85) * p.sparkle;
-                const rr = Math.round(p.r + (234 - p.r) * glint);
-                const gg = Math.round(p.g + (244 - p.g) * glint);
+              const alpha = Math.min(1, localT * 3.5) * dustFade;
+              if (!isLight && p.sparkle > 0 && localT < 0.92) {
+                const glint = (1 - localT / 0.92) * p.sparkle;
+                const rr = Math.round(p.r + (238 - p.r) * glint);
+                const gg = Math.round(p.g + (246 - p.g) * glint);
                 const bb = Math.round(p.b + (255 - p.b) * glint);
                 ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
               } else {
                 ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`;
               }
-              const sz = p.size * (1.25 - ease * 0.28);
-              ctx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
+              const sz = p.size * (1.2 - ease * 0.25);
+              ctx.beginPath();
+              ctx.arc(x, y, sz * 0.55, 0, Math.PI * 2);
+              ctx.fill();
             }
           }
 
