@@ -80,7 +80,7 @@ export function heroWall() {
     },
     {
       slug: 'wall-default-2-1',
-      title: 'Holiday Trees — iPad Illustrations',
+      title: 'Hand-Drawn Illustration',
       client: 'ILLUSTRATION',
       cover_url: '/projects/illustrations/christmas-ipad.jpg',
       cover_url_light: '/projects/illustrations/christmas-ipad-light.jpg',
