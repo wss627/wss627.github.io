@@ -301,24 +301,24 @@ export function createGlassIcons(isMobile) {
   // Constellation node positions arranged in a graceful celestial arc across 3D space
   const specs = [
     // Photography constellation wing (left)
-    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.36, end: 0.48, pos: [-2.45, 1.12, 0.55], mobilePos: [-0.95, 1.4, 0.25], rot: [0.16, 0.36, -0.08], orbitR: 0.1, orbitSpd: 0.56, build: buildCamera, mobileShow: true },
-    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.39, end: 0.51, pos: [-3.1, -0.28, -0.55], mobilePos: [-1.05, 0.0, -0.35], rot: [0.2, 0.48, 0.12], orbitR: 0.09, orbitSpd: 0.48, build: buildLens, mobileShow: true },
-    { id: 'film-roll', label: 'Photography · Film Roll', discipline: 'Photography', section: '#work', start: 0.42, end: 0.54, pos: [-1.32, 1.72, -0.65], mobilePos: [-0.4, 2.05, -0.4], rot: [0.14, 0.24, -0.18], orbitR: 0.1, orbitSpd: 0.62, build: buildFilmRoll, mobileShow: false },
-    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.45, end: 0.56, pos: [-2.05, -1.35, 0.4], mobilePos: [-0.92, -1.38, 0.2], rot: [-0.1, 0.28, 0.12], orbitR: 0.11, orbitSpd: 0.52, build: buildPolaroid, mobileShow: true },
+    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.30, end: 0.41, pos: [-2.45, 1.12, 0.55], mobilePos: [-0.95, 1.4, 0.25], rot: [0.16, 0.36, -0.08], orbitR: 0.1, orbitSpd: 0.56, build: buildCamera, mobileShow: true },
+    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.33, end: 0.43, pos: [-3.1, -0.28, -0.55], mobilePos: [-1.05, 0.0, -0.35], rot: [0.2, 0.48, 0.12], orbitR: 0.09, orbitSpd: 0.48, build: buildLens, mobileShow: true },
+    { id: 'film-roll', label: 'Photography · Film Roll', discipline: 'Photography', section: '#work', start: 0.35, end: 0.45, pos: [-1.32, 1.72, -0.65], mobilePos: [-0.4, 2.05, -0.4], rot: [0.14, 0.24, -0.18], orbitR: 0.1, orbitSpd: 0.62, build: buildFilmRoll, mobileShow: false },
+    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.37, end: 0.47, pos: [-2.05, -1.35, 0.4], mobilePos: [-0.92, -1.38, 0.2], rot: [-0.1, 0.28, 0.12], orbitR: 0.11, orbitSpd: 0.52, build: buildPolaroid, mobileShow: true },
 
     // Video Production constellation wing (upper-right)
-    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.48, end: 0.59, pos: [2.48, 1.08, 0.5], mobilePos: [0.95, 1.38, 0.25], rot: [0.14, -0.38, 0.08], orbitR: 0.1, orbitSpd: 0.58, build: buildCamcorder, mobileShow: true },
-    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.51, end: 0.62, pos: [1.38, 1.75, -0.5], mobilePos: [0.55, 2.05, -0.3], rot: [0.1, -0.28, 0.14], orbitR: 0.09, orbitSpd: 0.5, build: buildClapperboard, mobileShow: true },
+    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.40, end: 0.50, pos: [2.48, 1.08, 0.5], mobilePos: [0.95, 1.38, 0.25], rot: [0.14, -0.38, 0.08], orbitR: 0.1, orbitSpd: 0.58, build: buildCamcorder, mobileShow: true },
+    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.42, end: 0.52, pos: [1.38, 1.75, -0.5], mobilePos: [0.55, 2.05, -0.3], rot: [0.1, -0.28, 0.14], orbitR: 0.09, orbitSpd: 0.5, build: buildClapperboard, mobileShow: true },
 
     // Graphic Design constellation bridge (center)
-    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.55, end: 0.65, pos: [-0.62, 0.62, 0.85], mobilePos: [-0.35, 0.68, 0.45], rot: [0.1, 0.22, -0.26], orbitR: 0.08, orbitSpd: 0.64, build: buildPenTool, mobileShow: true },
-    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.57, end: 0.67, pos: [-0.42, -1.58, 0.3], mobilePos: [-0.1, -1.98, 0.15], rot: [0.22, 0.2, -0.05], orbitR: 0.09, orbitSpd: 0.46, build: buildLaptop, mobileShow: true },
-    { id: 'mouse', label: 'Graphic Design · Mouse', discipline: 'Graphic Design', section: '#work', start: 0.59, end: 0.68, pos: [-3.05, 0.92, -0.9], mobilePos: [-1.0, 0.7, -0.4], rot: [0.3, 0.36, 0.16], orbitR: 0.1, orbitSpd: 0.58, build: buildMouse, mobileShow: false },
+    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.45, end: 0.55, pos: [-0.62, 0.62, 0.85], mobilePos: [-0.35, 0.68, 0.45], rot: [0.1, 0.22, -0.26], orbitR: 0.08, orbitSpd: 0.64, build: buildPenTool, mobileShow: true },
+    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.47, end: 0.57, pos: [-0.42, -1.58, 0.3], mobilePos: [-0.1, -1.98, 0.15], rot: [0.22, 0.2, -0.05], orbitR: 0.09, orbitSpd: 0.46, build: buildLaptop, mobileShow: true },
+    { id: 'mouse', label: 'Graphic Design · Mouse', discipline: 'Graphic Design', section: '#work', start: 0.49, end: 0.58, pos: [-3.05, 0.92, -0.9], mobilePos: [-1.0, 0.7, -0.4], rot: [0.3, 0.36, 0.16], orbitR: 0.1, orbitSpd: 0.58, build: buildMouse, mobileShow: false },
 
     // Travel constellation wing (lower-right)
-    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.61, end: 0.70, pos: [0.95, 0.32, 0.92], mobilePos: [0.48, 0.42, 0.45], rot: [0.2, -0.3, 0.14], orbitR: 0.12, orbitSpd: 0.66, build: buildAirplane, mobileShow: true },
-    { id: 'passport', label: 'Travel · Passport', discipline: 'Travel', section: '#about', start: 0.63, end: 0.71, pos: [3.12, -0.14, -0.5], mobilePos: [1.0, -0.18, -0.3], rot: [0.12, -0.44, 0.1], orbitR: 0.09, orbitSpd: 0.48, build: buildPassport, mobileShow: false },
-    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.65, end: 0.73, pos: [2.15, -1.32, 0.45], mobilePos: [0.92, -1.38, 0.25], rot: [0.14, -0.28, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
+    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.51, end: 0.60, pos: [0.95, 0.32, 0.92], mobilePos: [0.48, 0.42, 0.45], rot: [0.2, -0.3, 0.14], orbitR: 0.12, orbitSpd: 0.66, build: buildAirplane, mobileShow: true },
+    { id: 'passport', label: 'Travel · Passport', discipline: 'Travel', section: '#about', start: 0.52, end: 0.61, pos: [3.12, -0.14, -0.5], mobilePos: [1.0, -0.18, -0.3], rot: [0.12, -0.44, 0.1], orbitR: 0.09, orbitSpd: 0.48, build: buildPassport, mobileShow: false },
+    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.54, end: 0.62, pos: [2.15, -1.32, 0.45], mobilePos: [0.92, -1.38, 0.25], rot: [0.14, -0.28, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
   ];
 
   // Celestial constellation connections between neighboring creative stars
@@ -434,13 +434,14 @@ export function createGlassIcons(isMobile) {
   }
 
   function update(progress, elapsed, reducedMotion) {
-    if (progress < 0.34 || progress > 0.86) {
+    if (progress < 0.28 || progress > 0.78) {
       root.visible = false;
       return;
     }
     root.visible = true;
 
-    const surfaceDissolve = smoothstep(0.735, 0.835, progress);
+    // Icons begin dissolving into the extended cosmic stardust burst at 62–74%
+    const surfaceDissolve = smoothstep(0.62, 0.74, progress);
     const solidAlpha = 1 - surfaceDissolve;
 
     baseGlassMat.opacity = clamp(0.28 * solidAlpha, 0, 0.28);
@@ -450,7 +451,7 @@ export function createGlassIcons(isMobile) {
     recMat.opacity = clamp(blink * solidAlpha, 0, 0.88);
 
     // Subtle cosmic starlight & deep-space dust fade in with the icons, dissolve with them
-    const cosmosIn = smoothstep(0.36, 0.52, progress);
+    const cosmosIn = smoothstep(0.30, 0.46, progress);
     starSpriteMat.opacity = clamp(0.58 * cosmosIn * solidAlpha, 0, 0.6);
     bgStarMat.opacity = clamp(0.45 * cosmosIn * solidAlpha, 0, 0.45);
     lineMat.opacity = clamp(0.42 * solidAlpha, 0, 0.42);

@@ -64,7 +64,7 @@ function createStudioEnvironment(renderer) {
  */
 export function mountIntroScene(
   canvas,
-  { isMobile = false, reducedMotion = false, onHoverIcon = null, onSelectIcon = null } = {}
+  { isMobile = false, reducedMotion = false, onHoverIcon = null } = {}
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -174,17 +174,6 @@ export function mountIntroScene(
     pointerNdc.set(nx, -ny);
   }
 
-  function handleCanvasClick() {
-    if (!onSelectIcon || !glassIcons.root.visible || currentProgress > 0.78) return;
-    raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(glassIcons.root.children, true);
-    const hit = hits.find((h) => h.object.userData?.iconId);
-    if (hit) {
-      const entry = glassIcons.items.find((it) => it.spec.id === hit.object.userData.iconId);
-      if (entry) onSelectIcon(entry.spec);
-    }
-  }
-
   function renderFrame() {
     if (disposed) return;
     rafId = requestAnimationFrame(renderFrame);
@@ -236,14 +225,13 @@ export function mountIntroScene(
     // --- Stage 4 (68-99%): Surface-Originating 3D Particle Dissolution ---
     particles.update(p, elapsed, reducedMotion);
 
-    // Desktop raycaster hover detection on 3D icons
-    if (!isMobile && glassIcons.root.visible && p > 0.38 && p < 0.74) {
+    // Desktop raycaster hover detection on 3D icons (visual hover & label only, no page click-through)
+    if (!isMobile && glassIcons.root.visible && p > 0.32 && p < 0.66) {
       raycaster.setFromCamera(pointerNdc, camera);
       const hits = raycaster.intersectObjects(glassIcons.root.children, true);
       const hit = hits.find((h) => h.object.userData?.iconId);
       const nextId = hit ? hit.object.userData.iconId : null;
       glassIcons.setHoveredId(nextId);
-      canvas.style.cursor = nextId ? 'pointer' : '';
 
       if (nextId !== lastHoveredId) {
         lastHoveredId = nextId;
@@ -264,7 +252,6 @@ export function mountIntroScene(
     } else if (lastHoveredId !== null) {
       lastHoveredId = null;
       glassIcons.setHoveredId(null);
-      canvas.style.cursor = '';
       if (onHoverIcon) onHoverIcon(null);
     }
 
@@ -284,7 +271,6 @@ export function mountIntroScene(
 
   rafId = requestAnimationFrame(renderFrame);
   window.addEventListener('resize', resize);
-  canvas.addEventListener('click', handleCanvasClick);
 
   return {
     setProgress,
@@ -294,7 +280,6 @@ export function mountIntroScene(
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      canvas.removeEventListener('click', handleCanvasClick);
       sculpture.dispose();
       glassIcons.dispose();
       particles.dispose();

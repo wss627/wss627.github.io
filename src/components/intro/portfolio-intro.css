@@ -22,7 +22,7 @@
 /* Tall native scroll track (~8-10s at normal scroll pace) */
 .intro-scroll-track {
   position: relative;
-  height: 620vh;
+  height: 700vh;
   background:
     radial-gradient(68% 48% at 50% 42%, rgba(57, 139, 255, 0.1) 0%, rgba(8, 11, 18, 0) 72%),
     var(--intro-bg);
@@ -34,7 +34,7 @@
 }
 
 .intro-demo-root.is-homepage-overlay .intro-scroll-track {
-  height: 420vh;
+  height: 560vh;
   margin-bottom: -100vh;
   background: transparent;
 }

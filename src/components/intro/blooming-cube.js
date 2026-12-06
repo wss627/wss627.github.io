@@ -293,8 +293,8 @@ export function createBloomingGlassSculpture(isMobile) {
   root.add(labelMesh);
 
   function update(progress, elapsed, reducedMotion) {
-    // Direct ethereal cube dissolution (18% -> 39%): no panels falling open!
-    const cubeDissolve = smoothstep(0.18, 0.39, progress);
+    // Direct ethereal cube dissolution (15% -> 35%): leaves generous room for the extended finale
+    const cubeDissolve = smoothstep(0.15, 0.35, progress);
     const activeTime = reducedMotion ? 0 : elapsed;
 
     const alpha = 1 - cubeDissolve;
@@ -303,12 +303,11 @@ export function createBloomingGlassSculpture(isMobile) {
     shellBackMat.opacity = 0.22 * alpha;
     shellBackFresnelMat.uniforms.uStrength.value = 0.24 * alpha;
     shellFrontMat.opacity = 0.34 * alpha;
-    // Grazing Fresnel rim lingers softly a beat longer as the body evaporates into mist
-    const rimAlpha = 1 - smoothstep(0.22, 0.4, progress);
+    const rimAlpha = 1 - smoothstep(0.18, 0.36, progress);
     shellFresnelMat.uniforms.uStrength.value = 0.62 * rimAlpha;
 
-    // Front etched typography dissolves gently first (12-22%)
-    labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.12, 0.22, progress)), 0, 0.94);
+    // Front etched typography dissolves gently first (10-19%)
+    labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.10, 0.19, progress)), 0, 0.94);
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * alpha;

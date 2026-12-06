@@ -215,8 +215,8 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   const tmpWorld = new THREE.Vector3();
 
   function update(progress, elapsed, reducedMotion) {
-    const cubeActive = progress >= 0.14 && progress <= 0.52;
-    const iconsActive = progress >= 0.68 && progress < 0.996;
+    const cubeActive = progress >= 0.13 && progress <= 0.46;
+    const iconsActive = progress >= 0.58 && progress < 0.996;
 
     if (!cubeActive && !iconsActive) {
       points.visible = false;
@@ -227,8 +227,9 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     const posArr = geometry.attributes.position.array;
     const alphaArr = geometry.attributes.aAlpha.array;
 
-    const iconFlow = smoothstep(0.81, 0.96, progress);
-    const iconFadeOut = 1 - smoothstep(0.91, 0.992, progress);
+    // Extended cosmic stardust explosion & slow, unhurried flow into the live homepage (58% -> 99.5%)
+    const iconFlow = smoothstep(0.72, 0.97, progress);
+    const iconFadeOut = 1 - smoothstep(0.91, 0.995, progress);
 
     for (let i = 0; i < count; i++) {
       const s = samples[i];
@@ -239,12 +240,12 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
           alphaArr[i] = 0;
           continue;
         }
-        // Cube dissolves directly into luminous surface particles (15–46%)
-        const pOff = s.phase * 0.07;
-        const ignite = smoothstep(0.14 + pOff, 0.24 + pOff, progress);
-        const detach = smoothstep(0.20 + pOff * 0.7, 0.42 + pOff * 0.5, progress);
+        // Cube dissolves directly into fine sand stardust (14–42%)
+        const pOff = s.phase * 0.06;
+        const ignite = smoothstep(0.13 + pOff, 0.22 + pOff, progress);
+        const detach = smoothstep(0.18 + pOff * 0.7, 0.38 + pOff * 0.5, progress);
         const detachEased = detach * detach * (2 - detach);
-        const fadeOut = 1 - smoothstep(0.36 + pOff * 0.6, 0.48 + pOff * 0.4, progress);
+        const fadeOut = 1 - smoothstep(0.32 + pOff * 0.6, 0.43 + pOff * 0.4, progress);
 
         tmpWorld.copy(s.localPos).applyMatrix4(s.mesh.matrixWorld);
 
@@ -265,30 +266,30 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
           alphaArr[i] = 0;
           continue;
         }
-        // 12 3D icons dissolve into the flowing blue-white field unveiling the real homepage (68–99%)
-        const pOff = s.phase * 0.075;
-        const ignite = smoothstep(0.68 + pOff, 0.755 + pOff, progress);
-        const detach = smoothstep(0.73 + pOff * 0.8, 0.87 + pOff * 0.5, progress);
+        // 12 3D icons ignite & explode into an expansive, lingering powdery stardust field (58–99.5%)
+        const pOff = s.phase * 0.09;
+        const ignite = smoothstep(0.58 + pOff, 0.67 + pOff, progress);
+        const detach = smoothstep(0.63 + pOff * 0.8, 0.85 + pOff * 0.5, progress);
         const detachEased = detach * detach * (2 - detach);
 
         tmpWorld.copy(s.localPos).applyMatrix4(s.mesh.matrixWorld);
 
-        const turbAmp = detachEased * (reducedMotion ? 0.15 : 0.42);
-        const t = elapsed * 0.85 + s.turbulenceSeed;
-        const turbX = Math.sin(t + tmpWorld.y * 1.1) * turbAmp;
-        const turbY = Math.cos(t * 0.9 + tmpWorld.x * 1.1) * turbAmp;
-        const turbZ = Math.sin(t * 0.7 + tmpWorld.z) * turbAmp * 0.6;
+        const turbAmp = detachEased * (reducedMotion ? 0.15 : 0.55);
+        const t = elapsed * 0.75 + s.turbulenceSeed;
+        const turbX = Math.sin(t + tmpWorld.y * 1.0) * turbAmp;
+        const turbY = Math.cos(t * 0.85 + tmpWorld.x * 1.0) * turbAmp;
+        const turbZ = Math.sin(t * 0.65 + tmpWorld.z) * turbAmp * 0.65;
 
-        const streamX = iconFlow * (1.8 + s.phase * 2.8) * (s.colorMix > 0.5 ? 1 : -0.65);
-        const streamY = iconFlow * (1.1 + s.phase * 2.2) + Math.sin(s.turbulenceSeed + iconFlow * 4.0) * iconFlow * 0.6;
-        const streamZ = iconFlow * (1.4 - s.phase * 2.4);
+        const streamX = iconFlow * (2.2 + s.phase * 3.4) * (s.colorMix > 0.5 ? 1 : -0.75);
+        const streamY = iconFlow * (1.3 + s.phase * 2.6) + Math.sin(s.turbulenceSeed + iconFlow * 4.2) * iconFlow * 0.7;
+        const streamZ = iconFlow * (1.6 - s.phase * 2.8);
 
-        posArr[idx] = tmpWorld.x + s.driftDir.x * detachEased * 1.45 + turbX + streamX;
-        posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.35 + turbY + streamY;
-        posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.15 + turbZ + streamZ;
+        posArr[idx] = tmpWorld.x + s.driftDir.x * detachEased * 1.85 + turbX + streamX;
+        posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.65 + turbY + streamY;
+        posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.35 + turbZ + streamZ;
 
-        const shimmer = reducedMotion ? 1.0 : 0.76 + 0.24 * Math.sin(elapsed * 2.4 + s.turbulenceSeed);
-        alphaArr[i] = clamp(ignite * iconFadeOut * shimmer * 0.88, 0, 0.92);
+        const shimmer = reducedMotion ? 1.0 : 0.74 + 0.26 * Math.sin(elapsed * 2.2 + s.turbulenceSeed);
+        alphaArr[i] = clamp(ignite * iconFadeOut * shimmer * 0.9, 0, 0.94);
       }
     }
 

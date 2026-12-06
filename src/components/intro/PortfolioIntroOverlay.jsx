@@ -18,11 +18,11 @@ function smoothstep(edge0, edge1, x) {
 }
 
 function getStageMeta(progress) {
-  if (progress < 0.18) return { index: '01', name: 'Smoked Quartz Cube' };
-  if (progress < 0.40) return { index: '02', name: 'Cube Dissolution' };
-  if (progress < 0.56) return { index: '03', name: 'Photography & Video' };
-  if (progress < 0.72) return { index: '04', name: 'Design & Travel' };
-  if (progress < 0.88) return { index: '05', name: 'Particle Field' };
+  if (progress < 0.15) return { index: '01', name: 'Smoked Quartz Cube' };
+  if (progress < 0.34) return { index: '02', name: 'Cube Dissolution' };
+  if (progress < 0.48) return { index: '03', name: 'Photography & Video' };
+  if (progress < 0.62) return { index: '04', name: 'Design & Travel' };
+  if (progress < 0.84) return { index: '05', name: 'Stardust Field' };
   return { index: '06', name: 'Portfolio Reveal' };
 }
 
@@ -96,24 +96,6 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       isMobile: currentMobile,
       reducedMotion: currentReduced,
       onHoverIcon: (info) => setHoveredIcon(info),
-      onSelectIcon: (spec) => {
-        if (isHomepage) {
-          try {
-            window.sessionStorage.setItem(SESSION_KEY, '1');
-          } catch {
-            // ignore storage errors
-          }
-          const targetEl = document.querySelector(spec.section);
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: currentReduced ? 'auto' : 'smooth' });
-            return;
-          }
-        }
-        setToast(`${spec.discipline} → ${spec.section}`);
-        window.setTimeout(() => {
-          setToast((prev) => (prev.startsWith(spec.discipline) ? '' : prev));
-        }, 2600);
-      },
     });
 
     const params = new URLSearchParams(window.location.search);
@@ -222,12 +204,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     scrollToProgress(0);
   };
 
-  // Smooth stage opacity curves:
-  // On homepage mode, the #080B12 backdrop fades 85% -> 96% while luminous particles drift across the REAL homepage!
-  const stage1Opacity = 1 - smoothstep(0.12, 0.2, progress);
-  const backdropOpacity = isHomepage ? 1 - smoothstep(0.84, 0.96, progress) : 1;
+  // Extended, unhurried stardust explosion & slow homepage reveal (78% -> 98%)
+  const stage1Opacity = 1 - smoothstep(0.11, 0.18, progress);
+  const backdropOpacity = isHomepage ? 1 - smoothstep(0.78, 0.965, progress) : 1;
   const stageOpacity = isHomepage ? 1 - smoothstep(0.96, 0.996, progress) : 1;
-  const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.93, 0.985, progress);
+  const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.91, 0.985, progress);
   const demoRevealTranslate = (1 - demoRevealOpacity) * 20;
   const stageMeta = getStageMeta(progress);
   const pct = Math.round(progress * 100);
