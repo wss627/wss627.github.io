@@ -651,3 +651,60 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   .portfolio-filters .portfolio-filter-link:hover,
   .portfolio-filters .portfolio-filter-link:focus-visible { transform: none; }
 }
+
+/* Hero manifesto ("I CREATE. / I DESIGN. / I CONNECT."): subtle staggered signal-noise flicker */
+.hero-manifesto .manifesto-line {
+  position: relative;
+  display: block;
+  width: fit-content;
+  animation: manifesto-flicker 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line::before,
+.hero-manifesto .manifesto-line::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero-manifesto .manifesto-line::before {
+  color: var(--accent-bright);
+  animation: manifesto-slice-a 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line::after {
+  color: var(--ink);
+  animation: manifesto-slice-b 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line:nth-child(1),
+.hero-manifesto .manifesto-line:nth-child(1)::before,
+.hero-manifesto .manifesto-line:nth-child(1)::after { animation-delay: .4s; }
+.hero-manifesto .manifesto-line:nth-child(2),
+.hero-manifesto .manifesto-line:nth-child(2)::before,
+.hero-manifesto .manifesto-line:nth-child(2)::after { animation-delay: 2.2s; }
+.hero-manifesto .manifesto-line:nth-child(3),
+.hero-manifesto .manifesto-line:nth-child(3)::before,
+.hero-manifesto .manifesto-line:nth-child(3)::after { animation-delay: 4s; }
+
+@keyframes manifesto-flicker {
+  0%, 91%, 100% { opacity: 1; transform: none; }
+  92% { opacity: .62; transform: translateX(-1px); }
+  93.2% { opacity: 1; transform: translateX(.5px); }
+  94.4% { opacity: .76; transform: none; }
+  95.6% { opacity: 1; transform: none; }
+}
+@keyframes manifesto-slice-a {
+  0%, 91.2%, 95.8%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  92% { opacity: .88; transform: translate3d(2.5px, -.5px, 0); clip-path: inset(14% 0 58% 0); }
+  93.4% { opacity: .7; transform: translate3d(-2px, .5px, 0); clip-path: inset(52% 0 22% 0); }
+  94.6% { opacity: .5; transform: translate3d(1.5px, 0, 0); clip-path: inset(28% 0 48% 0); }
+}
+@keyframes manifesto-slice-b {
+  0%, 91.6%, 95.4%, 100% { opacity: 0; transform: none; clip-path: inset(100% 0 0 0); }
+  92.4% { opacity: .72; transform: translate3d(-2.5px, .5px, 0); clip-path: inset(60% 0 12% 0); }
+  93.8% { opacity: .55; transform: translate3d(2px, -.5px, 0); clip-path: inset(18% 0 62% 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-manifesto .manifesto-line,
+  .hero-manifesto .manifesto-line::before,
+  .hero-manifesto .manifesto-line::after { animation: none; }
+}
