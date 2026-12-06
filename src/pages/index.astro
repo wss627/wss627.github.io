@@ -531,28 +531,37 @@ const base = import.meta.env.BASE_URL;
         row.style.setProperty('--d', `${Math.min(siblings.indexOf(row), 5) * 0.06}s`);
       });
 
-      const headingSet = new Set<Element>(headings);
-      const motionObserver = new IntersectionObserver(
+      const headingObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             const target = entry.target as HTMLElement;
-            motionObserver.unobserve(target);
-            if (headingSet.has(target)) {
-              const run = () => animateHeadingDust(target);
-              if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(run);
-              } else {
-                run();
-              }
+            headingObserver.unobserve(target);
+            const run = () => animateHeadingDust(target);
+            if (document.fonts && document.fonts.ready) {
+              document.fonts.ready.then(run);
             } else {
-              target.classList.add('is-in');
+              run();
             }
           });
         },
-        { threshold: 0.25, rootMargin: '0px 0px -6% 0px' }
+        // Wait until the heading clears Safari's bottom bar and enters the visible reading zone
+        // so the stardust assembly plays while the visitor is actually looking at it.
+        { threshold: 0.55, rootMargin: '0px 0px -22% 0px' }
       );
-      [...headings, ...rows].forEach((el) => motionObserver.observe(el));
+      headings.forEach((el) => headingObserver.observe(el));
+
+      const rowObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            rowObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.2, rootMargin: '0px 0px -8% 0px' }
+      );
+      rows.forEach((el) => rowObserver.observe(el));
     }
   </script>
 </Base>
