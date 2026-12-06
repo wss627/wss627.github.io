@@ -559,9 +559,16 @@ export function createGlassIcons(isMobile) {
   constellationLines.frustumCulled = false;
   root.add(constellationLines);
 
-  // Desktop keeps faint outer cosmic rays extending to deep space; Mobile omits them to stay airy
+  // Subtle outer cosmic electric rays tapering and fading out into deep space
+  // Desktop: 10 perimeter rays; Mobile: 5 airy directional rays matching the vertical composition
   const OUTER_COSMIC_RAYS = isMobile
-    ? []
+    ? [
+        { from: 'airplane', to: [-0.72, 3.65, -1.2] },
+        { from: 'camcorder', to: [2.45, 1.38, -1.1] },
+        { from: 'lens', to: [-2.45, -0.78, -1.2] },
+        { from: 'laptop', to: [-0.32, -4.15, -1.1] },
+        { from: 'globe', to: [2.15, -3.75, -1.1] },
+      ]
     : [
         { from: 'mouse', to: [-5.8, 2.6, -1.8] },
         { from: 'camera', to: [-5.6, 1.4, -1.5] },
@@ -579,16 +586,80 @@ export function createGlassIcons(isMobile) {
     .filter((r) => Boolean(r.from));
 
   const outerPositions = new Float32Array(activeOuterRays.length * 2 * 3);
-  const outerColors = new Float32Array(activeOuterRays.length * 2 * 3);
+  const outerT = new Float32Array(activeOuterRays.length * 2);
+  const outerSeeds = new Float32Array(activeOuterRays.length * 2);
+  const outerAlphas = new Float32Array(activeOuterRays.length * 2);
+  for (let r = 0; r < activeOuterRays.length; r++) {
+    outerT[r * 2] = 0.0;
+    outerT[r * 2 + 1] = 1.0;
+    const seed = (r * 0.29 + 0.13) % 1.0;
+    outerSeeds[r * 2] = seed;
+    outerSeeds[r * 2 + 1] = seed;
+  }
   const outerLineGeo = trackGeo(new THREE.BufferGeometry());
   outerLineGeo.setAttribute('position', new THREE.BufferAttribute(outerPositions, 3));
-  outerLineGeo.setAttribute('color', new THREE.BufferAttribute(outerColors, 3));
+  outerLineGeo.setAttribute('aLineT', new THREE.BufferAttribute(outerT, 1));
+  outerLineGeo.setAttribute('aSeed', new THREE.BufferAttribute(outerSeeds, 1));
+  outerLineGeo.setAttribute('aAlpha', new THREE.BufferAttribute(outerAlphas, 1));
 
+  // Fine glowing electric-current rays that gently fade out toward the screen perimeter
   const outerLineMat = trackMat(
-    new THREE.LineBasicMaterial({
-      vertexColors: true,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uGlobalOpacity: { value: 0.44 },
+        uBaseColor: { value: new THREE.Color('#74AAF0') },
+        uPulseColor: { value: new THREE.Color('#EAF4FF') },
+        // Mobile gets brighter base line + flowing starlight glints; desktop keeps the subtler look
+        uSparkle: { value: isMobile ? 1.0 : 0.0 },
+      },
+      vertexShader: /* glsl */ `
+        attribute float aLineT;
+        attribute float aSeed;
+        attribute float aAlpha;
+        varying float vLineT;
+        varying float vSeed;
+        varying float vAlpha;
+        void main() {
+          vLineT = aLineT;
+          vSeed = aSeed;
+          vAlpha = aAlpha;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uGlobalOpacity;
+        uniform vec3 uBaseColor;
+        uniform vec3 uPulseColor;
+        uniform float uSparkle;
+        varying float vLineT;
+        varying float vSeed;
+        varying float vAlpha;
+
+        void main() {
+          if (vAlpha <= 0.005) discard;
+          // Smooth outward fade to zero toward the viewport perimeter
+          float taper = pow(clamp(1.0 - vLineT, 0.0, 1.0), mix(1.65, 1.2, uSparkle));
+
+          // Delicate electric starlight pulse gliding outward from each icon
+          float head = fract(uTime * 0.34 + vSeed);
+          float d = min(abs(vLineT - head), 1.0 - abs(vLineT - head));
+          float pulse = exp(-pow(d * 7.8, 2.0));
+
+          // Tiny starlight glints streaming outward along the thread, gently twinkling per ray
+          float glint = pow(0.5 + 0.5 * sin(vLineT * 95.0 - uTime * 5.2 + vSeed * 41.0), 22.0);
+          float twinkle = 0.65 + 0.35 * sin(uTime * 2.3 + vSeed * 17.0);
+          float sparkle = glint * twinkle * uSparkle;
+
+          vec3 col = mix(uBaseColor, uPulseColor, clamp(pulse * 0.88 + sparkle, 0.0, 1.0));
+          float base = mix(0.18, 0.3, uSparkle);
+          float alpha = (base + pulse * 0.72 + sparkle * 0.85) * taper * vAlpha * uGlobalOpacity;
+          if (alpha <= 0.004) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
       transparent: true,
-      opacity: 0.24,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     })
@@ -656,7 +727,8 @@ export function createGlassIcons(isMobile) {
     bgStarMat.opacity = clamp(0.45 * cosmosIn * solidAlpha, 0, 0.45);
     lineMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
     lineMat.uniforms.uGlobalOpacity.value = clamp(0.75 * solidAlpha, 0, 0.75);
-    outerLineMat.opacity = clamp(0.24 * cosmosIn * solidAlpha, 0, 0.24);
+    outerLineMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
+    outerLineMat.uniforms.uGlobalOpacity.value = clamp((isMobile ? 0.78 : 0.36) * cosmosIn * solidAlpha, 0, 0.8);
 
     for (let i = 0; i < items.length; i++) {
       const entry = items[i];
@@ -740,45 +812,36 @@ export function createGlassIcons(isMobile) {
     lineGeo.attributes.position.needsUpdate = true;
     lineGeo.attributes.aAlpha.needsUpdate = true;
 
-    // Update faint tapered outer cosmic rays reaching into deep space
+    // Update subtle flowing electric outer rays fading out into deep space
     const oPosArr = outerLineGeo.attributes.position.array;
-    const oColArr = outerLineGeo.attributes.color.array;
+    const oAlphaArr = outerLineGeo.attributes.aAlpha.array;
     for (let r = 0; r < activeOuterRays.length; r++) {
       const { from, to } = activeOuterRays[r];
       const vIdx = r * 6;
+      const aIdx = r * 2;
       const a = from.emerge;
 
       if (a <= 0.02 || !from.group.visible) {
         oPosArr[vIdx] = oPosArr[vIdx + 1] = oPosArr[vIdx + 2] = 0;
         oPosArr[vIdx + 3] = oPosArr[vIdx + 4] = oPosArr[vIdx + 5] = 0;
-        oColArr[vIdx] = oColArr[vIdx + 1] = oColArr[vIdx + 2] = 0;
-        oColArr[vIdx + 3] = oColArr[vIdx + 4] = oColArr[vIdx + 5] = 0;
+        oAlphaArr[aIdx] = 0;
+        oAlphaArr[aIdx + 1] = 0;
         continue;
       }
 
-      const scaleX = isMobile ? 0.48 : 1.0;
       oPosArr[vIdx] = from.group.position.x;
       oPosArr[vIdx + 1] = from.group.position.y;
       oPosArr[vIdx + 2] = from.group.position.z - 0.2;
 
-      oPosArr[vIdx + 3] = to[0] * scaleX;
+      oPosArr[vIdx + 3] = to[0];
       oPosArr[vIdx + 4] = to[1];
       oPosArr[vIdx + 5] = to[2];
 
-      const pulse = reducedMotion ? 1 : 0.8 + 0.2 * Math.sin(elapsed * 1.1 + r * 1.3);
-      const nearIntensity = a * pulse * 0.65;
-      const farIntensity = a * pulse * 0.04; // fades smoothly into deep space
-
-      oColArr[vIdx] = 0.56 * nearIntensity;
-      oColArr[vIdx + 1] = 0.72 * nearIntensity;
-      oColArr[vIdx + 2] = 0.94 * nearIntensity;
-
-      oColArr[vIdx + 3] = 0.56 * farIntensity;
-      oColArr[vIdx + 4] = 0.72 * farIntensity;
-      oColArr[vIdx + 5] = 0.94 * farIntensity;
+      oAlphaArr[aIdx] = a;
+      oAlphaArr[aIdx + 1] = a;
     }
     outerLineGeo.attributes.position.needsUpdate = true;
-    outerLineGeo.attributes.color.needsUpdate = true;
+    outerLineGeo.attributes.aAlpha.needsUpdate = true;
   }
 
   return {
