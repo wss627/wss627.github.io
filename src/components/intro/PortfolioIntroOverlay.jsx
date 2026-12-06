@@ -92,16 +92,20 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     setEnabled(true);
   }, [isHomepage]);
 
-  // Synchronously land at top ("Hi, I'm Lucy" hero) when intro finishes and hold briefly (~850ms)
-  // so residual wheel/touch momentum never overshoots past the hero greeting!
+  // Synchronously land at top ("Hi, I'm Lucy" hero) when intro finishes.
+  // Briefly lock overflow (`data-intro="settling"`) instead of fighting scroll events frame by
+  // frame, which cleanly cancels iOS Safari touch momentum with zero vibration/jitter.
   useLayoutEffect(() => {
     if (!enabled && pendingScrollYRef.current !== null) {
       const targetY = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
-      // Unpin .page-shell back into normal document flow BEFORE resetting scrollY so iOS Safari
-      // lands cleanly at y = 0 ("Hi, I'm Lucy") instead of shifting after layout changes.
+      const shouldSettle = targetY === 0 && isHomepage && holdHeroRef.current;
+      holdHeroRef.current = false;
+
       const root = document.documentElement;
-      if (root.dataset.intro === 'play') root.dataset.intro = 'done';
+      if (root.dataset.intro === 'play') {
+        root.dataset.intro = shouldSettle ? 'settling' : 'done';
+      }
       root.style.removeProperty('--intro-page-reveal');
       window.scrollTo({ top: targetY, behavior: 'instant' });
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
@@ -110,34 +114,13 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         window.history.scrollRestoration = 'auto';
       }
 
-      if (targetY === 0 && isHomepage && holdHeroRef.current) {
-        holdHeroRef.current = false;
-        const holdMs = 850;
-        const holdUntil = performance.now() + holdMs;
-        const blockInertia = (e) => {
-          if (performance.now() < holdUntil) {
-            e.preventDefault();
-          }
-        };
-        const pinTop = () => {
-          if (performance.now() < holdUntil && window.scrollY > 0) {
-            window.scrollTo({ top: 0, behavior: 'instant' });
-          }
-        };
-        window.addEventListener('wheel', blockInertia, { passive: false });
-        window.addEventListener('touchmove', blockInertia, { passive: false });
-        window.addEventListener('scroll', pinTop, { passive: true });
+      if (shouldSettle) {
         const timer = window.setTimeout(() => {
-          window.removeEventListener('wheel', blockInertia);
-          window.removeEventListener('touchmove', blockInertia);
-          window.removeEventListener('scroll', pinTop);
-        }, holdMs + 40);
-        return () => {
-          window.clearTimeout(timer);
-          window.removeEventListener('wheel', blockInertia);
-          window.removeEventListener('touchmove', blockInertia);
-          window.removeEventListener('scroll', pinTop);
-        };
+          if (root.dataset.intro === 'settling') {
+            root.dataset.intro = 'done';
+          }
+        }, 420);
+        return () => window.clearTimeout(timer);
       }
     }
     return undefined;
@@ -182,7 +165,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         setProgress(visualP);
-        if (isHomepage && !lockPreset && visualP >= 0.968 && latestScrollP >= 0.96) {
+        if (isHomepage && !lockPreset && visualP >= 0.962 && latestScrollP >= 0.955) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -246,7 +229,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.84, 0.965, progress);
+  const pageReveal = smoothstep(0.8, 0.945, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
@@ -292,10 +275,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     scrollToProgress(0);
   };
 
-  // Longer unhurried cosmic stardust glide before unveiling the real homepage (84% -> 96.5%)
+  // Longer unhurried cosmic stardust glide before unveiling the real homepage (80% -> 94.5%)
   const stage1Opacity = 1 - smoothstep(0.11, 0.18, progress);
-  const backdropOpacity = isHomepage ? 1 - smoothstep(0.84, 0.965, progress) : 1;
-  const stageOpacity = isHomepage ? 1 - smoothstep(0.945, 0.972, progress) : 1;
+  const backdropOpacity = isHomepage ? 1 - smoothstep(0.8, 0.945, progress) : 1;
+  const stageOpacity = isHomepage ? 1 - smoothstep(0.92, 0.958, progress) : 1;
   const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.93, 0.988, progress);
   const demoRevealTranslate = (1 - demoRevealOpacity) * 20;
   const stageMeta = getStageMeta(progress);
