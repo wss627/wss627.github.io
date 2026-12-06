@@ -335,7 +335,7 @@
 .editorial-artwork { filter: none; transform: scale(1); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .editorial-project-index, .editorial-media-badge { z-index: 2; }
 .editorial-view { z-index: 3; }
-.editorial-project-info { min-height: 98px; margin: 0; padding: 12px 16px 26px; border: 0; border-right: 1px solid var(--line); border-bottom: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); background: var(--panel); }
+.editorial-project-info { min-height: 98px; margin: 0; padding: 12px 16px 26px; border: 0; border-right: 1px solid var(--line); border-bottom: 3px solid #040508; background: var(--panel); }
 .editorial-project-info h3 { transition: color .2s, transform .2s; }
 .editorial-project:hover .editorial-project-info h3,
 .editorial-project:focus-within .editorial-project-info h3 { color: var(--accent-bright); transform: translateX(3px); }
