@@ -10,13 +10,12 @@ function smoothstep(edge0, edge1, x) {
 }
 
 /**
- * Surface-Originating 3D Particle Dissolution Field.
- *
- * Samples points directly from the actual vertex geometry of the cube panels
- * and every 3D glass icon, transforming each sample by its parent mesh's live
- * `matrixWorld` so particles genuinely ignite ON the moving object surfaces,
- * detach with subtle turbulence, merge into one flowing blue-white luminous field,
- * and sweep cleanly across the viewport to reveal the real homepage.
+ * Two-Stage Surface-Originating 3D Particle Dissolution Field:
+ *  - Stage A (15–46%): Particles ignite directly on the organic Smoked Quartz cube's
+ *    live vertices as the cube itself dissolves directly into a luminous mist cloud!
+ *  - Stage B (68–99%): Particles ignite directly on all 12 translucent 3D icons' live
+ *    vertices, detach with gentle turbulence, and sweep across the screen as one flowing
+ *    blue-white particle field to reveal the real portfolio homepage.
  */
 export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   let seed = 77351;
@@ -25,56 +24,103 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     return (seed - 1) / 2147483646;
   };
 
-  // Collect deterministic surface samples from each real mesh's BufferGeometry
   const samples = [];
 
   function sampleMesh(mesh, targetCount, isCube) {
-    const posAttr = mesh.geometry?.attributes?.position;
+    const geo = mesh.geometry;
+    const posAttr = geo?.attributes?.position;
     if (!posAttr || posAttr.count === 0) return;
 
-    const normAttr = mesh.geometry?.attributes?.normal;
-    const totalVerts = posAttr.count;
+    const indexAttr = geo.index;
+    const triCount = indexAttr ? indexAttr.count / 3 : Math.floor(posAttr.count / 3);
+    if (triCount <= 0) return;
+
+    // Area-weighted CDF across all triangles so particles distribute evenly over
+    // faces AND rounded corners (never clumping at high-density corner fillets!)
+    const areas = new Float32Array(triCount);
+    const vA = new THREE.Vector3();
+    const vB = new THREE.Vector3();
+    const vC = new THREE.Vector3();
+    const ab = new THREE.Vector3();
+    const ac = new THREE.Vector3();
+    const cross = new THREE.Vector3();
+    let totalArea = 0;
+
+    for (let t = 0; t < triCount; t++) {
+      const i0 = indexAttr ? indexAttr.getX(t * 3) : t * 3;
+      const i1 = indexAttr ? indexAttr.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = indexAttr ? indexAttr.getX(t * 3 + 2) : t * 3 + 2;
+      vA.fromBufferAttribute(posAttr, i0);
+      vB.fromBufferAttribute(posAttr, i1);
+      vC.fromBufferAttribute(posAttr, i2);
+      ab.subVectors(vB, vA);
+      ac.subVectors(vC, vA);
+      totalArea += cross.crossVectors(ab, ac).length() * 0.5;
+      areas[t] = totalArea;
+    }
+
+    if (totalArea <= 0) return;
 
     for (let i = 0; i < targetCount; i++) {
-      const vi = Math.floor(rand() * totalVerts);
-      const localPos = new THREE.Vector3(
-        posAttr.getX(vi),
-        posAttr.getY(vi),
-        posAttr.getZ(vi)
-      );
+      const rArea = rand() * totalArea;
+      // Binary search for triangle index
+      let lo = 0;
+      let hi = triCount - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (areas[mid] < rArea) lo = mid + 1;
+        else hi = mid;
+      }
 
-      // Use actual surface normal when available for natural outward detachment
-      const localNorm = normAttr
-        ? new THREE.Vector3(normAttr.getX(vi), normAttr.getY(vi), normAttr.getZ(vi)).normalize()
-        : localPos.clone().normalize();
+      const i0 = indexAttr ? indexAttr.getX(lo * 3) : lo * 3;
+      const i1 = indexAttr ? indexAttr.getX(lo * 3 + 1) : lo * 3 + 1;
+      const i2 = indexAttr ? indexAttr.getX(lo * 3 + 2) : lo * 3 + 2;
+      vA.fromBufferAttribute(posAttr, i0);
+      vB.fromBufferAttribute(posAttr, i1);
+      vC.fromBufferAttribute(posAttr, i2);
 
-      // Organic drift direction: outward + flowing rightward/upward current
+      // Uniform barycentric point inside triangle
+      let r1 = rand();
+      let r2 = rand();
+      if (r1 + r2 > 1) {
+        r1 = 1 - r1;
+        r2 = 1 - r2;
+      }
+      const localPos = new THREE.Vector3()
+        .copy(vA)
+        .addScaledVector(ab.subVectors(vB, vA), r1)
+        .addScaledVector(ac.subVectors(vC, vA), r2);
+
+      const localNorm = cross.crossVectors(ab, ac).normalize();
+
       const driftDir = new THREE.Vector3(
-        localNorm.x * 0.75 + (rand() - 0.32) * 2.2,
-        localNorm.y * 0.75 + (rand() - 0.25) * 1.9,
-        localNorm.z * 0.65 + (rand() - 0.5) * 1.6
+        localNorm.x * 0.85 + (rand() - 0.5) * 1.9,
+        localNorm.y * 0.85 + (rand() - 0.35) * 1.6,
+        localNorm.z * 0.7 + (rand() - 0.5) * 1.4
       );
 
       samples.push({
         mesh,
+        isCube,
         localPos,
         driftDir,
-        phase: rand(), // staggers surface ignition & detachment smoothly
+        phase: rand(),
         turbulenceSeed: rand() * Math.PI * 2,
-        size: isCube ? 1.5 + rand() * 3.1 : 1.4 + rand() * 2.8,
-        colorMix: rand(), // blends cool white (#FFFFFF) -> ice blue (#8FC5FF) -> accent blue (#4E9BFF)
+        size: isCube ? 1.4 + rand() * 2.6 : 1.3 + rand() * 2.5,
+        colorMix: rand(),
       });
     }
   }
 
-  // Distribute particles proportionally across the 6 rounded cube panels
-  const perCubePanel = isMobile ? 110 : 260;
+  // Dense organic sampling directly across the Smoked Quartz cube surface
+  const cubeBudget = isMobile ? 550 : 1400;
+  const perCubeMesh = Math.max(80, Math.round(cubeBudget / Math.max(1, cubeMeshes.length)));
   for (const m of cubeMeshes) {
-    sampleMesh(m, perCubePanel, true);
+    sampleMesh(m, perCubeMesh, true);
   }
 
-  // Distribute particles across every 3D icon's child meshes
-  const perIconBudget = isMobile ? 55 : 125;
+  // Surface sampling across all 12 translucent 3D icons
+  const perIconBudget = isMobile ? 55 : 130;
   for (const entry of iconItems) {
     const childMeshes = [];
     entry.group.traverse((obj) => {
@@ -96,8 +142,8 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   const colors = new Float32Array(count * 3);
 
   const cWhite = new THREE.Color('#F2F7FF');
-  const cIce = new THREE.Color('#9ED0FF');
-  const cBlue = new THREE.Color('#4794FF');
+  const cIce = new THREE.Color('#A6C9F5');
+  const cBlue = new THREE.Color('#5A9BFF');
   const tmpColor = new THREE.Color();
 
   for (let i = 0; i < count; i++) {
@@ -105,10 +151,10 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     sizes[i] = s.size;
     alphas[i] = 0;
 
-    if (s.colorMix < 0.42) {
-      tmpColor.lerpColors(cWhite, cIce, s.colorMix / 0.42);
+    if (s.colorMix < 0.45) {
+      tmpColor.lerpColors(cWhite, cIce, s.colorMix / 0.45);
     } else {
-      tmpColor.lerpColors(cIce, cBlue, (s.colorMix - 0.42) / 0.58);
+      tmpColor.lerpColors(cIce, cBlue, (s.colorMix - 0.45) / 0.55);
     }
     colors[i * 3] = tmpColor.r;
     colors[i * 3 + 1] = tmpColor.g;
@@ -121,7 +167,6 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   geometry.setAttribute('aAlpha', new THREE.BufferAttribute(alphas, 1));
   geometry.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
 
-  // Crisp soft-circle luminous particle shader (no square pixels, no harsh bloom)
   const material = new THREE.ShaderMaterial({
     uniforms: {
       uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2) },
@@ -152,7 +197,6 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
         vec2 c = gl_PointCoord - vec2(0.5);
         float d = length(c);
         if (d > 0.5) discard;
-        // Soft core + airy luminous halo
         float core = smoothstep(0.5, 0.06, d);
         float alpha = pow(core, 1.65) * vAlpha;
         gl_FragColor = vec4(vColor, alpha);
@@ -170,7 +214,10 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
   const tmpWorld = new THREE.Vector3();
 
   function update(progress, elapsed, reducedMotion) {
-    if (progress < 0.68 || progress >= 0.996) {
+    const cubeActive = progress >= 0.14 && progress <= 0.52;
+    const iconsActive = progress >= 0.68 && progress < 0.996;
+
+    if (!cubeActive && !iconsActive) {
       points.visible = false;
       return;
     }
@@ -179,43 +226,69 @@ export function createSurfaceParticleField(cubeMeshes, iconItems, isMobile) {
     const posArr = geometry.attributes.position.array;
     const alphaArr = geometry.attributes.aAlpha.array;
 
-    // 1. Surface ignition (68-76%)
-    // 2. Detachment & drift (73-86%)
-    // 3. Flowing blue-white field sweep across screen (82-96%)
-    // 4. Clean fade into real homepage (92-99.5%)
-    const globalFlow = smoothstep(0.81, 0.96, progress);
-    const globalFadeOut = 1 - smoothstep(0.91, 0.992, progress);
+    const iconFlow = smoothstep(0.81, 0.96, progress);
+    const iconFadeOut = 1 - smoothstep(0.91, 0.992, progress);
 
     for (let i = 0; i < count; i++) {
       const s = samples[i];
-      const pOffset = s.phase * 0.075;
-
-      const ignite = smoothstep(0.68 + pOffset, 0.755 + pOffset, progress);
-      const detach = smoothstep(0.73 + pOffset * 0.8, 0.87 + pOffset * 0.5, progress);
-      const detachEased = detach * detach * (2 - detach);
-
-      // Always anchor origin to the live world-space vertex of the cube/icon!
-      tmpWorld.copy(s.localPos).applyMatrix4(s.mesh.matrixWorld);
-
-      // Detach along surface normal + gentle curl-like sine turbulence
-      const turbAmp = detachEased * (reducedMotion ? 0.15 : 0.42);
-      const t = elapsed * 0.85 + s.turbulenceSeed;
-      const turbX = Math.sin(t + tmpWorld.y * 1.1) * turbAmp;
-      const turbY = Math.cos(t * 0.9 + tmpWorld.x * 1.1) * turbAmp;
-      const turbZ = Math.sin(t * 0.7 + tmpWorld.z) * turbAmp * 0.6;
-
-      // Flowing blue-white stream sweeping gently upward/rightward as homepage appears
-      const streamX = globalFlow * (1.8 + s.phase * 2.8) * (s.colorMix > 0.5 ? 1 : -0.65);
-      const streamY = globalFlow * (1.1 + s.phase * 2.2) + Math.sin(s.turbulenceSeed + globalFlow * 4.0) * globalFlow * 0.6;
-      const streamZ = globalFlow * (1.4 - s.phase * 2.4);
-
       const idx = i * 3;
-      posArr[idx] = tmpWorld.x + s.driftDir.x * detachEased * 1.45 + turbX + streamX;
-      posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.35 + turbY + streamY;
-      posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.15 + turbZ + streamZ;
 
-      const shimmer = reducedMotion ? 1.0 : 0.76 + 0.24 * Math.sin(elapsed * 2.4 + s.turbulenceSeed);
-      alphaArr[i] = clamp(ignite * globalFadeOut * shimmer * 0.88, 0, 0.92);
+      if (s.isCube) {
+        if (!cubeActive) {
+          alphaArr[i] = 0;
+          continue;
+        }
+        // Cube dissolves directly into luminous surface particles (15–46%)
+        const pOff = s.phase * 0.07;
+        const ignite = smoothstep(0.14 + pOff, 0.24 + pOff, progress);
+        const detach = smoothstep(0.20 + pOff * 0.7, 0.42 + pOff * 0.5, progress);
+        const detachEased = detach * detach * (2 - detach);
+        const fadeOut = 1 - smoothstep(0.36 + pOff * 0.6, 0.48 + pOff * 0.4, progress);
+
+        tmpWorld.copy(s.localPos).applyMatrix4(s.mesh.matrixWorld);
+
+        const turbAmp = detachEased * (reducedMotion ? 0.14 : 0.45);
+        const t = elapsed * 0.85 + s.turbulenceSeed;
+        const turbX = Math.sin(t + tmpWorld.y * 1.1) * turbAmp;
+        const turbY = Math.cos(t * 0.9 + tmpWorld.x * 1.1) * turbAmp;
+        const turbZ = Math.sin(t * 0.7 + tmpWorld.z) * turbAmp * 0.6;
+
+        posArr[idx] = tmpWorld.x + s.driftDir.x * detachEased * 1.5 + turbX;
+        posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.35 + turbY;
+        posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.15 + turbZ;
+
+        const shimmer = reducedMotion ? 1.0 : 0.76 + 0.24 * Math.sin(elapsed * 2.4 + s.turbulenceSeed);
+        alphaArr[i] = clamp(ignite * fadeOut * shimmer * 0.86, 0, 0.9);
+      } else {
+        if (!iconsActive) {
+          alphaArr[i] = 0;
+          continue;
+        }
+        // 12 3D icons dissolve into the flowing blue-white field unveiling the real homepage (68–99%)
+        const pOff = s.phase * 0.075;
+        const ignite = smoothstep(0.68 + pOff, 0.755 + pOff, progress);
+        const detach = smoothstep(0.73 + pOff * 0.8, 0.87 + pOff * 0.5, progress);
+        const detachEased = detach * detach * (2 - detach);
+
+        tmpWorld.copy(s.localPos).applyMatrix4(s.mesh.matrixWorld);
+
+        const turbAmp = detachEased * (reducedMotion ? 0.15 : 0.42);
+        const t = elapsed * 0.85 + s.turbulenceSeed;
+        const turbX = Math.sin(t + tmpWorld.y * 1.1) * turbAmp;
+        const turbY = Math.cos(t * 0.9 + tmpWorld.x * 1.1) * turbAmp;
+        const turbZ = Math.sin(t * 0.7 + tmpWorld.z) * turbAmp * 0.6;
+
+        const streamX = iconFlow * (1.8 + s.phase * 2.8) * (s.colorMix > 0.5 ? 1 : -0.65);
+        const streamY = iconFlow * (1.1 + s.phase * 2.2) + Math.sin(s.turbulenceSeed + iconFlow * 4.0) * iconFlow * 0.6;
+        const streamZ = iconFlow * (1.4 - s.phase * 2.4);
+
+        posArr[idx] = tmpWorld.x + s.driftDir.x * detachEased * 1.45 + turbX + streamX;
+        posArr[idx + 1] = tmpWorld.y + s.driftDir.y * detachEased * 1.35 + turbY + streamY;
+        posArr[idx + 2] = tmpWorld.z + s.driftDir.z * detachEased * 1.15 + turbZ + streamZ;
+
+        const shimmer = reducedMotion ? 1.0 : 0.76 + 0.24 * Math.sin(elapsed * 2.4 + s.turbulenceSeed);
+        alphaArr[i] = clamp(ignite * iconFadeOut * shimmer * 0.88, 0, 0.92);
+      }
     }
 
     geometry.attributes.position.needsUpdate = true;

@@ -18,11 +18,11 @@ function smoothstep(edge0, edge1, x) {
 }
 
 function getStageMeta(progress) {
-  if (progress < 0.18) return { index: '01', name: 'Organic Glass Cube' };
-  if (progress < 0.38) return { index: '02', name: 'Unfolding Box' };
+  if (progress < 0.18) return { index: '01', name: 'Smoked Quartz Cube' };
+  if (progress < 0.40) return { index: '02', name: 'Cube Dissolution' };
   if (progress < 0.56) return { index: '03', name: 'Photography & Video' };
   if (progress < 0.72) return { index: '04', name: 'Design & Travel' };
-  if (progress < 0.88) return { index: '05', name: 'Particle Dissolution' };
+  if (progress < 0.88) return { index: '05', name: 'Particle Field' };
   return { index: '06', name: 'Portfolio Reveal' };
 }
 
