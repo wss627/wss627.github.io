@@ -501,3 +501,9 @@ body {
   .collab-wall-media .collab-wall-play,
   .collab-wall-media .collab-wall-overlay { display: none; }
 }
+
+/* Mobile: keep "One practice." on a single line */
+@media (max-width: 600px) {
+  .experience .section-heading h2 { font-size: min(13vw, 54px); }
+  .experience .section-heading h2 em { white-space: nowrap; }
+}
