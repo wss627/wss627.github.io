@@ -36,7 +36,7 @@ Donut Postcard — Matsu BurgerCafe Humble — Identity & Business CardLi Quan M
 [a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
 [a] #work
-[img] /projects/graphic-design/gojess/01-hero-desktop.jpg alt=""
+[img] /projects/graphic-design/gojess/00-website-preview.jpg alt=""
 Donut Postcard — Matsu BurgerCafe Humble — Identity & Business CardLi Quan Mushroom Farm — Identity & CardShiny H. — Brand IdentityGoJESS — Website & Product Visuals
 [a] #work
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt=""
@@ -47,7 +47,7 @@ Donut Postcard — Matsu BurgerCafe Humble — Identity & Business CardLi Quan M
 [a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
 [a] #work
-[img] /projects/graphic-design/gojess/01-hero-desktop.jpg alt=""
+[img] /projects/graphic-design/gojess/00-website-preview.jpg alt=""
 ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 Head The World · YouTube ChannelMerry Christmas — Red Panda IllustrationOránkid — Character Illustration
 [a] #work
 [img] /projects/social-media/ietaiwan-podcast-logo.png alt=""

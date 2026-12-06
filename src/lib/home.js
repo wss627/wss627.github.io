@@ -27,7 +27,8 @@ function withWallCovers(project, index) {
         }
       : project.slug === 'gojess-website-visuals'
       ? {
-          cover_url: '/projects/graphic-design/gojess/01-hero-desktop.jpg',
+          cover_url: '/projects/graphic-design/gojess/00-website-preview.jpg',
+          cover_position: 'center top',
         }
       : {}),
     n: String(index + 1).padStart(2, '0'),
