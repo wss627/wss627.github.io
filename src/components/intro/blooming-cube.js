@@ -383,36 +383,50 @@ export function createBloomingGlassSculpture(isMobile) {
       void main() {
         float hC = texture2D(uMap, vUv).r;
 
-        // Multi-tap height gradient for smooth, sculptural frosted-glass relief bevels
-        vec2 step1 = uTexel * 2.2;
-        vec2 step2 = uTexel * 5.0;
+        // Multi-tap height gradient for smooth, outward-embossed glass-relief bevels
+        vec2 step1 = uTexel * 2.0;
+        vec2 step2 = uTexel * 4.5;
         float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).r * 0.38;
         float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).r * 0.62 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).r * 0.38;
         float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv - vec2(0.0, step2.y)).r * 0.38;
         float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).r * 0.62 + texture2D(uMap, vUv + vec2(0.0, step2.y)).r * 0.38;
 
-        // Raised relief normal: top-left edges face the studio key light
+        // Outward-raised relief normal: upper-left faces the key light, lower-right casts shadow outward
         float gx = hL - hR;
         float gy = hD - hU;
-        vec2 lightDir2D = normalize(vec2(-0.62, 0.78));
-        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.0, -1.0, 1.0);
+        vec2 lightDir2D = normalize(vec2(-0.65, 0.76));
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.1, -1.0, 1.0);
 
-        float highlight = max(bevel, 0.0);
-        float shadow = max(-bevel, 0.0);
+        float raisedMask = smoothstep(0.08, 0.75, hC);
+        float outsideMask = 1.0 - raisedMask;
 
-        // Subtle grazing-angle sheen so the embossed edges catch light as the cube rotates
+        // Crisp specular highlight ONLY on the raised outward bevel facing the light
+        float highlight = max(bevel, 0.0) * smoothstep(0.05, 0.55, hC);
+
+        // Soft ambient drop shadow cast onto the glass surface toward bottom-right (away from lightDir2D)
+        vec2 shadowOff1 = lightDir2D * (uTexel * 6.5);
+        vec2 shadowOff2 = lightDir2D * (uTexel * 13.0);
+        float castShadow = (
+          texture2D(uMap, vUv + shadowOff1).r * 0.65 +
+          texture2D(uMap, vUv + shadowOff2).r * 0.35
+        ) * outsideMask;
+        float bevelShadow = max(-bevel, 0.0) * (0.35 + 0.65 * outsideMask);
+        float shadow = clamp(castShadow * 0.58 + bevelShadow * 0.42, 0.0, 1.0);
+
+        // Subtle grazing-angle sheen + gentle convex dome shading so the relief pops OUTWARD
         float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
-        float sheen = 0.8 + 0.38 * pow(1.0 - ndotv, 1.4);
+        float sheen = 0.85 + 0.35 * pow(1.0 - ndotv, 1.4);
+        float domeGrad = 0.92 + 0.14 * clamp(dot(vUv - vec2(0.5), lightDir2D) * 2.0, -1.0, 1.0);
 
-        vec3 baseCol = vec3(0.84, 0.90, 0.98);
-        vec3 hiCol = vec3(0.98, 0.995, 1.0);
-        vec3 shCol = vec3(0.05, 0.09, 0.16);
+        vec3 baseCol = vec3(0.84, 0.91, 0.99) * domeGrad;
+        vec3 hiCol = vec3(0.99, 1.0, 1.0);
+        vec3 shCol = vec3(0.03, 0.06, 0.12);
 
-        float bodyAlpha = smoothstep(0.06, 0.85, hC) * 0.26;
-        float hiAlpha = highlight * 0.62 * sheen;
-        float shAlpha = shadow * 0.48;
+        float bodyAlpha = raisedMask * 0.32;
+        float hiAlpha = highlight * 0.68 * sheen;
+        float shAlpha = shadow * 0.52;
 
-        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.9) * uOpacity;
+        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.92) * uOpacity;
         if (totalAlpha <= 0.004) discard;
 
         vec3 col = (baseCol * bodyAlpha + hiCol * hiAlpha + shCol * shAlpha) / max(bodyAlpha + hiAlpha + shAlpha, 0.001);
