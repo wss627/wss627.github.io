@@ -407,7 +407,7 @@ export function createBloomingGlassSculpture(isMobile) {
   });
 
   // Handcrafted Smoked Quartz Organic Cube (Variation A exact geometry)
-  const cubeGeo = createHandcraftedOrganicCube(S, 0.24, isMobile ? 8 : 14, 0.032, 0.048);
+  const cubeGeo = createHandcraftedOrganicCube(S, 0.24, isMobile ? 12 : 14, 0.032, 0.048);
 
   const cBack = new THREE.Mesh(cubeGeo, shellBackMat);
   cBack.renderOrder = 1;
