@@ -310,8 +310,8 @@ export function createBloomingGlassSculpture(isMobile) {
     // Front etched typography dissolves gently first (12-22%)
     labelMat.opacity = clamp(0.94 * (1 - smoothstep(0.12, 0.22, progress)), 0, 0.94);
 
-    // Subtle weightless float + gentle breath expansion as the cube dissolves
-    const floatY = Math.sin(activeTime * 0.95) * 0.08 * alpha;
+    // Pronounced weightless zero-gravity vertical floating bob
+    const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * alpha;
     const baseY = 0.08 + cubeDissolve * 0.14;
     root.position.set(0, baseY + floatY, 0);
 

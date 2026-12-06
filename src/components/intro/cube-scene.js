@@ -196,30 +196,36 @@ export function mountIntroScene(
       currentProgress = targetProgress;
     }
 
-    smoothPtrX += (pointerX - smoothPtrX) * 0.08;
-    smoothPtrY += (pointerY - smoothPtrY) * 0.08;
+    smoothPtrX += (pointerX - smoothPtrX) * 0.12;
+    smoothPtrY += (pointerY - smoothPtrY) * 0.12;
 
     const p = currentProgress;
 
-    // --- Stage 1 & 2: Continuous Organic Blooming Glass Sculpture ---
+    // --- Stage 1 & 2: Smoked Quartz Cube & Direct Dissolution ---
     const { bloom, surfaceDissolve, baseY } = sculpture.update(p, elapsed, reducedMotion);
 
     const idleWeight = (1 - bloom) * (reducedMotion ? 0 : 1);
-    const idleRotY = (-0.42 + Math.sin(elapsed * 0.34) * 0.12) * idleWeight;
+    const idleRotY = (-0.42 + Math.sin(elapsed * 0.48) * 0.14) * idleWeight;
+    const floatTiltX = Math.cos(elapsed * 1.25) * 0.045 * idleWeight;
     const bloomRotY = -0.34 * bloom + (reducedMotion ? 0 : Math.sin(elapsed * 0.25) * 0.08 * bloom);
-    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.18 * (1 - surfaceDissolve);
-    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.12 * (1 - surfaceDissolve);
+    const parallaxY = isMobile || reducedMotion ? 0 : smoothPtrX * 0.42 * (1 - surfaceDissolve);
+    const parallaxX = isMobile || reducedMotion ? 0 : smoothPtrY * 0.28 * (1 - surfaceDissolve);
 
     sculpture.root.rotation.y = idleRotY + bloomRotY + parallaxY;
-    sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.36, bloom) + parallaxX;
+    sculpture.root.rotation.x = THREE.MathUtils.lerp(0.24, 0.34, bloom) + floatTiltX + parallaxX;
 
-    // 50% smaller jewel-like Smoked Quartz cube scale
-    const scale = (isMobile ? 0.38 : 0.48) * (1 + surfaceDissolve * 0.06);
+    if (!isMobile && !reducedMotion) {
+      sculpture.root.position.x = smoothPtrX * 0.22 * (1 - surfaceDissolve);
+      sculpture.root.position.y += -smoothPtrY * 0.14 * (1 - surfaceDissolve);
+    }
+
+    // Cube +10% larger (0.48 -> 0.53 desktop, 0.38 -> 0.42 mobile)
+    const scale = (isMobile ? 0.42 : 0.53) * (1 + surfaceDissolve * 0.06);
     sculpture.root.scale.setScalar(scale);
 
-    glowMat.opacity = clamp(0.7 * (1 - surfaceDissolve), 0, 0.7);
-    glowPlane.position.y = baseY - 0.72;
-    glowPlane.scale.setScalar(0.55);
+    glowMat.opacity = clamp(0.72 * (1 - surfaceDissolve), 0, 0.72);
+    glowPlane.position.y = baseY - 0.82;
+    glowPlane.scale.setScalar(0.6);
 
     // --- Stage 3 (36-84%): 12 Minimal Translucent 3D Glass Icons ---
     glassIcons.update(p, elapsed, reducedMotion);
@@ -267,8 +273,8 @@ export function mountIntroScene(
     const camZ = baseZ - bloom * 0.35 + smoothstep(0.76, 0.94, p) * 0.7;
     const camY = THREE.MathUtils.lerp(0.55, 1.15, bloom) - smoothstep(0.76, 0.94, p) * 0.5;
     camera.position.set(
-      isMobile || reducedMotion ? 0 : smoothPtrX * 0.28,
-      camY + (isMobile || reducedMotion ? 0 : -smoothPtrY * 0.16),
+      isMobile || reducedMotion ? 0 : smoothPtrX * 0.48,
+      camY + (isMobile || reducedMotion ? 0 : -smoothPtrY * 0.28),
       camZ
     );
     camera.lookAt(0, THREE.MathUtils.lerp(0, -0.18, bloom) * (1 - surfaceDissolve), 0);
