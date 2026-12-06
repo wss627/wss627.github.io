@@ -438,7 +438,7 @@ export function createBloomingGlassSculpture(isMobile) {
   });
 
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg`;
+  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg?v=2`;
   const texLoader = new THREE.TextureLoader();
   let rightSilhouetteTex = null;
   texLoader.load(silhouetteUrl, (tex) => {
