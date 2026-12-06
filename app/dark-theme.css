@@ -407,3 +407,11 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+/* Mobile creator band: YouTube / Instagram / Facebook on a single row */
+@media (max-width: 600px) {
+  .content-band .social-links { flex-wrap: nowrap; gap: 18px; }
+  .content-band .social-links a { white-space: nowrap; }
+  .content-band .social-link-watch,
+  .content-band .social-link-extra { display: none; }
+}
