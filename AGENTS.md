@@ -34,3 +34,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### 5. Business Card & Personal Info Privacy
 - **名片類作品個資一律霧化**：凡新增或整理名片（Business Card）等含個人聯絡資訊的作品圖檔時，必須在複製到 `public/` 的展示圖上，將個人姓名、手機／電話、Line／個人帳號、Email、地址、統編等個資區域以自然羽化柔焦霧化處理，僅保留品牌名稱、Logo、服務項目與設計排版細節（原始來源檔案維持不更動）。
 - **文字資料同步去個資**：`app/data.js` 等專案文字欄位（如 `client`、`summary`）亦不顯示當事人個人姓名或聯絡資訊，並於霧化後以目視或 OCR 確認已無法辨讀。
+
+### 6. Navigation, Back & Scroll Position
+- **上一頁回到原位**：子頁（`youtube.astro`、`brand-collaborations.astro`）的 `←` / `Back to previous page` 一律走 `window.history.back()` 回到使用者當前的上一頁（`document.referrer` 被清空時也一樣）；只有全新分頁直接開啟或外站進入時才退回 `href`（`/#work`）。
+- **首頁記住捲動位置**：離開首頁前往子頁時記下 `scrollY`（`sessionStorage` 的 `lucy-home-scroll-y`）；按上一頁（`back_forward`）回首頁時在首次繪製前直接定位，不可先閃出頂部 Hero 再跳。
+- **指定區塊連結優先**：帶 `#section` 的前進連結（例如 Collab 頁「Let's collaborate」→ `/#contact` 的 Let's make it matter）一律前往該區塊，**不可被記住的捲動位置覆蓋**；記住的位置只用於上一頁。
+- **返回不重播 intro**：從子頁返回或用瀏覽器上一頁回首頁時一律跳過 intro（即使網址帶 `?intro=1`）；造訪任何子頁即視為已看過 intro。
+- **驗證方式**：改動導覽／捲動邏輯後，電腦版（如 1440×900）與手機版（如 390×844）都要實測「首頁 → 子頁 → 上一頁」與「子頁 → `#section` 連結」兩條路徑。
