@@ -118,6 +118,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         root.dataset.intro = 'done';
       }
       root.style.removeProperty('--intro-page-reveal');
+      root.style.removeProperty('--intro-backdrop-opacity');
+      root.style.removeProperty('--intro-stage-opacity');
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
       // a subpage's Back button restores the visitor's previous scroll position.
       if ('scrollRestoration' in window.history) {
@@ -197,24 +199,30 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       },
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
-        // Drive the homepage upward reveal directly on <html> at 60fps with zero React re-render lag
+        // Drive homepage upward glide + intro curtain/backdrop fade directly via 60fps CSS vars
+        // so both layers stay 100% locked in sync with zero React re-render lag.
         if (isHomepage) {
-          const reveal = smoothstep(0.74, 0.94, visualP);
-          document.documentElement.style.setProperty('--intro-page-reveal', reveal.toFixed(4));
+          const reveal = smoothstep(0.72, 0.95, visualP);
+          const backdropOp = 1 - smoothstep(0.72, 0.92, visualP);
+          const stageOp = 1 - smoothstep(0.88, 0.96, visualP);
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--intro-page-reveal', reveal.toFixed(4));
+          rootStyle.setProperty('--intro-backdrop-opacity', backdropOp.toFixed(4));
+          rootStyle.setProperty('--intro-stage-opacity', stageOp.toFixed(4));
         }
         // Throttle React HUD state updates on mobile so reconciliation never competes with WebGL
-        if (Math.abs(visualP - lastReactP) > (currentMobile ? 0.012 : 0.004) || visualP >= 0.94) {
+        if (Math.abs(visualP - lastReactP) > (currentMobile ? 0.012 : 0.004) || visualP >= 0.96) {
           lastReactP = visualP;
           setProgress(visualP);
         }
-        // Once the homepage begins gliding up into view (visualP >= 0.78), latch one-way forward
+        // Once the homepage begins gliding up into view (visualP >= 0.76), latch one-way forward
         // so scrolling up can never rewind back into the intro.
-        if (isHomepage && !lockPreset && visualP >= 0.78) {
+        if (isHomepage && !lockPreset && visualP >= 0.76) {
           oneWayLatched = true;
         }
-        // Only dismiss AFTER visualP (velocity-capped) finishes the cosmic explosion & landing-page
-        // upward glide so even a super-fast scroll fling always plays a silky smooth transition!
-        if (isHomepage && !lockPreset && visualP >= 0.945) {
+        // Only unmount AFTER stageOp has reached exact 0 (0.96) AND pageReveal has reached exact 1 (0.95)
+        // so unmounting the overlay changes zero visible pixels on screen!
+        if (isHomepage && !lockPreset && visualP >= 0.968) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -244,8 +252,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             let p = clamp(rawP > 0.78 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
             // Once latched (homepage rising in or scrolled to the end), keep moving forward smoothly
             // toward 1.0 without ever jumping/cutting ahead of visualP's smooth glide.
-            if (isHomepage && p >= 0.84) oneWayLatched = true;
-            if (oneWayLatched) p = Math.max(latestScrollP, p, 0.98);
+            if (isHomepage && p >= 0.82) oneWayLatched = true;
+            if (oneWayLatched) p = Math.max(latestScrollP, p, 1.0);
             latestScrollP = p;
             controller.setProgress(p);
           },
@@ -285,17 +293,18 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.74, 0.94, progress);
+  const pageReveal = smoothstep(0.72, 0.95, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
     if (!enabled) {
       if (root.dataset.intro === 'play') root.dataset.intro = 'done';
       root.style.removeProperty('--intro-page-reveal');
+      root.style.removeProperty('--intro-backdrop-opacity');
+      root.style.removeProperty('--intro-stage-opacity');
       return;
     }
-    root.style.setProperty('--intro-page-reveal', pageReveal.toFixed(4));
-  }, [enabled, isHomepage, pageReveal]);
+  }, [enabled, isHomepage]);
 
   if (!enabled) return null;
 
@@ -379,15 +388,15 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         <div
           className={isHomepage ? 'intro-stage is-fixed-stage' : 'intro-stage'}
           style={{
-            opacity: stageOpacity,
+            opacity: isHomepage ? 'var(--intro-stage-opacity, 1)' : stageOpacity,
             pointerEvents: overlayInteractive ? 'auto' : 'none',
             visibility: stageOpacity < 0.01 ? 'hidden' : 'visible',
           }}
         >
-          {/* Pure dark navy-black cinematic studio backdrop (fades out at 84-96% on homepage to unveil live site) */}
+          {/* Pure dark navy-black cinematic studio backdrop (fades out at 72-92% on homepage to unveil live site) */}
           <div
             className="intro-ambient-backdrop"
-            style={{ opacity: backdropOpacity }}
+            style={{ opacity: isHomepage ? 'var(--intro-backdrop-opacity, 1)' : backdropOpacity }}
             aria-hidden="true"
           />
 
