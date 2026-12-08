@@ -100,7 +100,6 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     if (!enabled && pendingScrollYRef.current !== null) {
       const targetY = pendingScrollYRef.current;
       pendingScrollYRef.current = null;
-      const shouldSettle = targetY === 0 && isHomepage && holdHeroRef.current;
       holdHeroRef.current = false;
 
       const root = document.documentElement;
@@ -117,8 +116,6 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         root.dataset.intro = 'done';
       }
       window.scrollTo(0, targetY);
-      root.scrollTop = targetY;
-      document.body.scrollTop = targetY;
       window.requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
       root.style.removeProperty('--intro-page-reveal');
       root.style.removeProperty('--intro-page-rise');
@@ -130,31 +127,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         window.history.scrollRestoration = 'auto';
       }
 
-      if (shouldSettle) {
-        // Lightly absorb residual wheel/touch flick for 220ms WITHOUT toggling overflow:hidden
-        // (avoids triggering two full-page mobile reflows that caused the visible handoff hitch).
-        const absorbEvent = (event) => {
-          event.preventDefault();
-        };
-        window.addEventListener('wheel', absorbEvent, { passive: false });
-        window.addEventListener('touchmove', absorbEvent, { passive: false });
-        const rafId = window.requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          root.scrollTop = 0;
-        });
-        const timer = window.setTimeout(() => {
-          window.removeEventListener('wheel', absorbEvent);
-          window.removeEventListener('touchmove', absorbEvent);
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          root.scrollTop = 0;
-        }, 220);
-        return () => {
-          window.cancelAnimationFrame(rafId);
-          window.clearTimeout(timer);
-          window.removeEventListener('wheel', absorbEvent);
-          window.removeEventListener('touchmove', absorbEvent);
-        };
-      }
+      // No delayed "snap back to y=0": browsers ignore preventDefault() on wheel/touch events in
+      // the middle of a momentum gesture, so the page kept drifting ~18px and the old 220ms
+      // re-snap yanked it back — that was the visible shake. Land once, then let any remaining
+      // momentum glide naturally into the homepage.
     }
     return undefined;
   }, [enabled, isHomepage]);
