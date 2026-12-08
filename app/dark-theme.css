@@ -872,26 +872,31 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 .exp-world-map {
   position: absolute;
   left: 3%;
-  top: 54%;
-  width: min(24.5vw, 350px);
+  top: 16%;
+  width: min(74vw, 1020px);
   aspect-ratio: 1400 / 620;
   z-index: 0;
   overflow: visible;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(-50%);
+  transform: translate3d(0, var(--exp-map-y, 0px), 0);
+  will-change: transform, opacity;
   transition: opacity .52s cubic-bezier(.22, 1, .36, 1);
+  mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+}
+.exp-world-map[data-active-loc] {
+  opacity: var(--exp-map-fade, 1);
 }
 @media (max-width: 850px) {
   .exp-world-map {
     left: 50%;
-    top: 32%;
-    width: 94%;
-    transform: translate(-50%, -50%);
+    top: 18%;
+    width: 96%;
+    transform: translate3d(-50%, var(--exp-map-y, 0px), 0);
+    mask-image: none;
+    -webkit-mask-image: none;
   }
-}
-.exp-world-map[data-active-loc] {
-  opacity: 1;
 }
 .exp-world-map-svg {
   width: 100%;

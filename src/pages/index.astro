@@ -399,10 +399,12 @@ const base = import.meta.env.BASE_URL;
       window.addEventListener('resize', scheduleArches, { passive: true });
     }
 
-    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap
+    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap,
+    //     and glide downward with the visitor while scrolling through #experience, fading out cleanly near the bottom.
+    const expSec = document.querySelector<HTMLElement>('#experience');
     const expMap = document.querySelector<HTMLElement>('[data-exp-world-map]');
     const expList = document.querySelector<HTMLElement>('#experience .experience-list');
-    if (expMap && expList) {
+    if (expSec && expMap && expList) {
       const expRows = Array.from(expList.querySelectorAll<HTMLElement>('.experience-row[data-map-loc]'));
       const setActiveLoc = (loc: string | null) => {
         if (loc) {
@@ -423,6 +425,31 @@ const base = import.meta.env.BASE_URL;
       expList.addEventListener('focusout', (event) => {
         if (!expList.contains(event.relatedTarget as Node | null)) setActiveLoc(null);
       });
+
+      if (!reducedMotion) {
+        let mapRaf = 0;
+        const updateExpMapScroll = () => {
+          mapRaf = 0;
+          const rect = expSec.getBoundingClientRect();
+          const vh = window.innerHeight || 1;
+          const mapH = expMap.offsetHeight || 400;
+          const baseTop = expSec.offsetHeight * 0.16;
+          const maxTravel = Math.max(0, expSec.offsetHeight - baseTop - mapH - 36);
+          // Glide downward alongside the viewport as the visitor scrolls through #experience
+          const scrolledInto = Math.max(0, -rect.top + vh * 0.12);
+          const travel = Math.min(maxTravel, scrolledInto * 0.85);
+          expMap.style.setProperty('--exp-map-y', `${travel.toFixed(1)}px`);
+          // Gently fade out as the bottom of #experience exits upward past mid-viewport
+          const fade = Math.max(0, Math.min(1, (rect.bottom - vh * 0.22) / (vh * 0.42)));
+          expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
+        };
+        const scheduleExpMap = () => {
+          if (!mapRaf) mapRaf = requestAnimationFrame(updateExpMapScroll);
+        };
+        updateExpMapScroll();
+        window.addEventListener('scroll', scheduleExpMap, { passive: true });
+        window.addEventListener('resize', scheduleExpMap, { passive: true });
+      }
     }
 
     // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:
