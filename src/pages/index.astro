@@ -504,10 +504,11 @@ const base = import.meta.env.BASE_URL;
           expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
         } else {
           // Desktop: stay anchored in the bottom-left while browsing #experience;
-          // as #experience scrolls up toward #education, slide the map downward out of sight beneath the bottom edge.
-          const exitProgress = Math.max(0, Math.min(1, (vh * 0.94 - rect.bottom) / (vh * 0.72)));
-          const sink = exitProgress * (svgH + 40);
-          const fade = Math.max(0, 1 - exitProgress * 0.85);
+          // as #experience scrolls up toward #education, ease smoothly downward and gently fade out.
+          const exitProgress = Math.max(0, Math.min(1, (vh * 0.96 - rect.bottom) / (vh * 0.86)));
+          const eased = exitProgress * exitProgress * (3 - 2 * exitProgress);
+          const sink = eased * (svgH + 36);
+          const fade = Math.max(0, Math.pow(1 - eased, 1.35));
           expMap.style.setProperty('--exp-map-sink', `${sink.toFixed(1)}px`);
           expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
         }
