@@ -544,6 +544,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   // Mobile "All Projects": show the first 4 cards until the visitor taps the expand toggle
   const [mobileExpanded, setMobileExpanded] = useState(false);
   const gridAnchorRef = useRef(null);
+  const mobileExpandRef = useRef(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const thumbUrls = useMemo(() => new Set(Object.values(youtubeThumbs)), [youtubeThumbs]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -1056,7 +1057,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
         {visibleProjects.length === 0 && <p className="portfolio-empty">No published projects in this category yet.</p>}
       </IdleSweepGrid>
       {activeCategory === "all" && visibleProjects.length > MOBILE_PREVIEW_COUNT && (
-        <div className="portfolio-mobile-expand">
+        <div className="portfolio-mobile-expand" ref={mobileExpandRef}>
           <button
             type="button"
             className="portfolio-mobile-expand-btn"
@@ -1064,8 +1065,18 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             onClick={() => {
               if (mobileExpanded) {
                 setMobileExpanded(false);
-                // keep the visitor oriented: return to the top of the grid after collapsing
-                gridAnchorRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+                // Wait for the collapsed grid layout to commit, then position cleanly so the
+                // collapsed preview cards & "Show all" button sit right in the mobile viewport.
+                window.requestAnimationFrame(() => {
+                  window.requestAnimationFrame(() => {
+                    const wrap = mobileExpandRef.current;
+                    if (!wrap) return;
+                    const rect = wrap.getBoundingClientRect();
+                    const vh = window.innerHeight || 1;
+                    const targetTop = Math.max(0, window.scrollY + rect.bottom - vh * 0.82);
+                    window.scrollTo({ top: targetTop, behavior: "smooth" });
+                  });
+                });
               } else {
                 setMobileExpanded(true);
               }
