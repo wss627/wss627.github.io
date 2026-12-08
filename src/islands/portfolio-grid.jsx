@@ -240,28 +240,31 @@ function CtaStardustVeil() {
       }
     };
 
-    const scratchAt = (x, y, moveDx = 0, moveDy = 0) => {
+    const scratchAt = (x, y, moveDx = 0, moveDy = 0, stepScale = 1) => {
       lastInteractTime = performance.now();
       const r = brushRadius();
+      const moveLen = Math.hypot(moveDx, moveDy);
+      const speedFactor = Math.min(1, Math.max(0.18, moveLen / 22));
 
-      // Erase softly from the frosted veil mask
+      // Gently and smoothly part the frosted veil (velvety feathered pass instead of instant hard punch)
       if (!fullyRevealed) {
+        const eraseStrength = Math.min(0.42, (0.14 + speedFactor * 0.24) * stepScale);
         maskCtx.save();
         maskCtx.globalCompositeOperation = "destination-out";
-        const grad = maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
-        grad.addColorStop(0, "rgba(0,0,0,1)");
-        grad.addColorStop(0.65, "rgba(0,0,0,0.85)");
+        const grad = maskCtx.createRadialGradient(x, y, 0, x, y, r * 1.18);
+        grad.addColorStop(0, `rgba(0,0,0,${eraseStrength.toFixed(3)})`);
+        grad.addColorStop(0.52, `rgba(0,0,0,${(eraseStrength * 0.55).toFixed(3)})`);
         grad.addColorStop(1, "rgba(0,0,0,0)");
         maskCtx.fillStyle = grad;
         maskCtx.beginPath();
-        maskCtx.arc(x, y, r, 0, Math.PI * 2);
+        maskCtx.arc(x, y, r * 1.18, 0, Math.PI * 2);
         maskCtx.fill();
         maskCtx.restore();
 
-        const minC = Math.max(0, Math.floor(((x - r * 0.7) / w) * gridCols));
-        const maxC = Math.min(gridCols - 1, Math.floor(((x + r * 0.7) / w) * gridCols));
-        const minR = Math.max(0, Math.floor(((y - r * 0.7) / h) * gridRows));
-        const maxR = Math.min(gridRows - 1, Math.floor(((y + r * 0.7) / h) * gridRows));
+        const minC = Math.max(0, Math.floor(((x - r * 0.65) / w) * gridCols));
+        const maxC = Math.min(gridCols - 1, Math.floor(((x + r * 0.65) / w) * gridCols));
+        const minR = Math.max(0, Math.floor(((y - r * 0.65) / h) * gridRows));
+        const maxR = Math.min(gridRows - 1, Math.floor(((y + r * 0.65) / h) * gridRows));
         for (let rr = minR; rr <= maxR; rr += 1) {
           for (let cc = minC; cc <= maxC; cc += 1) {
             const idx = rr * gridCols + cc;
@@ -272,19 +275,20 @@ function CtaStardustVeil() {
           }
         }
         const ratio = scratchedCount / (gridCols * gridRows);
-        clearLevel = Math.min(1, Math.max(clearLevel, ratio / 0.36));
+        const targetClear = Math.min(1, ratio / 0.42);
+        clearLevel += (targetClear - clearLevel) * 0.16;
         host.style.setProperty("--cta-clear", clearLevel.toFixed(3));
-        // Multiple swipes across the card (or clearing ~46% area) permanently dissolve the veil
-        if (ratio > 0.46 || totalBrushDist > Math.max(w, h) * 2.1) {
+        // Multiple smooth swipes across the card permanently dissolve the veil
+        if (ratio > 0.52 || totalBrushDist > Math.max(w, h) * 2.4) {
           triggerFullReveal();
         }
       }
 
-      // Push nearby stardust grains freely aside — strong enough to fling them right off the edges!
-      const rSq = r * r * 1.4;
-      const moveLen = Math.hypot(moveDx, moveDy) || 1;
-      const dirX = moveDx / moveLen;
-      const dirY = moveDy / moveLen;
+      // Smoothly glide nearby stardust grains aside like weightless silk mist (no abrupt pop/bounce)
+      const rSq = r * r * 1.55;
+      const dirX = moveLen > 0.5 ? moveDx / moveLen : 0;
+      const dirY = moveLen > 0.5 ? moveDy / moveLen : 0;
+      const flowScale = speedFactor * stepScale;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         if (p.gone) continue;
@@ -292,30 +296,35 @@ function CtaStardustVeil() {
         const dy = p.y - y;
         const dSq = dx * dx + dy * dy;
         if (dSq < rSq) {
-          const d = Math.max(6, Math.sqrt(dSq));
-          const falloff = 1 - d / (r * 1.2);
+          const d = Math.max(10, Math.sqrt(dSq));
+          const falloff = Math.pow(Math.max(0, 1 - d / (r * 1.25)), 1.6);
           if (falloff > 0) {
-            const push = (4.2 + falloff * 9.5) * rand(0.8, 1.3);
-            p.vx += (dx / d) * push + dirX * falloff * 4.2;
-            p.vy += (dy / d) * push + dirY * falloff * 4.2;
+            const radialPush = (0.35 + falloff * 1.15) * flowScale * rand(0.85, 1.15);
+            const glidePush = falloff * 1.15 * flowScale;
+            p.vx += (dx / d) * radialPush + dirX * glidePush;
+            p.vy += (dy / d) * radialPush + dirY * glidePush;
+            const spd = Math.hypot(p.vx, p.vy);
+            if (spd > 4.2) {
+              const cap = 4.2 / spd;
+              p.vx *= cap;
+              p.vy *= cap;
+            }
           }
         }
       }
 
-      // Spawn tiny sparkling dust grains kicked up by the brush
-      if (embers.length < 70) {
-        for (let k = 0; k < 3; k += 1) {
-          const a = rand(0, Math.PI * 2);
-          const sp = rand(1.2, 3.2);
-          embers.push({
-            x: x + Math.cos(a) * rand(6, r * 0.5),
-            y: y + Math.sin(a) * rand(6, r * 0.5),
-            vx: Math.cos(a) * sp + dirX * 1.4,
-            vy: Math.sin(a) * sp + dirY * 1.4,
-            size: rand(0.45, 1.0),
-            life: 1,
-          });
-        }
+      // Spawn a few delicate gliding stardust motes when sweeping smoothly
+      if (moveLen > 2.5 && embers.length < 55 && Math.random() < 0.55) {
+        const a = rand(0, Math.PI * 2);
+        const sp = rand(0.35, 1.1);
+        embers.push({
+          x: x + Math.cos(a) * rand(8, r * 0.55),
+          y: y + Math.sin(a) * rand(8, r * 0.55),
+          vx: Math.cos(a) * sp + dirX * 0.7,
+          vy: Math.sin(a) * sp + dirY * 0.7,
+          size: rand(0.45, 0.9),
+          life: 1,
+        });
       }
     };
 
@@ -328,12 +337,14 @@ function CtaStardustVeil() {
         const dy = y - lastPos.y;
         const dist = Math.hypot(dx, dy);
         totalBrushDist += dist;
-        const steps = Math.max(1, Math.min(10, Math.ceil(dist / 20)));
+        const steps = Math.max(1, Math.min(8, Math.ceil(dist / 16)));
+        const stepScale = 1 / Math.sqrt(steps);
         for (let s = 1; s <= steps; s += 1) {
-          scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps, dx, dy);
+          scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps, dx, dy, stepScale);
         }
       } else {
-        scratchAt(x, y, 0, 0);
+        // Soft initial touch without popping
+        scratchAt(x, y, 0, 0, 0.45);
       }
       lastPos = { x, y };
     };
@@ -419,8 +430,8 @@ function CtaStardustVeil() {
         if (Math.abs(p.vx) > 0.01 || Math.abs(p.vy) > 0.01) {
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= fullyRevealed ? 0.96 : 0.92;
-          p.vy *= fullyRevealed ? 0.96 : 0.92;
+          p.vx *= fullyRevealed ? 0.97 : 0.962;
+          p.vy *= fullyRevealed ? 0.97 : 0.962;
         } else if (isIdle) {
           // Slowly drift displaced stars back toward their resting mist positions while healing
           p.x += (p.homeX - p.x) * 0.012;
@@ -469,9 +480,9 @@ function CtaStardustVeil() {
         const e = embers[i];
         e.x += e.vx;
         e.y += e.vy;
-        e.vx *= 0.92;
-        e.vy *= 0.92;
-        e.life -= 0.032;
+        e.vx *= 0.955;
+        e.vy *= 0.955;
+        e.life -= 0.022;
         if (e.life <= 0) {
           embers.splice(i, 1);
           continue;
