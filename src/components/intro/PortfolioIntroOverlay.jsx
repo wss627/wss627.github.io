@@ -183,6 +183,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     let lockPreset = presetParam !== null && !Number.isNaN(Number(presetParam));
     let latestScrollP = lockPreset ? clamp(Number(presetParam), 0, 1) : 0;
     let oneWayLatched = false;
+    let lastReactP = -1;
 
     const controller = mountIntroScene(canvas, {
       isMobile: currentMobile,
@@ -190,7 +191,16 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       onHoverIcon: (info) => setHoveredIcon(info),
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
-        setProgress(visualP);
+        // Drive the homepage upward reveal directly on <html> at 60fps with zero React re-render lag
+        if (isHomepage) {
+          const reveal = smoothstep(0.74, 0.94, visualP);
+          document.documentElement.style.setProperty('--intro-page-reveal', reveal.toFixed(4));
+        }
+        // Throttle React HUD state updates on mobile so reconciliation never competes with WebGL
+        if (Math.abs(visualP - lastReactP) > (currentMobile ? 0.012 : 0.004) || visualP >= 0.94) {
+          lastReactP = visualP;
+          setProgress(visualP);
+        }
         // Once the homepage begins gliding up into view (visualP >= 0.78), latch one-way forward
         // so scrolling up can never rewind back into the intro.
         if (isHomepage && !lockPreset && visualP >= 0.78) {
@@ -216,7 +226,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           trigger: track,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: currentReduced ? true : 1.15,
+          // Mobile feeds scroll 1:1 into cube-scene's own velvet inertia (avoids double-smoothing lag)
+          scrub: currentReduced || currentMobile ? true : 1.15,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (lockPreset) return;

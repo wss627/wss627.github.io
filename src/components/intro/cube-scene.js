@@ -68,11 +68,11 @@ export function mountIntroScene(
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !isMobile,
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -208,8 +208,8 @@ export function mountIntroScene(
       currentProgress = targetProgress;
     } else {
       const diff = targetProgress - currentProgress;
-      const maxStep = 0.28 * dt; // max ~28% progress per second (~3.5s minimum full visual playthrough)
-      const smoothStep = diff * Math.min(1, dt * 6.5);
+      const maxStep = (isMobile ? 0.42 : 0.28) * dt;
+      const smoothStep = diff * Math.min(1, dt * (isMobile ? 9.5 : 6.5));
       const clampedStep = clamp(smoothStep, -maxStep * 1.4, maxStep);
       currentProgress = clamp(currentProgress + clampedStep, 0, 1);
       if (Math.abs(targetProgress - currentProgress) < 0.0003) {
