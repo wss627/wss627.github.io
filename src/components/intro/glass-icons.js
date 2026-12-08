@@ -492,6 +492,8 @@ export function createGlassIcons(isMobile) {
       starSprite,
       hoverScale: 1,
       emerge: 0,
+      // Time-based eased emergence (follows scroll, but never faster than ~0.9s per icon)
+      emergeAnim: 0,
     };
     items.push(entry);
     itemById.set(spec.id, entry);
@@ -725,9 +727,18 @@ export function createGlassIcons(isMobile) {
     hoveredId = id;
   }
 
+  let lastElapsed = null;
+
   function update(progress, elapsed, reducedMotion) {
+    const dt = lastElapsed === null ? 0 : clamp(elapsed - lastElapsed, 0, 0.05);
+    lastElapsed = elapsed;
+
     if (progress < 0.28 || progress > 0.78) {
       root.visible = false;
+      // Scrolled back above the icon stage: reset so icons fly in gracefully again next time
+      if (progress < 0.28) {
+        for (let i = 0; i < items.length; i++) items[i].emergeAnim = 0;
+      }
       return;
     }
     root.visible = true;
@@ -760,10 +771,29 @@ export function createGlassIcons(isMobile) {
       root.rotation.set(0, 0, 0);
     }
 
+    let prevAnim = 1;
     for (let i = 0; i < items.length; i++) {
       const entry = items[i];
       const { spec, group, starSprite } = entry;
-      const emerge = smoothstep(spec.start, spec.end, progress);
+      // Scroll decides WHERE each icon should be; time decides HOW FAST it gets there.
+      // A fast flick no longer launches every icon at once: each eases in over >= ~0.9s,
+      // and waits until the previous icon is ~25% in, so they cascade one after another.
+      const targetEmerge = smoothstep(spec.start, spec.end, progress);
+      let anim = entry.emergeAnim;
+      if (reducedMotion) {
+        anim = targetEmerge;
+      } else if (targetEmerge > anim) {
+        if (prevAnim >= 0.25) {
+          const diff = targetEmerge - anim;
+          const step = Math.min(diff, Math.max(diff * (1 - Math.exp(-dt * 6)), dt * 0.3), dt / 0.9);
+          anim += step;
+        }
+      } else {
+        anim = Math.max(targetEmerge, anim - dt / 0.45);
+      }
+      entry.emergeAnim = anim;
+      prevAnim = anim;
+      const emerge = anim;
       entry.emerge = emerge;
 
       if (emerge <= 0.004 || solidAlpha <= 0.005) {
