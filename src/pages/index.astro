@@ -10,6 +10,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import HeroWallStage from '../components/HeroWallStage.astro';
 import AboutWorldMap from '../components/AboutWorldMap.astro';
+import ExperienceWorldMap from '../components/ExperienceWorldMap.astro';
 import CvDownloadLink from '../islands/cv-download-link.jsx';
 import PortfolioGrid from '../islands/portfolio-grid.jsx';
 import PortfolioIntroOverlay from '../components/intro/PortfolioIntroOverlay.jsx';
@@ -30,6 +31,15 @@ import {
 
 const { wallColumns, totalProjects } = heroWall();
 const youtubeThumbs = thumbsFor(youtubeFeaturedVideos.map((video) => video.id));
+
+const experienceMapKey = (location: string) => {
+  const loc = location.toLowerCase();
+  if (loc.includes('usa')) return 'usa';
+  if (loc.includes('ireland')) return 'ireland';
+  if (loc.includes('canada')) return 'canada';
+  if (loc.includes('taiwan')) return 'taiwan';
+  return 'global';
+};
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -132,13 +142,14 @@ const base = import.meta.env.BASE_URL;
         <svg class="section-arch section-arch-top" data-arch="top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0,96 Q720,0 1440,96 Z" />
         </svg>
+        <ExperienceWorldMap />
         <div class="section-top">
           <p class="eyebrow">Professional experience</p>
           <div class="section-heading"><span class="section-number">03</span><h2>Different places.<br /><em>One practice.</em></h2></div>
         </div>
         <div class="experience-list">
           {experience.map((item) => (
-            <article class="experience-row">
+            <article class="experience-row" data-map-loc={experienceMapKey(item.location)} tabindex="0">
               <span class="exp-date">{item.dates}</span>
               <div><h3>{item.role}</h3><p class="exp-place">{item.company}</p></div>
               <p class="exp-desc">{item.location}</p>
@@ -386,6 +397,32 @@ const base = import.meta.env.BASE_URL;
       updateArches();
       window.addEventListener('scroll', scheduleArches, { passive: true });
       window.addEventListener('resize', scheduleArches, { passive: true });
+    }
+
+    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap
+    const expMap = document.querySelector<HTMLElement>('[data-exp-world-map]');
+    const expList = document.querySelector<HTMLElement>('#experience .experience-list');
+    if (expMap && expList) {
+      const expRows = Array.from(expList.querySelectorAll<HTMLElement>('.experience-row[data-map-loc]'));
+      const setActiveLoc = (loc: string | null) => {
+        if (loc) {
+          expMap.dataset.activeLoc = loc;
+        } else {
+          delete expMap.dataset.activeLoc;
+        }
+      };
+      expRows.forEach((row) => {
+        const loc = row.dataset.mapLoc || null;
+        row.addEventListener('mouseenter', () => setActiveLoc(loc));
+        row.addEventListener('focus', () => setActiveLoc(loc));
+        row.addEventListener('click', () => {
+          setActiveLoc(expMap.dataset.activeLoc === loc ? null : loc);
+        });
+      });
+      expList.addEventListener('mouseleave', () => setActiveLoc(null));
+      expList.addEventListener('focusout', (event) => {
+        if (!expList.contains(event.relatedTarget as Node | null)) setActiveLoc(null);
+      });
     }
 
     // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:
