@@ -190,7 +190,9 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         setProgress(visualP);
-        if (isHomepage && !lockPreset && visualP >= 0.945 && latestScrollP >= 0.94) {
+        // Immediately and permanently unmount the intro once the homepage finishes unveiling
+        // so scrolling back up can NEVER rewind into the intro (only a new tab replays it).
+        if (isHomepage && !lockPreset && (visualP >= 0.905 || latestScrollP >= 0.92)) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -219,6 +221,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             // always completes cleanly into the "Hi, I'm Lucy" hero.
             const p = clamp(rawP > 0.9 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
             latestScrollP = p;
+            if (isHomepage && !lockPreset && p >= 0.92) {
+              dismissIntroIntoHomepage(true);
+              return;
+            }
             controller.setProgress(p);
           },
         },
@@ -254,7 +260,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.8, 0.945, progress);
+  const pageReveal = smoothstep(0.76, 0.905, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
