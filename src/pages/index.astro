@@ -399,13 +399,14 @@ const base = import.meta.env.BASE_URL;
       window.addEventListener('resize', scheduleArches, { passive: true });
     }
 
-    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap,
-    //     and glide downward with the visitor while scrolling through #experience, fading out cleanly near the bottom.
+    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap
+    //     (and automatically track the active row in view on touch/mobile), sinking cleanly below the bottom edge on exit.
     const expSec = document.querySelector<HTMLElement>('#experience');
     const expMap = document.querySelector<HTMLElement>('[data-exp-world-map]');
     const expList = document.querySelector<HTMLElement>('#experience .experience-list');
     if (expSec && expMap && expList) {
       const expRows = Array.from(expList.querySelectorAll<HTMLElement>('.experience-row[data-map-loc]'));
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
       const setActiveLoc = (loc: string | null) => {
         if (loc) {
           expMap.dataset.activeLoc = loc;
@@ -415,40 +416,80 @@ const base = import.meta.env.BASE_URL;
       };
       expRows.forEach((row) => {
         const loc = row.dataset.mapLoc || null;
-        row.addEventListener('mouseenter', () => setActiveLoc(loc));
-        row.addEventListener('focus', () => setActiveLoc(loc));
+        row.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') setActiveLoc(loc);
+        });
+        row.addEventListener('focus', () => {
+          if (canHover) setActiveLoc(loc);
+        });
         row.addEventListener('click', () => {
-          setActiveLoc(expMap.dataset.activeLoc === loc ? null : loc);
+          setActiveLoc(loc);
         });
       });
-      expList.addEventListener('mouseleave', () => setActiveLoc(null));
+      expList.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') setActiveLoc(null);
+      });
       expList.addEventListener('focusout', (event) => {
-        if (!expList.contains(event.relatedTarget as Node | null)) setActiveLoc(null);
+        if (canHover && !expList.contains(event.relatedTarget as Node | null)) setActiveLoc(null);
       });
 
-      if (!reducedMotion) {
-        const expMapSvg = expMap.querySelector<SVGElement>('.exp-world-map-svg');
-        let mapRaf = 0;
-        const updateExpMapScroll = () => {
-          mapRaf = 0;
-          const rect = expSec.getBoundingClientRect();
-          const vh = window.innerHeight || 1;
-          const svgH = expMapSvg?.getBoundingClientRect().height || 440;
-          // Stay anchored in the bottom-left while browsing #experience;
+      const expMapSvg = expMap.querySelector<SVGElement>('.exp-world-map-svg');
+      let mapRaf = 0;
+      const updateExpMapScroll = () => {
+        mapRaf = 0;
+        const rect = expSec.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const isMobileLayout = window.matchMedia('(max-width: 850px)').matches;
+        const svgH = expMapSvg?.getBoundingClientRect().height || (isMobileLayout ? 200 : 440);
+
+        if (!canHover || isMobileLayout) {
+          // On touch / narrow screens without hover, highlight whichever job row is closest to viewport center
+          const listRect = expList.getBoundingClientRect();
+          if (listRect.bottom > vh * 0.14 && listRect.top < vh * 0.88) {
+            const targetY = vh * 0.5;
+            let bestLoc: string | null = null;
+            let bestDist = Infinity;
+            expRows.forEach((row) => {
+              const r = row.getBoundingClientRect();
+              const dist = Math.abs((r.top + r.bottom) / 2 - targetY);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestLoc = row.dataset.mapLoc || null;
+              }
+            });
+            if (bestLoc) setActiveLoc(bestLoc);
+          } else if (!canHover) {
+            setActiveLoc(null);
+          }
+        }
+
+        if (reducedMotion) return;
+
+        if (isMobileLayout) {
+          // Follow the visible viewport vertical center inside #experience, then sink below bottom edge on exit
+          const secH = expSec.offsetHeight || 1;
+          const desiredTop = Math.max(120, -rect.top + vh * 0.52 - svgH * 0.5);
+          const exitProgress = Math.max(0, Math.min(1, (vh * 0.88 - rect.bottom) / (vh * 0.65)));
+          const sinkY = Math.min(secH + 40, desiredTop + exitProgress * (svgH + 80));
+          const fade = Math.max(0, 1 - exitProgress * 0.9);
+          expMap.style.setProperty('--exp-map-sink', `${sinkY.toFixed(1)}px`);
+          expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
+        } else {
+          // Desktop: stay anchored in the bottom-left while browsing #experience;
           // as #experience scrolls up toward #education, slide the map downward out of sight beneath the bottom edge.
           const exitProgress = Math.max(0, Math.min(1, (vh * 0.94 - rect.bottom) / (vh * 0.72)));
           const sink = exitProgress * (svgH + 40);
           const fade = Math.max(0, 1 - exitProgress * 0.85);
           expMap.style.setProperty('--exp-map-sink', `${sink.toFixed(1)}px`);
           expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
-        };
-        const scheduleExpMap = () => {
-          if (!mapRaf) mapRaf = requestAnimationFrame(updateExpMapScroll);
-        };
-        updateExpMapScroll();
-        window.addEventListener('scroll', scheduleExpMap, { passive: true });
-        window.addEventListener('resize', scheduleExpMap, { passive: true });
-      }
+        }
+      };
+      const scheduleExpMap = () => {
+        if (!mapRaf) mapRaf = requestAnimationFrame(updateExpMapScroll);
+      };
+      updateExpMapScroll();
+      window.addEventListener('scroll', scheduleExpMap, { passive: true });
+      window.addEventListener('resize', scheduleExpMap, { passive: true });
     }
 
     // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:

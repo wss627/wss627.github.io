@@ -897,11 +897,12 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 @media (max-width: 850px) {
   .exp-world-map-svg {
     left: 50%;
-    bottom: 16px;
-    width: 96%;
+    top: 0;
+    bottom: auto;
+    width: 112%;
     transform: translate3d(-50%, var(--exp-map-sink, 0px), 0);
-    mask-image: none;
-    -webkit-mask-image: none;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
   }
 }
 .exp-world-map-land path {
