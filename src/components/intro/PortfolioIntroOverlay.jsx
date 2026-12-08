@@ -63,7 +63,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
     const params = new URLSearchParams(window.location.search);
     const forceHide = params.get('intro') === '0';
-    const forceShow = params.get('intro') === '1' || params.has('p');
+    // The pre-paint bootstrap (Base.astro) already decided: returning from a subpage or via
+    // browser Back always skips, even when the URL carries ?intro=1.
+    const bootstrapSkip = document.documentElement.dataset.intro === 'skip';
+    const forceShow = params.has('p') || (params.get('intro') === '1' && !bootstrapSkip);
     const hasDeepLink = params.has('project') || Boolean(window.location.hash && window.location.hash !== '#home');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setReducedMotion(prefersReduced);
@@ -249,10 +252,14 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             // On iOS/Android mobile, collapsing toolbars can leave ScrollTrigger's cached end
             // above the physical scroll bottom; blend in rawP so mobile always completes cleanly.
             let p = clamp(rawP > 0.78 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
-            // Once latched (homepage rising in or scrolled to the end), keep moving forward smoothly
-            // toward 1.0 without ever jumping/cutting ahead of visualP's smooth glide.
+            // Stretch the late stages: the first 46% of the (longer) track covers the cube +
+            // icon stages at their original pace, and the remaining 54% covers icons/stardust ->
+            // homepage (~1.8x more scroll than before) so the hand-off never feels rushed.
+            p = p <= 0.46 ? p * (0.6 / 0.46) : 0.6 + (p - 0.46) * (0.4 / 0.54);
+            // Once the homepage starts rising in, only ever move forward (no rewinding into the
+            // intro) — but follow the visitor's scroll instead of auto-jumping to the end.
             if (isHomepage && p >= 0.82) oneWayLatched = true;
-            if (oneWayLatched) p = Math.max(latestScrollP, p, 1.0);
+            if (oneWayLatched) p = Math.max(latestScrollP, p);
             latestScrollP = p;
             controller.setProgress(p);
           },

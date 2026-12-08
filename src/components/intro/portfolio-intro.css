@@ -34,7 +34,9 @@
 }
 
 .intro-demo-root.is-homepage-overlay .intro-scroll-track {
-  height: 800vh;
+  /* 950vh (was 800vh): the extra length goes to the stardust -> homepage stretch
+     (see the progress remap in PortfolioIntroOverlay.jsx). */
+  height: 950vh;
   margin-bottom: -100vh;
   background: transparent;
 }
