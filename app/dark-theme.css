@@ -829,12 +829,19 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   }
 }
 
-/* CTA card interactive cosmic stardust scratch-off veil */
+/* CTA card interactive cosmic stardust sand-push veil */
 .cta-stardust-veil {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+}
+.editorial-cta-media .editorial-cta-stage {
+  filter: blur(calc((1 - var(--cta-clear, 1)) * 5.5px));
+  transition: filter .45s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-cta-media .editorial-cta-stage { filter: none; }
 }
 .editorial-cta-media .editorial-project-index,
 .editorial-cta-media .editorial-view {

@@ -182,7 +182,7 @@ function CtaStardustVeil() {
       veilGlobalAlpha = 1;
       fullyRevealed = false;
 
-      const count = w < 460 ? 480 : 920;
+      const count = w < 460 ? 520 : 980;
       particles = Array.from({ length: count }, () => {
         const isGlint = Math.random() > 0.88;
         return {
@@ -190,84 +190,94 @@ function CtaStardustVeil() {
           y: rand(0, h),
           vx: 0,
           vy: 0,
-          size: isGlint ? rand(1.0, 1.4) : rand(0.35, 0.9),
+          size: isGlint ? rand(1.05, 1.45) : rand(0.4, 0.95),
           phase: rand(0, Math.PI * 2),
           speed: rand(1.6, 4.2),
-          bright: isGlint || Math.random() > 0.7,
-          scattered: false,
-          life: 1,
+          // Gentle weightless orbital float echoing the intro cube & stardust field
+          driftSpd: rand(0.45, 1.15),
+          driftAmp: rand(3.5, 9.5),
+          bright: isGlint || Math.random() > 0.68,
         };
       });
       embers = [];
+      host.style.setProperty("--cta-clear", "0");
     };
 
     initScene();
 
-    const brushRadius = () => (w < 460 ? 54 : 78);
+    const brushRadius = () => (w < 460 ? 58 : 84);
 
-    const scratchAt = (x, y) => {
-      if (fullyRevealed) return;
+    const scratchAt = (x, y, moveDx = 0, moveDy = 0) => {
       const r = brushRadius();
 
-      // Erase softly from the scratch mask (feathered radial brush)
-      maskCtx.save();
-      maskCtx.globalCompositeOperation = "destination-out";
-      const grad = maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
-      grad.addColorStop(0, "rgba(0,0,0,1)");
-      grad.addColorStop(0.65, "rgba(0,0,0,0.85)");
-      grad.addColorStop(1, "rgba(0,0,0,0)");
-      maskCtx.fillStyle = grad;
-      maskCtx.beginPath();
-      maskCtx.arc(x, y, r, 0, Math.PI * 2);
-      maskCtx.fill();
-      maskCtx.restore();
+      // Erase softly from the frosted veil mask
+      if (!fullyRevealed) {
+        maskCtx.save();
+        maskCtx.globalCompositeOperation = "destination-out";
+        const grad = maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
+        grad.addColorStop(0, "rgba(0,0,0,1)");
+        grad.addColorStop(0.65, "rgba(0,0,0,0.85)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        maskCtx.fillStyle = grad;
+        maskCtx.beginPath();
+        maskCtx.arc(x, y, r, 0, Math.PI * 2);
+        maskCtx.fill();
+        maskCtx.restore();
 
-      // Track scratched coverage across center cells
-      const minC = Math.max(0, Math.floor(((x - r * 0.7) / w) * gridCols));
-      const maxC = Math.min(gridCols - 1, Math.floor(((x + r * 0.7) / w) * gridCols));
-      const minR = Math.max(0, Math.floor(((y - r * 0.7) / h) * gridRows));
-      const maxR = Math.min(gridRows - 1, Math.floor(((y + r * 0.7) / h) * gridRows));
-      for (let rr = minR; rr <= maxR; rr += 1) {
-        for (let cc = minC; cc <= maxC; cc += 1) {
-          const idx = rr * gridCols + cc;
-          if (!scratchedCells[idx]) {
-            scratchedCells[idx] = 1;
-            scratchedCount += 1;
+        const minC = Math.max(0, Math.floor(((x - r * 0.7) / w) * gridCols));
+        const maxC = Math.min(gridCols - 1, Math.floor(((x + r * 0.7) / w) * gridCols));
+        const minR = Math.max(0, Math.floor(((y - r * 0.7) / h) * gridRows));
+        const maxR = Math.min(gridRows - 1, Math.floor(((y + r * 0.7) / h) * gridRows));
+        for (let rr = minR; rr <= maxR; rr += 1) {
+          for (let cc = minC; cc <= maxC; cc += 1) {
+            const idx = rr * gridCols + cc;
+            if (!scratchedCells[idx]) {
+              scratchedCells[idx] = 1;
+              scratchedCount += 1;
+            }
           }
         }
-      }
-      if (scratchedCount / (gridCols * gridRows) > 0.56) {
-        fullyRevealed = true;
+        const ratio = scratchedCount / (gridCols * gridRows);
+        host.style.setProperty("--cta-clear", Math.min(1, ratio / 0.42).toFixed(3));
+        if (ratio > 0.5) {
+          fullyRevealed = true;
+          host.style.setProperty("--cta-clear", "1");
+        }
       }
 
-      // Burst nearby stardust particles outward like the intro explosion
-      const rSq = r * r * 1.15;
+      // Push nearby stardust grains aside like brushing luminous sand (they stay alive & pile softly along the rim!)
+      const rSq = r * r * 1.35;
+      const moveLen = Math.hypot(moveDx, moveDy) || 1;
+      const dirX = moveDx / moveLen;
+      const dirY = moveDy / moveLen;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        if (p.scattered) continue;
         const dx = p.x - x;
         const dy = p.y - y;
         const dSq = dx * dx + dy * dy;
         if (dSq < rSq) {
           const d = Math.max(6, Math.sqrt(dSq));
-          const impulse = rand(1.6, 4.4) * (1 - d / (r * 1.2) + 0.35);
-          p.vx = (dx / d) * impulse + rand(-0.6, 0.6);
-          p.vy = (dy / d) * impulse + rand(-0.6, 0.6);
-          p.scattered = true;
+          const falloff = 1 - d / (r * 1.18);
+          if (falloff > 0) {
+            const push = (2.8 + falloff * 6.5) * rand(0.75, 1.25);
+            // Radial push away from brush + slight sweep in cursor travel direction
+            p.vx += (dx / d) * push + dirX * falloff * 2.2;
+            p.vy += (dy / d) * push + dirY * falloff * 2.2;
+          }
         }
       }
 
-      // Spawn a few fine twinkling sparks at the brush edge
-      if (embers.length < 90) {
-        for (let k = 0; k < 4; k += 1) {
+      // Spawn tiny sparkling dust grains kicked up by the brush
+      if (embers.length < 70) {
+        for (let k = 0; k < 3; k += 1) {
           const a = rand(0, Math.PI * 2);
-          const sp = rand(1.1, 3.2);
+          const sp = rand(0.9, 2.6);
           embers.push({
-            x: x + Math.cos(a) * rand(4, r * 0.45),
-            y: y + Math.sin(a) * rand(4, r * 0.45),
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            size: rand(0.45, 1.05),
+            x: x + Math.cos(a) * rand(6, r * 0.5),
+            y: y + Math.sin(a) * rand(6, r * 0.5),
+            vx: Math.cos(a) * sp + dirX * 0.8,
+            vy: Math.sin(a) * sp + dirY * 0.8,
+            size: rand(0.45, 1.0),
             life: 1,
           });
         }
@@ -282,12 +292,12 @@ function CtaStardustVeil() {
         const dx = x - lastPos.x;
         const dy = y - lastPos.y;
         const dist = Math.hypot(dx, dy);
-        const steps = Math.max(1, Math.min(12, Math.ceil(dist / 18)));
+        const steps = Math.max(1, Math.min(10, Math.ceil(dist / 20)));
         for (let s = 1; s <= steps; s += 1) {
-          scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps);
+          scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps, dx, dy);
         }
       } else {
-        scratchAt(x, y);
+        scratchAt(x, y, 0, 0);
       }
       lastPos = { x, y };
     };
@@ -312,7 +322,7 @@ function CtaStardustVeil() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
 
-      // 1. Draw the cosmic stardust mist masked by the scratched areas
+      // 1. Draw the frosted cosmic mist veil masked by the brushed-open path
       if (veilGlobalAlpha > 0.005) {
         ctx.save();
         ctx.globalAlpha = veilGlobalAlpha;
@@ -320,30 +330,38 @@ function CtaStardustVeil() {
         ctx.globalCompositeOperation = "source-in";
         const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
         if (light) {
-          bgGrad.addColorStop(0, "rgba(245, 240, 232, 0.92)");
-          bgGrad.addColorStop(1, "rgba(235, 227, 217, 0.96)");
+          bgGrad.addColorStop(0, "rgba(245, 240, 232, 0.78)");
+          bgGrad.addColorStop(1, "rgba(235, 227, 217, 0.88)");
         } else {
-          bgGrad.addColorStop(0, "rgba(18, 25, 40, 0.90)");
-          bgGrad.addColorStop(1, "rgba(9, 12, 20, 0.96)");
+          bgGrad.addColorStop(0, "rgba(18, 25, 40, 0.72)");
+          bgGrad.addColorStop(1, "rgba(9, 12, 20, 0.86)");
         }
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
 
-      // 2. Draw twinkling cosmic dust particles (still ones twinkle; scratched ones scatter outward)
+      // 2. Draw floating, twinkling stardust sand — stays alive & settles softly where pushed!
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        if (p.scattered) {
+        // Apply sand-push physics with soft friction so grains glide aside and come to rest
+        if (Math.abs(p.vx) > 0.01 || Math.abs(p.vy) > 0.01) {
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= 0.955;
-          p.vy *= 0.955;
-          p.life -= 0.022;
-          if (p.life <= 0) continue;
+          p.vx *= 0.88;
+          p.vy *= 0.88;
+          // Softly keep pushed sand inside the card edges
+          if (p.x < 4) { p.x = 4; p.vx *= -0.3; }
+          if (p.x > w - 4) { p.x = w - 4; p.vx *= -0.3; }
+          if (p.y < 4) { p.y = 4; p.vy *= -0.3; }
+          if (p.y > h - 4) { p.y = h - 4; p.vy *= -0.3; }
         }
-        const twinkle = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
-        const alpha = (p.scattered ? p.life : twinkle * veilGlobalAlpha) * (p.bright ? 0.95 : 0.65);
+        // Weightless floating bob (echoing the intro cube & stars)
+        const fx = p.x + Math.sin(t * p.driftSpd + p.phase) * p.driftAmp;
+        const fy = p.y + Math.cos(t * p.driftSpd * 0.82 + p.phase * 1.3) * (p.driftAmp * 0.85);
+        const speedBoost = Math.min(0.45, Math.hypot(p.vx, p.vy) * 0.08);
+        const twinkle = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
+        const alpha = Math.min(1, twinkle * (p.bright ? 0.92 : 0.62) + speedBoost);
         if (alpha <= 0.01) continue;
 
         if (light) {
@@ -356,7 +374,7 @@ function CtaStardustVeil() {
             : `rgba(116, 170, 240, ${(alpha * 0.85).toFixed(3)})`;
         }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (p.scattered ? 1.15 : 1), 0, Math.PI * 2);
+        ctx.arc(fx, fy, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -365,8 +383,8 @@ function CtaStardustVeil() {
         const e = embers[i];
         e.x += e.vx;
         e.y += e.vy;
-        e.vx *= 0.94;
-        e.vy *= 0.94;
+        e.vx *= 0.92;
+        e.vy *= 0.92;
         e.life -= 0.032;
         if (e.life <= 0) {
           embers.splice(i, 1);
@@ -381,11 +399,8 @@ function CtaStardustVeil() {
       }
 
       ctx.restore();
-      if (!fullyRevealed || veilGlobalAlpha > 0.005 || embers.length > 0) {
-        rafId = requestAnimationFrame(render);
-      } else {
-        rafId = 0;
-      }
+      // Keep gently floating & twinkling whenever the card is visible in viewport
+      rafId = requestAnimationFrame(render);
     };
 
     const startLoop = () => {
