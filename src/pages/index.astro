@@ -246,59 +246,91 @@ const base = import.meta.env.BASE_URL;
 
   <script is:inline>
     // Pre-paint scroll restoration: when returning to the homepage via Back or a #hash link,
-    // land directly on the visitor's previous scroll position / target section with zero hero flash.
+    // wait until layout has full height, jump directly to the saved scrollY / #hash, and ONLY THEN reveal.
     (() => {
       const root = document.documentElement;
       if (root.dataset.scrollRestoring !== '1') return;
-      try {
-        const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-        const isBackForward = Boolean(nav && nav.type === 'back_forward');
-        let savedY = 0;
+
+      const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      const isBackForward = Boolean(nav && nav.type === 'back_forward');
+      let isSubpageRef = false;
+      if (document.referrer) {
         try {
-          const raw = sessionStorage.getItem('lucy-home-scroll-y');
-          if (raw) {
-            savedY = parseFloat(raw) || 0;
-            if (isBackForward) sessionStorage.removeItem('lucy-home-scroll-y');
-          }
+          const u = new URL(document.referrer);
+          isSubpageRef = u.origin === location.origin && u.pathname !== location.pathname;
         } catch {}
+      }
 
-        const scrollToHash = () => {
-          const hash = location.hash;
-          if (!hash || hash === '#home') return false;
-          const target = document.getElementById(hash.slice(1));
-          if (!target) return false;
-          const padTop = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-          const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-          const y = Math.max(0, window.scrollY + target.getBoundingClientRect().top - padTop - marginTop);
-          window.scrollTo(0, y);
-          root.scrollTop = y;
-          return true;
-        };
+      let savedY = 0;
+      try {
+        const raw = sessionStorage.getItem('lucy-home-scroll-y');
+        if (raw) savedY = parseFloat(raw) || 0;
+      } catch {}
 
-        if ('scrollRestoration' in history && isBackForward && savedY > 0) {
-          history.scrollRestoration = 'manual';
-        }
+      const useSavedY = (isBackForward || isSubpageRef) && savedY > 0;
+      if (useSavedY) {
+        try {
+          sessionStorage.removeItem('lucy-home-scroll-y');
+        } catch {}
+      }
 
-        if (isBackForward && savedY > 0) {
-          window.scrollTo(0, savedY);
-          root.scrollTop = savedY;
-        } else {
-          scrollToHash();
-        }
+      const computeTargetY = () => {
+        if (useSavedY) return savedY;
+        const hash = location.hash;
+        if (!hash || hash === '#home') return 0;
+        const target = document.getElementById(hash.slice(1));
+        if (!target) return 0;
+        const padTop = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+        const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        return Math.max(0, window.scrollY + target.getBoundingClientRect().top - padTop - marginTop);
+      };
 
+      let revealed = false;
+      const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        delete root.dataset.scrollRestoring;
         requestAnimationFrame(() => {
-          if (isBackForward && savedY > 0 && Math.abs(window.scrollY - savedY) > 24) {
-            window.scrollTo(0, savedY);
-          } else if (!isBackForward && location.hash && location.hash !== '#home') {
-            scrollToHash();
-          }
           root.style.removeProperty('scroll-behavior');
           if ('scrollRestoration' in history) {
             history.scrollRestoration = 'auto';
           }
         });
-      } finally {
-        delete root.dataset.scrollRestoring;
+      };
+
+      const attemptRestore = (attemptsLeft) => {
+        const targetY = computeTargetY();
+        if (targetY <= 0) {
+          reveal();
+          return;
+        }
+        const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+        if (maxScroll < targetY - 40 && attemptsLeft > 0) {
+          // Layout / stylesheets still settling; retry next frame while still hidden
+          requestAnimationFrame(() => attemptRestore(attemptsLeft - 1));
+          return;
+        }
+        window.scrollTo(0, targetY);
+        root.scrollTop = targetY;
+        document.body.scrollTop = targetY;
+        // Confirm scroll took effect before unhiding (one RAF catches Safari's async layout commit)
+        requestAnimationFrame(() => {
+          const finalY = computeTargetY();
+          if (Math.abs(window.scrollY - finalY) > 16) {
+            window.scrollTo(0, finalY);
+            root.scrollTop = finalY;
+          }
+          reveal();
+        });
+      };
+
+      // Hard safety ceiling so the page can never remain hidden
+      window.setTimeout(reveal, 450);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => attemptRestore(12), { once: true });
+      } else {
+        attemptRestore(12);
       }
     })();
   </script>

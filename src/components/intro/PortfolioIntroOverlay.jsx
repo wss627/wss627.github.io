@@ -171,6 +171,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   useEffect(() => {
     if (!enabled) return undefined;
+    if (isHomepage && document.documentElement.dataset.intro === 'skip') return undefined;
 
     const mobileQuery = window.matchMedia('(max-width: 767px)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
