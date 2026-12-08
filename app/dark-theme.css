@@ -428,6 +428,33 @@ html[data-scroll-restoring="1"] .page-shell {
   visibility: hidden;
 }
 
+/* Mobile creator stats: one stat per row (label | number | caption) so nothing is clipped */
+@media (max-width: 600px) {
+  .content-band .content-stat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 12px;
+  }
+  .content-band .content-stat > span {
+    min-width: 0;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .content-band .content-stat > span:nth-of-type(even) {
+    text-align: right;
+  }
+  .content-band .content-stat > strong {
+    justify-self: center;
+    white-space: nowrap;
+  }
+  .content-band .content-stat > hr {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+
 /* Creator stats rolling-digit odometer ("跑燈") */
 .content-stat strong.is-odometer {
   display: inline-flex;

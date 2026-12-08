@@ -28,19 +28,11 @@ export function youtubeUpdatedIso() {
 
 const FALLBACK_SUBSCRIBERS = { count: 9300, display: '9.3K+' };
 
-function formatSubscribersDisplay(count, rawText) {
-  if (typeof rawText === 'string' && /^\d+(?:\.\d+)?[KMB]?$/i.test(rawText.trim())) {
-    const normalized = rawText.trim().toUpperCase();
-    return count >= 1000 ? `${normalized}+` : normalized;
-  }
-  if (count >= 1_000_000) {
-    const val = (count / 1_000_000).toFixed(2).replace(/\.?0+$/, '');
-    return `${val}M+`;
-  }
-  if (count >= 1_000) {
-    const val = (count / 1_000).toFixed(2).replace(/\.?0+$/, '');
-    return `${val}K+`;
-  }
+// One decimal at most, rounded down so the "+" stays truthful (9,330 -> "9.3K+").
+function formatSubscribersDisplay(count) {
+  const oneDecimal = (value) => (Math.floor(value * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  if (count >= 1_000_000) return `${oneDecimal(count / 1_000_000)}M+`;
+  if (count >= 1_000) return `${oneDecimal(count / 1_000)}K+`;
   return String(count);
 }
 
@@ -53,6 +45,6 @@ export function youtubeSubscribers() {
   }
   return {
     count,
-    display: formatSubscribersDisplay(count, channel.subscribersText),
+    display: formatSubscribersDisplay(count),
   };
 }
