@@ -123,6 +123,302 @@ function AnimatedStatNumber({ value, delay = 0, duration = 1250, as = "strong" }
 // the .astro page.
 const MOBILE_PREVIEW_COUNT = 4;
 
+// Interactive cosmic stardust scratch-off veil over the "Have a project in mind?" CTA card.
+// Twinkling dust softly obscures the message until the cursor/finger brushes it away like a
+// scratch-off card, scattering glowing stardust sparks outward to echo the opening intro.
+function CtaStardustVeil() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const host = canvas?.parentElement;
+    if (!canvas || !host || typeof window === "undefined") return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    const maskCanvas = document.createElement("canvas");
+    const maskCtx = maskCanvas.getContext("2d");
+    if (!maskCtx) return undefined;
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let particles = [];
+    let embers = [];
+    let visible = false;
+    let rafId = 0;
+    let lastPos = null;
+    let veilGlobalAlpha = 1;
+    let fullyRevealed = false;
+    const gridCols = 14;
+    const gridRows = 8;
+    let scratchedCells = new Uint8Array(gridCols * gridRows);
+    let scratchedCount = 0;
+
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const isLightTheme = () => document.documentElement.dataset.theme === "light";
+
+    const initScene = () => {
+      const rect = host.getBoundingClientRect();
+      w = Math.max(1, Math.round(rect.width));
+      h = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+
+      maskCanvas.width = w;
+      maskCanvas.height = h;
+      maskCtx.globalCompositeOperation = "source-over";
+      maskCtx.fillStyle = "#ffffff";
+      maskCtx.fillRect(0, 0, w, h);
+
+      scratchedCells = new Uint8Array(gridCols * gridRows);
+      scratchedCount = 0;
+      veilGlobalAlpha = 1;
+      fullyRevealed = false;
+
+      const count = w < 460 ? 280 : 520;
+      particles = Array.from({ length: count }, () => ({
+        x: rand(0, w),
+        y: rand(0, h),
+        vx: 0,
+        vy: 0,
+        size: rand(0.7, 2.0),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(1.4, 3.6),
+        bright: Math.random() > 0.62,
+        scattered: false,
+        life: 1,
+      }));
+      embers = [];
+    };
+
+    initScene();
+
+    const brushRadius = () => (w < 460 ? 54 : 78);
+
+    const scratchAt = (x, y) => {
+      if (fullyRevealed) return;
+      const r = brushRadius();
+
+      // Erase softly from the scratch mask (feathered radial brush)
+      maskCtx.save();
+      maskCtx.globalCompositeOperation = "destination-out";
+      const grad = maskCtx.createRadialGradient(x, y, r * 0.25, x, y, r);
+      grad.addColorStop(0, "rgba(0,0,0,1)");
+      grad.addColorStop(0.65, "rgba(0,0,0,0.85)");
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      maskCtx.fillStyle = grad;
+      maskCtx.beginPath();
+      maskCtx.arc(x, y, r, 0, Math.PI * 2);
+      maskCtx.fill();
+      maskCtx.restore();
+
+      // Track scratched coverage across center cells
+      const minC = Math.max(0, Math.floor(((x - r * 0.7) / w) * gridCols));
+      const maxC = Math.min(gridCols - 1, Math.floor(((x + r * 0.7) / w) * gridCols));
+      const minR = Math.max(0, Math.floor(((y - r * 0.7) / h) * gridRows));
+      const maxR = Math.min(gridRows - 1, Math.floor(((y + r * 0.7) / h) * gridRows));
+      for (let rr = minR; rr <= maxR; rr += 1) {
+        for (let cc = minC; cc <= maxC; cc += 1) {
+          const idx = rr * gridCols + cc;
+          if (!scratchedCells[idx]) {
+            scratchedCells[idx] = 1;
+            scratchedCount += 1;
+          }
+        }
+      }
+      if (scratchedCount / (gridCols * gridRows) > 0.56) {
+        fullyRevealed = true;
+      }
+
+      // Burst nearby stardust particles outward like the intro explosion
+      const rSq = r * r * 1.15;
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        if (p.scattered) continue;
+        const dx = p.x - x;
+        const dy = p.y - y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < rSq) {
+          const d = Math.max(6, Math.sqrt(dSq));
+          const impulse = rand(1.6, 4.4) * (1 - d / (r * 1.2) + 0.35);
+          p.vx = (dx / d) * impulse + rand(-0.6, 0.6);
+          p.vy = (dy / d) * impulse + rand(-0.6, 0.6);
+          p.scattered = true;
+        }
+      }
+
+      // Spawn a few fine twinkling sparks at the brush edge
+      if (embers.length < 90) {
+        for (let k = 0; k < 4; k += 1) {
+          const a = rand(0, Math.PI * 2);
+          const sp = rand(1.1, 3.2);
+          embers.push({
+            x: x + Math.cos(a) * rand(4, r * 0.45),
+            y: y + Math.sin(a) * rand(4, r * 0.45),
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: rand(0.9, 1.9),
+            life: 1,
+          });
+        }
+      }
+    };
+
+    const handlePointerMove = (event) => {
+      const rect = host.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      if (lastPos) {
+        const dx = x - lastPos.x;
+        const dy = y - lastPos.y;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.min(12, Math.ceil(dist / 18)));
+        for (let s = 1; s <= steps; s += 1) {
+          scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps);
+        }
+      } else {
+        scratchAt(x, y);
+      }
+      lastPos = { x, y };
+    };
+
+    const handlePointerLeave = () => {
+      lastPos = null;
+    };
+
+    const render = (now) => {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
+      const t = now * 0.001;
+      const light = isLightTheme();
+
+      if (fullyRevealed && veilGlobalAlpha > 0) {
+        veilGlobalAlpha = Math.max(0, veilGlobalAlpha - 0.032);
+      }
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Draw the cosmic stardust mist masked by the scratched areas
+      if (veilGlobalAlpha > 0.005) {
+        ctx.save();
+        ctx.globalAlpha = veilGlobalAlpha;
+        ctx.drawImage(maskCanvas, 0, 0, w, h);
+        ctx.globalCompositeOperation = "source-in";
+        const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.48, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+        if (light) {
+          bgGrad.addColorStop(0, "rgba(245, 240, 232, 0.92)");
+          bgGrad.addColorStop(1, "rgba(235, 227, 217, 0.96)");
+        } else {
+          bgGrad.addColorStop(0, "rgba(18, 25, 40, 0.90)");
+          bgGrad.addColorStop(1, "rgba(9, 12, 20, 0.96)");
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 2. Draw twinkling cosmic dust particles (still ones twinkle; scratched ones scatter outward)
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        if (p.scattered) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.955;
+          p.vy *= 0.955;
+          p.life -= 0.022;
+          if (p.life <= 0) continue;
+        }
+        const twinkle = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
+        const alpha = (p.scattered ? p.life : twinkle * veilGlobalAlpha) * (p.bright ? 0.95 : 0.65);
+        if (alpha <= 0.01) continue;
+
+        if (light) {
+          ctx.fillStyle = p.bright
+            ? `rgba(129, 36, 58, ${alpha.toFixed(3)})`
+            : `rgba(163, 74, 94, ${(alpha * 0.78).toFixed(3)})`;
+        } else {
+          ctx.fillStyle = p.bright
+            ? `rgba(234, 244, 255, ${alpha.toFixed(3)})`
+            : `rgba(116, 170, 240, ${(alpha * 0.85).toFixed(3)})`;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * (p.scattered ? 1.15 : 1), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Draw active brush sparkle embers
+      for (let i = embers.length - 1; i >= 0; i -= 1) {
+        const e = embers[i];
+        e.x += e.vx;
+        e.y += e.vy;
+        e.vx *= 0.94;
+        e.vy *= 0.94;
+        e.life -= 0.032;
+        if (e.life <= 0) {
+          embers.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = light
+          ? `rgba(129, 36, 58, ${(e.life * 0.85).toFixed(3)})`
+          : `rgba(238, 246, 255, ${(e.life * 0.95).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+      if (!fullyRevealed || veilGlobalAlpha > 0.005 || embers.length > 0) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const startLoop = () => {
+      if (!rafId && visible) rafId = requestAnimationFrame(render);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+        if (visible) startLoop();
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(host);
+
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => initScene()) : null;
+    resizeObserver?.observe(host);
+
+    host.addEventListener("pointermove", handlePointerMove, { passive: true });
+    host.addEventListener("pointerdown", handlePointerMove, { passive: true });
+    host.addEventListener("pointerleave", handlePointerLeave, { passive: true });
+
+    return () => {
+      visible = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      resizeObserver?.disconnect();
+      host.removeEventListener("pointermove", handlePointerMove);
+      host.removeEventListener("pointerdown", handlePointerMove);
+      host.removeEventListener("pointerleave", handlePointerLeave);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="cta-stardust-veil" aria-hidden="true" />;
+}
+
 export default function PortfolioGrid({ projects, collabViewCounts = {}, youtubeThumbs = {} }) {
   // The static HTML has no query string, so the first render always uses the defaults and
   // matches the server HTML. The effect below applies ?category= and ?project= after mount.
@@ -639,6 +935,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
                 <span className="editorial-view">
                   Get in touch <span aria-hidden="true">→</span>
                 </span>
+                <CtaStardustVeil />
               </a>
               <div className="editorial-project-info">
                 <div className="editorial-project-meta">

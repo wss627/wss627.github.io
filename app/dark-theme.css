@@ -828,3 +828,15 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
     transform: none;
   }
 }
+
+/* CTA card interactive cosmic stardust scratch-off veil */
+.cta-stardust-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.editorial-cta-media .editorial-project-index,
+.editorial-cta-media .editorial-view {
+  z-index: 3;
+}
