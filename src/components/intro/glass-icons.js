@@ -560,12 +560,12 @@ export function createGlassIcons(isMobile) {
 
           // Only ~1–2 lines at a time carry a single bright electric-starlight current from 0 -> 1
           float cycle = fract(uTime * 0.085 + vSeed * 3.73);
-          float active = step(cycle, 0.12);
+          float isSpark = step(cycle, 0.12);
           float head = cycle / 0.12;
           float d = abs(vLineT - head);
           float sparkEnv = smoothstep(0.0, 0.15, head) * (1.0 - smoothstep(0.85, 1.0, head));
-          float spark = active * sparkEnv * exp(-pow(d * 11.0, 2.0));
-          float halo = active * sparkEnv * exp(-pow(d * 4.0, 2.0)) * 0.30;
+          float spark = isSpark * sparkEnv * exp(-pow(d * 11.0, 2.0));
+          float halo = isSpark * sparkEnv * exp(-pow(d * 4.0, 2.0)) * 0.30;
 
           float energy = clamp(softWave + spark + halo, 0.0, 1.0);
           vec3 col = mix(uBaseColor, vec3(0.98, 0.99, 1.0), clamp(softWave * 0.65 + spark * 0.96 + halo * 0.5, 0.0, 1.0));
@@ -668,12 +668,12 @@ export function createGlassIcons(isMobile) {
 
           // Keep outer rays calm & continuous, with only an occasional single electric spark gliding outward
           float cycle = fract(uTime * 0.075 + vSeed * 4.17);
-          float active = step(cycle, 0.14);
+          float isSpark = step(cycle, 0.14);
           float head = cycle / 0.14;
           float d = abs(vLineT - head);
           float sparkEnv = smoothstep(0.0, 0.15, head) * (1.0 - smoothstep(0.85, 1.0, head));
-          float spark = active * sparkEnv * exp(-pow(d * 10.5, 2.0));
-          float halo = active * sparkEnv * exp(-pow(d * 3.8, 2.0)) * 0.28;
+          float spark = isSpark * sparkEnv * exp(-pow(d * 10.5, 2.0));
+          float halo = isSpark * sparkEnv * exp(-pow(d * 3.8, 2.0)) * 0.28;
 
           vec3 col = mix(uBaseColor, vec3(0.98, 0.99, 1.0), clamp(spark * 0.95 + halo * 0.45, 0.0, 1.0));
           float alpha = (0.30 + (spark + halo) * 0.68) * breathe * taper * vAlpha * uGlobalOpacity;
