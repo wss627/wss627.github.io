@@ -182,6 +182,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     const presetParam = params.get('p');
     let lockPreset = presetParam !== null && !Number.isNaN(Number(presetParam));
     let latestScrollP = lockPreset ? clamp(Number(presetParam), 0, 1) : 0;
+    let oneWayLatched = false;
 
     const controller = mountIntroScene(canvas, {
       isMobile: currentMobile,
@@ -191,8 +192,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       onVisualProgress: (visualP) => {
         setProgress(visualP);
         // Immediately and permanently unmount the intro once the homepage finishes unveiling
-        // so scrolling back up can NEVER rewind into the intro (only a new tab replays it).
-        if (isHomepage && !lockPreset && (visualP >= 0.905 || latestScrollP >= 0.92)) {
+        // so scrolling back up on desktop OR mobile can NEVER rewind into the intro.
+        if (isHomepage && !lockPreset && (visualP >= 0.89 || latestScrollP >= 0.89)) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -216,12 +217,15 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             if (lockPreset) return;
             const maxDocScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
             const rawP = clamp(window.scrollY / maxDocScroll, 0, 1);
-            // On iOS Safari, collapsing/expanding toolbars can leave ScrollTrigger's cached end
-            // slightly above the physical scroll bottom; blend in rawP near the end so mobile
-            // always completes cleanly into the "Hi, I'm Lucy" hero.
-            const p = clamp(rawP > 0.9 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
+            // On iOS/Android mobile, collapsing toolbars can leave ScrollTrigger's cached end
+            // above the physical scroll bottom; blend in rawP so mobile always completes cleanly.
+            let p = clamp(rawP > 0.78 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
+            // Once the homepage starts revealing (p >= 0.80), latch one-way forward so swiping up
+            // on mobile or desktop can never pull the visitor back into the intro.
+            if (isHomepage && p >= 0.80) oneWayLatched = true;
+            if (oneWayLatched) p = Math.max(latestScrollP, p);
             latestScrollP = p;
-            if (isHomepage && !lockPreset && p >= 0.92) {
+            if (isHomepage && p >= 0.89) {
               dismissIntroIntoHomepage(true);
               return;
             }
@@ -260,7 +264,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.76, 0.905, progress);
+  const pageReveal = smoothstep(0.74, 0.885, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
