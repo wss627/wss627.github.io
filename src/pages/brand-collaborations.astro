@@ -138,20 +138,25 @@ const base = import.meta.env.BASE_URL;
   </div>
 
   <script>
-    // Header + footer back links return to the visitor's previous page on this site
-    // (falls back to the homepage work section on direct visits / external referrers).
-    document.querySelectorAll<HTMLAnchorElement>('[data-back-link]').forEach((backLink) => backLink.addEventListener('click', (event) => {
-      if (window.history.length > 1 && document.referrer) {
-        try {
-          const refUrl = new URL(document.referrer);
-          if (refUrl.origin === window.location.origin) {
+    // Header + footer back links always return to the visitor's actual previous page
+    // (even when privacy browsers strip document.referrer; falls back to href only on fresh direct visits).
+    document.querySelectorAll<HTMLAnchorElement>('[data-back-link]').forEach((backLink) =>
+      backLink.addEventListener('click', (event) => {
+        if (window.history.length > 1) {
+          let isExternal = false;
+          if (document.referrer) {
+            try {
+              isExternal = new URL(document.referrer).origin !== window.location.origin;
+            } catch {
+              isExternal = false;
+            }
+          }
+          if (!isExternal) {
             event.preventDefault();
             window.history.back();
           }
-        } catch {
-          // Fall back to href navigation
         }
-      }
-    }));
+      })
+    );
   </script>
 </Base>
