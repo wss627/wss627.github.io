@@ -852,22 +852,6 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             </button>
           ))}
         </div>
-        <div className="portfolio-bar-meta">
-          <span className="portfolio-count" aria-live="polite" aria-atomic="true">
-            {/* mobile-only extra cards count on the 2-column grid but not on desktop */}
-            {visibleProjects.some((project) => project.mobileOnly) ? (
-              <>
-                <span className="portfolio-count-desktop">
-                  {String(visibleProjects.filter((project) => !project.mobileOnly).length).padStart(2, "0")}
-                </span>
-                <span className="portfolio-count-mobile">{String(visibleProjects.length).padStart(2, "0")}</span>
-              </>
-            ) : (
-              String(visibleProjects.length).padStart(2, "0")
-            )}{" "}
-            PROJECTS
-          </span>
-        </div>
       </div>
       {activeCategory === "youtube" && (
         <a className="portfolio-category-link portfolio-view-all" href={pageHref("/youtube")}>
