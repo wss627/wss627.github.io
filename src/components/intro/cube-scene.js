@@ -64,15 +64,15 @@ function createStudioEnvironment(renderer) {
  */
 export function mountIntroScene(
   canvas,
-  { isMobile = false, reducedMotion = false, onHoverIcon = null, onVisualProgress = null } = {}
+  { isMobile = false, reducedMotion = false, onHoverIcon = null, onVisualProgress = null, onFirstFrame = null } = {}
 ) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: !isMobile,
+    antialias: true,
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.75 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -306,8 +306,13 @@ export function mountIntroScene(
     camera.lookAt(0, THREE.MathUtils.lerp(0, -0.18, bloom) * (1 - surfaceDissolve), 0);
 
     renderer.render(scene, camera);
+    if (!firstFrameSent) {
+      firstFrameSent = true;
+      if (onFirstFrame) onFirstFrame();
+    }
   }
 
+  let firstFrameSent = false;
   rafId = requestAnimationFrame(renderFrame);
   window.addEventListener('resize', resize);
   canvas.addEventListener('pointerdown', onPointerDown);
@@ -318,6 +323,10 @@ export function mountIntroScene(
     setProgress,
     setPointer,
     resize,
+    stop() {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+    },
     dispose() {
       disposed = true;
       cancelAnimationFrame(rafId);

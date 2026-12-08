@@ -46,6 +46,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
   const [progress, setProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [hoveredIcon, setHoveredIcon] = useState(null);
+  const [sceneReady, setSceneReady] = useState(false);
   const pendingScrollYRef = useRef(null);
   const holdHeroRef = useRef(false);
   const completedRef = useRef(false);
@@ -108,14 +109,13 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       root.style.setProperty('--intro-page-reveal', '1');
       delete root.dataset.headerHidden;
 
-      // Scroll to targetY (y = 0 landing hero) BEFORE locking overflow:hidden, because browsers
-      // can ignore scrollTo() once html/body has overflow:hidden applied.
+      // Single atomic switch to 'done' (no overflow:hidden double-reflow hitch!) + instant land at y=0
       window.scrollTo({ top: targetY, behavior: 'instant' });
       root.scrollTop = targetY;
       document.body.scrollTop = targetY;
 
       if (root.dataset.intro === 'play') {
-        root.dataset.intro = shouldSettle ? 'settling' : 'done';
+        root.dataset.intro = 'done';
       }
       root.style.removeProperty('--intro-page-reveal');
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
@@ -125,26 +125,28 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       }
 
       if (shouldSettle) {
-        const absorbWheel = (event) => {
+        // Lightly absorb residual wheel/touch flick for 220ms WITHOUT toggling overflow:hidden
+        // (avoids triggering two full-page mobile reflows that caused the visible handoff hitch).
+        const absorbEvent = (event) => {
           event.preventDefault();
         };
-        window.addEventListener('wheel', absorbWheel, { passive: false });
+        window.addEventListener('wheel', absorbEvent, { passive: false });
+        window.addEventListener('touchmove', absorbEvent, { passive: false });
         const rafId = window.requestAnimationFrame(() => {
           window.scrollTo({ top: 0, behavior: 'instant' });
           root.scrollTop = 0;
         });
         const timer = window.setTimeout(() => {
-          window.removeEventListener('wheel', absorbWheel);
-          if (root.dataset.intro === 'settling') {
-            root.dataset.intro = 'done';
-          }
+          window.removeEventListener('wheel', absorbEvent);
+          window.removeEventListener('touchmove', absorbEvent);
           window.scrollTo({ top: 0, behavior: 'instant' });
           root.scrollTop = 0;
-        }, 180);
+        }, 220);
         return () => {
           window.cancelAnimationFrame(rafId);
           window.clearTimeout(timer);
-          window.removeEventListener('wheel', absorbWheel);
+          window.removeEventListener('wheel', absorbEvent);
+          window.removeEventListener('touchmove', absorbEvent);
         };
       }
     }
@@ -189,6 +191,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       isMobile: currentMobile,
       reducedMotion: currentReduced,
       onHoverIcon: (info) => setHoveredIcon(info),
+      onFirstFrame: () => {
+        // Reveal the 3D glass cube smoothly AFTER PMREM + shaders are compiled so it never pops in
+        window.requestAnimationFrame(() => setSceneReady(true));
+      },
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         // Drive the homepage upward reveal directly on <html> at 60fps with zero React re-render lag
@@ -270,8 +276,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       window.removeEventListener('pointermove', handlePointerMove);
       ctx.revert();
       triggerRef.current = null;
-      // Defer WebGL teardown slightly so unmounting the intro never causes a frame hitch
-      window.setTimeout(() => controller.dispose(), 80);
+      // Stop the WebGL render loop immediately, and defer GPU buffer/context teardown
+      // until after the homepage handoff settles so mobile Safari/Chrome never stalls.
+      controller.stop();
+      window.setTimeout(() => controller.dispose(), 450);
     };
   }, [enabled, isHomepage]);
 
@@ -385,7 +393,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
           <canvas
             ref={canvasRef}
-            className="intro-canvas"
+            className={`intro-canvas${sceneReady ? ' is-ready' : ''}`}
             aria-label="Interactive 3D organic rounded glass cube and particle transformation"
           />
 
