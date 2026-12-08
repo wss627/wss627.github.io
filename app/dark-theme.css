@@ -513,6 +513,23 @@ body {
 .portfolio-grid-anchor { scroll-margin-top: 84px; }
 @media (max-width: 600px) {
   .editorial-project-grid.is-mobile-collapsed > .editorial-project:nth-child(n + 5) { display: none; }
+  .editorial-project-grid.is-mobile-animating {
+    overflow: hidden;
+    transition: max-height .56s cubic-bezier(.22, 1, .36, 1);
+    will-change: max-height;
+  }
+  .editorial-project-grid.is-mobile-expanding > .editorial-project:nth-child(n + 5) {
+    animation: mobile-card-expand .52s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .editorial-project-grid.is-mobile-collapsing > .editorial-project:nth-child(n + 5) {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+    transition: opacity .34s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes mobile-card-expand {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: none; }
+  }
   .portfolio-mobile-expand { display: flex; justify-content: center; padding: 22px 6% 6px; }
   .portfolio-mobile-expand-btn {
     display: inline-flex;

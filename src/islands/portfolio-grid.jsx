@@ -543,8 +543,10 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   const [activeCategory, setActiveCategory] = useState("all");
   // Mobile "All Projects": show the first 4 cards until the visitor taps the expand toggle
   const [mobileExpanded, setMobileExpanded] = useState(false);
+  const [mobileAnimState, setMobileAnimState] = useState("idle"); // "idle" | "expanding" | "collapsing"
   const gridAnchorRef = useRef(null);
   const mobileExpandRef = useRef(null);
+  const mobileAnimTimerRef = useRef(null);
   const [selectedProject, setSelectedProject] = useState(null);
   const thumbUrls = useMemo(() => new Set(Object.values(youtubeThumbs)), [youtubeThumbs]);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -866,7 +868,7 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
       )}
       <div ref={gridAnchorRef} className="portfolio-grid-anchor" aria-hidden="true" />
       <IdleSweepGrid
-        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""} ${activeCategory === "youtube" ? "is-youtube-grid" : ""}${activeCategory === "all" && !mobileExpanded && visibleProjects.length > MOBILE_PREVIEW_COUNT ? " is-mobile-collapsed" : ""}`}
+        className={`editorial-project-grid ${activeCategory === "brand-collaborations" ? "is-brand-collab-grid" : ""} ${activeCategory === "youtube" ? "is-youtube-grid" : ""}${activeCategory === "all" && !mobileExpanded && mobileAnimState === "idle" && visibleProjects.length > MOBILE_PREVIEW_COUNT ? " is-mobile-collapsed" : ""}${mobileAnimState !== "idle" ? ` is-mobile-animating is-mobile-${mobileAnimState}` : ""}`}
         itemSelector=".editorial-project"
         paused={Boolean(selectedProject) || sweepPaused}
         resetKey={activeCategory}
@@ -1063,22 +1065,57 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
             className="portfolio-mobile-expand-btn"
             aria-expanded={mobileExpanded}
             onClick={() => {
+              const grid = gridAnchorRef.current?.parentElement?.querySelector(".editorial-project-grid");
+              if (mobileAnimTimerRef.current) {
+                window.clearTimeout(mobileAnimTimerRef.current);
+                mobileAnimTimerRef.current = null;
+              }
+              if (!grid || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                setMobileExpanded(!mobileExpanded);
+                return;
+              }
               if (mobileExpanded) {
-                setMobileExpanded(false);
-                // Wait for the collapsed grid layout to commit, then position cleanly so the
-                // collapsed preview cards & "Show all" button sit right in the mobile viewport.
+                // Smoothly collapse upward so the About ("Ideas across borders.") section glides right into view
+                const fullH = grid.offsetHeight;
+                const cards = grid.querySelectorAll(".editorial-project");
+                const fourthCard = cards[MOBILE_PREVIEW_COUNT - 1];
+                const gridRect = grid.getBoundingClientRect();
+                const collapsedH = fourthCard
+                  ? Math.ceil(fourthCard.getBoundingClientRect().bottom - gridRect.top)
+                  : Math.round(fullH * 0.35);
+
+                grid.style.maxHeight = `${fullH}px`;
+                setMobileAnimState("collapsing");
+                const gridDocTop = window.scrollY + gridRect.top;
+                const vh = window.innerHeight || 1;
+                // Position smoothly so the collapsed button sits near upper-mid screen and About ("Ideas across borders.") is right below
+                const targetTop = Math.max(0, gridDocTop + collapsedH - vh * 0.24);
+
                 window.requestAnimationFrame(() => {
-                  window.requestAnimationFrame(() => {
-                    const wrap = mobileExpandRef.current;
-                    if (!wrap) return;
-                    const rect = wrap.getBoundingClientRect();
-                    const vh = window.innerHeight || 1;
-                    const targetTop = Math.max(0, window.scrollY + rect.bottom - vh * 0.82);
-                    window.scrollTo({ top: targetTop, behavior: "smooth" });
-                  });
+                  grid.style.maxHeight = `${collapsedH}px`;
+                  window.scrollTo({ top: targetTop, behavior: "smooth" });
                 });
+                mobileAnimTimerRef.current = window.setTimeout(() => {
+                  setMobileExpanded(false);
+                  setMobileAnimState("idle");
+                  grid.style.removeProperty("max-height");
+                  mobileAnimTimerRef.current = null;
+                }, 580);
               } else {
+                // Smoothly expand downward from the 4-card preview height to full height
+                const startH = grid.offsetHeight;
+                grid.style.maxHeight = `${startH}px`;
                 setMobileExpanded(true);
+                setMobileAnimState("expanding");
+                window.requestAnimationFrame(() => {
+                  const endH = grid.scrollHeight;
+                  grid.style.maxHeight = `${endH}px`;
+                });
+                mobileAnimTimerRef.current = window.setTimeout(() => {
+                  setMobileAnimState("idle");
+                  grid.style.removeProperty("max-height");
+                  mobileAnimTimerRef.current = null;
+                }, 580);
               }
             }}
           >
