@@ -110,14 +110,16 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       root.style.setProperty('--intro-page-rise', '1');
       delete root.dataset.headerHidden;
 
-      // Single atomic switch to 'done' (no overflow:hidden double-reflow hitch!) + instant land at y=0
-      window.scrollTo({ top: targetY, behavior: 'instant' });
-      root.scrollTop = targetY;
-      document.body.scrollTop = targetY;
-
+      // Switch to 'done' first (page-shell back in normal flow), then land at y=0 with
+      // smooth scrolling disabled so the global `scroll-behavior: smooth` can't animate it.
+      root.style.scrollBehavior = 'auto';
       if (root.dataset.intro === 'play') {
         root.dataset.intro = 'done';
       }
+      window.scrollTo(0, targetY);
+      root.scrollTop = targetY;
+      document.body.scrollTop = targetY;
+      window.requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
       root.style.removeProperty('--intro-page-reveal');
       root.style.removeProperty('--intro-page-rise');
       root.style.removeProperty('--intro-backdrop-opacity');
@@ -228,8 +230,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         }
         // Only unmount AFTER stageOp has reached exact 0 (0.98) AND pageReveal has reached exact 1 (0.975)
         // so unmounting the overlay changes zero visible pixels on screen!
-        if (isHomepage && !lockPreset && visualP >= 0.985) {
-          dismissIntroIntoHomepage(true);
+        // Stop the WebGL loop first, then unmount on the next frame so GPU work and the
+        // page-shell layout switch never land in the same frame (the visible hitch).
+        if (isHomepage && !lockPreset && visualP >= 0.985 && !completedRef.current) {
+          controller.stop();
+          window.requestAnimationFrame(() => dismissIntroIntoHomepage(true));
         }
       },
     });
@@ -293,7 +298,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Stop the WebGL render loop immediately, and defer GPU buffer/context teardown
       // until after the homepage handoff settles so mobile Safari/Chrome never stalls.
       controller.stop();
-      window.setTimeout(() => controller.dispose(), 450);
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => controller.dispose(), { timeout: 1200 });
+      } else {
+        window.setTimeout(() => controller.dispose(), 850);
+      }
     };
   }, [enabled, isHomepage]);
 

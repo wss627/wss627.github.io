@@ -103,6 +103,11 @@ const themeBootstrap = `(()=>{const root=document.documentElement;let introPlays
       };
 
       const onScroll = () => {
+        if (root.dataset.intro === 'play') {
+          lastY = Math.max(0, window.scrollY);
+          showHeader();
+          return;
+        }
         const currentY = Math.max(0, window.scrollY);
         const delta = currentY - lastY;
         lastY = currentY;

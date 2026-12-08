@@ -546,28 +546,6 @@ html[data-intro="done"] .page-shell #home .hero-bottom {
   animation: none;
   transition: none;
 }
-/* Briefly cancel iOS Safari scroll momentum on intro handoff so landing on the hero never shakes */
-html[data-intro="settling"],
-html[data-intro="settling"] body {
-  overflow: hidden;
-  overscroll-behavior: none;
-  touch-action: none;
-}
-/* After skip/finish, ease any remaining reveal instead of popping in */
-html[data-intro="settling"] .page-shell,
-html[data-intro="done"] .page-shell {
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-html[data-intro="settling"] .page-shell #home .hero-copy,
-html[data-intro="settling"] .page-shell #home .hero-art,
-html[data-intro="settling"] .page-shell #home .hero-bottom,
-html[data-intro="done"] .page-shell #home .hero-copy,
-html[data-intro="done"] .page-shell #home .hero-art,
-html[data-intro="done"] .page-shell #home .hero-bottom {
-  /* the intro already provided the entrance; don't replay the load-time rise-in keyframes */
-  animation: none;
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
 /* Same-tab reloads skip the intro: hide the overlay pre-hydration so it never flashes */
 html[data-intro="skip"] .intro-demo-root.is-homepage-overlay {
