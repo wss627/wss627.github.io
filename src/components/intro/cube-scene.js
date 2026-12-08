@@ -208,20 +208,23 @@ export function mountIntroScene(
       currentProgress = targetProgress;
     } else {
       const diff = targetProgress - currentProgress;
-      // Gently slow down during the final stardust-to-homepage handoff (p > 0.72)
-      // so the homepage always fades and glides in softly (~1.1s), even after a fast scroll flick.
-      const handoffBlend = diff > 0 ? smoothstep(0.80, 0.90, currentProgress) : 0;
-      // Also slow the icon constellation stage (~30-62%) so a fast flick still lets the
-      // icons emerge progressively (~2s minimum for the stage) instead of all at once.
-      const iconBlend = diff > 0 ? smoothstep(0.26, 0.32, currentProgress) * (1 - smoothstep(0.60, 0.66, currentProgress)) : 0;
+      // Cinematic pacing caps (only when moving forward). Before: only the icon stage was slowed,
+      // so after it the visual sped back up to full speed right through the explosion -> page.
+      // Now the slow pace holds from the icons all the way to the homepage, and the explosion /
+      // stardust / reveal stretch is the slowest, so a fast flick never rushes into the page.
+      //   ~0-26%   cube            : base speed
+      //   ~30-62%  icons           : >= ~2.1s
+      //   ~62-99%  explosion->page : >= ~3s
+      const slowBlend = diff > 0 ? smoothstep(0.26, 0.32, currentProgress) : 0;
+      const lateBlend = smoothstep(0.6, 0.68, currentProgress);
       const baseMax = isMobile ? 0.42 : 0.28;
       const iconMax = isMobile ? 0.2 : 0.15;
-      const handoffMax = isMobile ? 0.22 : 0.18;
-      const maxStep = THREE.MathUtils.lerp(THREE.MathUtils.lerp(baseMax, iconMax, iconBlend), handoffMax, handoffBlend) * dt;
+      const lateMax = isMobile ? 0.16 : 0.12;
+      const slowMax = THREE.MathUtils.lerp(iconMax, lateMax, lateBlend);
+      const maxStep = THREE.MathUtils.lerp(baseMax, slowMax, slowBlend) * dt;
       const baseSpring = isMobile ? 9.5 : 6.5;
-      const iconSpring = isMobile ? 5.2 : 4.4;
-      const handoffSpring = isMobile ? 4.8 : 4.2;
-      const smoothStep = diff * Math.min(1, dt * THREE.MathUtils.lerp(THREE.MathUtils.lerp(baseSpring, iconSpring, iconBlend), handoffSpring, handoffBlend));
+      const slowSpring = isMobile ? 4.8 : 4.2;
+      const smoothStep = diff * Math.min(1, dt * THREE.MathUtils.lerp(baseSpring, slowSpring, slowBlend));
       const clampedStep = clamp(smoothStep, -maxStep * 1.4, maxStep);
       currentProgress = clamp(currentProgress + clampedStep, 0, 1);
       if (Math.abs(targetProgress - currentProgress) < 0.0003) {
