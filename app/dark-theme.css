@@ -773,6 +773,7 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 
 /* Mobile hero carousel wall: 20% smaller labels & geometric titles, kept to a single line */
 @media (max-width: 600px) {
+  .hero-art::after { display: none; }
   .hero-wall-tile .hero-wall-title {
     font-size: 8px;
     padding: 18px 8px 7px;
