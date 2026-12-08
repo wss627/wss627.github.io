@@ -894,41 +894,6 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 .exp-world-map[data-active-loc] .exp-world-map-svg {
   opacity: var(--exp-map-fade, 1);
 }
-@media (max-width: 850px) {
-  .exp-world-map-svg {
-    left: 50%;
-    top: 0;
-    bottom: auto;
-    width: 98%;
-    padding: 18px 0;
-    box-sizing: content-box;
-    border-radius: var(--exp-globe-radius, 50% 50% 50% 50% / 56% 56% 10% 10%);
-    overflow: hidden;
-    background: radial-gradient(
-      ellipse 88% 78% at 50% var(--exp-globe-glow-y, 24%),
-      color-mix(in srgb, var(--accent-bright) 11%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 4%, transparent) 58%,
-      transparent 100%
-    );
-    box-shadow:
-      inset 0 var(--exp-globe-rim-y, 1.5px) 0 color-mix(in srgb, var(--accent-bright) 34%, transparent),
-      inset 0 0 28px color-mix(in srgb, var(--accent-bright) 8%, transparent);
-    transform: translate3d(-50%, var(--exp-map-sink, 0px), 0) perspective(560px) rotateX(var(--exp-globe-tilt, 14deg));
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-  html[data-theme="light"] .exp-world-map-svg {
-    background: radial-gradient(
-      ellipse 88% 78% at 50% var(--exp-globe-glow-y, 24%),
-      color-mix(in srgb, var(--accent) 7%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 2.5%, transparent) 58%,
-      transparent 100%
-    );
-    box-shadow:
-      inset 0 var(--exp-globe-rim-y, 1.5px) 0 color-mix(in srgb, var(--accent) 28%, transparent),
-      inset 0 0 24px color-mix(in srgb, var(--accent) 6%, transparent);
-  }
-}
 .exp-world-map-land path {
   fill: color-mix(in srgb, var(--ink) 2.2%, transparent);
   stroke: var(--ink);
@@ -948,6 +913,47 @@ html[data-theme="light"] .exp-world-map-land path {
 html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
   fill: color-mix(in srgb, var(--ink) 2.6%, transparent);
   stroke-opacity: .16;
+}
+@media (max-width: 850px) {
+  .exp-world-map-svg {
+    left: 50%;
+    top: 0;
+    bottom: auto;
+    width: 98%;
+    padding: 18px 0;
+    box-sizing: content-box;
+    border-radius: var(--exp-globe-radius, 50% 50% 50% 50% / 56% 56% 10% 10%);
+    overflow: hidden;
+    background: radial-gradient(
+      ellipse 84% 72% at 50% var(--exp-globe-glow-y, 24%),
+      color-mix(in srgb, var(--accent-bright) 4.5%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 1.6%, transparent) 55%,
+      transparent 100%
+    );
+    box-shadow: none;
+    transform: translate3d(-50%, var(--exp-map-sink, 0px), 0) perspective(560px) rotateX(var(--exp-globe-tilt, 14deg));
+    mask-image: radial-gradient(ellipse 92% 84% at 50% 50%, #000 50%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 50%, #000 50%, transparent 100%);
+  }
+  .exp-world-map-land path,
+  .exp-world-map[data-active-loc] .exp-world-map-land path {
+    fill: color-mix(in srgb, var(--ink) 1%, transparent);
+    stroke-opacity: .065;
+  }
+  html[data-theme="light"] .exp-world-map-svg {
+    background: radial-gradient(
+      ellipse 84% 72% at 50% var(--exp-globe-glow-y, 24%),
+      color-mix(in srgb, var(--accent) 3.5%, transparent) 0%,
+      color-mix(in srgb, var(--accent) 1.2%, transparent) 55%,
+      transparent 100%
+    );
+    box-shadow: none;
+  }
+  html[data-theme="light"] .exp-world-map-land path,
+  html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
+    fill: color-mix(in srgb, var(--ink) 0.8%, transparent);
+    stroke-opacity: .06;
+  }
 }
 .exp-world-map-routes path {
   stroke: var(--accent-bright);
