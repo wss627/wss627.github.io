@@ -884,12 +884,15 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   height: auto;
   aspect-ratio: 1400 / 620;
   display: block;
-  opacity: var(--exp-map-fade, 1);
+  opacity: 0;
   transform: translate3d(0, var(--exp-map-sink, 0px), 0);
   will-change: transform, opacity;
-  transition: opacity .36s cubic-bezier(.22, 1, .36, 1);
+  transition: opacity .48s cubic-bezier(.22, 1, .36, 1);
   mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+}
+.exp-world-map[data-active-loc] .exp-world-map-svg {
+  opacity: var(--exp-map-fade, 1);
 }
 @media (max-width: 850px) {
   .exp-world-map-svg {
