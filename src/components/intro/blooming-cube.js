@@ -519,7 +519,7 @@ export function createBloomingGlassSculpture(isMobile) {
   });
 
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg?v=2`;
+  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg?v=3`;
   const texLoader = new THREE.TextureLoader();
   let rightSilhouetteTex = null;
   texLoader.load(silhouetteUrl, (tex) => {
@@ -529,7 +529,7 @@ export function createBloomingGlassSculpture(isMobile) {
     rightSilhouetteMat.needsUpdate = true;
   });
 
-  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.65, S * 0.65);
+  const rightLabelGeo = new THREE.PlaneGeometry(S * 0.585, S * 0.585);
   const rightLabelMesh = new THREE.Mesh(rightLabelGeo, rightSilhouetteMat);
   rightLabelMesh.position.set(half + 0.04, 0, 0);
   rightLabelMesh.rotation.y = Math.PI / 2;
