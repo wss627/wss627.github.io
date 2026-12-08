@@ -269,8 +269,11 @@ const base = import.meta.env.BASE_URL;
         if (raw) savedY = parseFloat(raw) || 0;
       } catch {}
 
-      const useSavedY = (isBackForward || isSubpageRef) && savedY > 0;
-      if (useSavedY) {
+      const hasHash = Boolean(location.hash && location.hash !== '#home');
+      // Browser/arrow Back -> restore the saved position. A forward link with an explicit
+      // #section (e.g. "Let's collaborate" -> /#contact) always wins over the saved position.
+      const useSavedY = savedY > 0 && (isBackForward || (isSubpageRef && !hasHash));
+      if (savedY > 0) {
         try {
           sessionStorage.removeItem('lucy-home-scroll-y');
         } catch {}
