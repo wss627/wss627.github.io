@@ -140,6 +140,44 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
   const closeButtonRef = useRef(null);
   const triggerRef = useRef(null);
 
+  // Scroll-triggered staggered float-in reveal for Selected Works project cards (desktop & mobile)
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return undefined;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    const anchor = gridAnchorRef.current;
+    const grid = anchor?.parentElement?.querySelector(".editorial-project-grid");
+    if (!grid) return undefined;
+
+    const cards = Array.from(grid.querySelectorAll(":scope > .editorial-project"));
+    if (cards.length === 0) return undefined;
+
+    const cols = window.innerWidth <= 850 ? 2 : 3;
+    cards.forEach((card, index) => {
+      if (card.dataset.reveal === "in") return;
+      card.dataset.reveal = "wait";
+      card.style.setProperty("--card-delay", `${(index % cols) * 85}ms`);
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          el.dataset.reveal = "in";
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+
+    cards.forEach((card) => {
+      if (card.dataset.reveal !== "in") observer.observe(card);
+    });
+
+    return () => observer.disconnect();
+  }, [activeCategory, mobileExpanded]);
+
   const ecommerceProducts = selectedProject?.ecommerce_showcase?.products || [];
   const activeProduct = ecommerceProducts[activeProductIndex] || ecommerceProducts[0] || null;
   const selectedGallery = selectedProject?.gallery || [];

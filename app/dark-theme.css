@@ -806,3 +806,25 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 @media (prefers-reduced-motion: reduce) {
   .section-arch { display: none; }
 }
+
+/* Selected Works: staggered scroll-triggered float-in animation for each project card */
+.editorial-project-grid .editorial-project[data-reveal="wait"] {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(.975);
+  will-change: transform, opacity;
+}
+.editorial-project-grid .editorial-project[data-reveal="in"] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity .7s ease var(--card-delay, 0ms),
+    transform .82s cubic-bezier(.16, .84, .24, 1) var(--card-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-project-grid .editorial-project[data-reveal="wait"] {
+    opacity: 1;
+    transform: none;
+  }
+}
