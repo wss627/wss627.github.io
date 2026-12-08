@@ -270,6 +270,26 @@ const base = import.meta.env.BASE_URL;
       }
     }
 
+    // 2b. About origin ("Taiwan roots. / Ireland based. / Ideas in motion.") sequential reveal
+    const aboutOrigin = document.querySelector<HTMLElement>('.about-origin');
+    if (aboutOrigin) {
+      if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+        aboutOrigin.classList.add('is-revealed');
+      } else {
+        aboutOrigin.classList.add('is-animatable');
+        const originObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              aboutOrigin.classList.add('is-revealed');
+              originObserver.disconnect();
+            }
+          },
+          { threshold: 0.35, rootMargin: '0px 0px -10% 0px' }
+        );
+        originObserver.observe(aboutOrigin);
+      }
+    }
+
     // 3. Creator stats count-up animation (9K+, 7M+) — replays each time scrolled into view
     const statNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-count-target]'));
     if (statNodes.length > 0 && !reducedMotion) {
