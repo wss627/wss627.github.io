@@ -509,8 +509,8 @@
 /* Homepage intro playing: the live page stays hidden beneath the overlay (never leaks at the
    bottom edge on mobile), then fades and gently rises in with the final stardust glide. */
 html[data-intro="play"] .page-shell {
-  /* Pin the homepage at the viewport top under the intro so it never slides up from the
-     bottom edge while scrolling the intro track; it only fades in, then becomes static. */
+  /* Pin the homepage at the viewport top under the intro, gliding smoothly upward into place
+     as the cosmic stardust explosion clears (--intro-page-reveal 0 -> 1). */
   position: fixed;
   top: 0;
   left: 0;
@@ -518,6 +518,8 @@ html[data-intro="play"] .page-shell {
   z-index: 0;
   pointer-events: none;
   opacity: var(--intro-page-reveal, 0);
+  transform: translate3d(0, calc((1 - var(--intro-page-reveal, 0)) * 72px), 0);
+  will-change: transform, opacity;
 }
 /* Page shell is out of flow while pinned, so the track supplies the full scroll length */
 html[data-intro="play"] .intro-demo-root.is-homepage-overlay .intro-scroll-track {
@@ -527,7 +529,7 @@ html[data-intro="play"] .page-shell #home .hero-copy,
 html[data-intro="play"] .page-shell #home .hero-art,
 html[data-intro="play"] .page-shell #home .hero-bottom {
   animation: none;
-  transform: translate3d(0, calc((1 - var(--intro-page-reveal, 0)) * 28px), 0);
+  transform: translate3d(0, calc((1 - var(--intro-page-reveal, 0)) * 22px), 0);
 }
 /* Briefly cancel iOS Safari scroll momentum on intro handoff so landing on the hero never shakes */
 html[data-intro="settling"],

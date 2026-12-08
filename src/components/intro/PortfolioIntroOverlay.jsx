@@ -140,7 +140,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           }
           window.scrollTo({ top: 0, behavior: 'instant' });
           root.scrollTop = 0;
-        }, 780);
+        }, 180);
         return () => {
           window.cancelAnimationFrame(rafId);
           window.clearTimeout(timer);
@@ -191,9 +191,14 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         setProgress(visualP);
-        // Immediately and permanently unmount the intro once the homepage finishes unveiling
-        // so scrolling back up on desktop OR mobile can NEVER rewind into the intro.
-        if (isHomepage && !lockPreset && (visualP >= 0.89 || latestScrollP >= 0.89)) {
+        // Once the homepage begins gliding up into view (visualP >= 0.78), latch one-way forward
+        // so scrolling up can never rewind back into the intro.
+        if (isHomepage && !lockPreset && visualP >= 0.78) {
+          oneWayLatched = true;
+        }
+        // Only dismiss AFTER visualP (velocity-capped) finishes the cosmic explosion & landing-page
+        // upward glide so even a super-fast scroll fling always plays a silky smooth transition!
+        if (isHomepage && !lockPreset && visualP >= 0.945) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -220,15 +225,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             // On iOS/Android mobile, collapsing toolbars can leave ScrollTrigger's cached end
             // above the physical scroll bottom; blend in rawP so mobile always completes cleanly.
             let p = clamp(rawP > 0.78 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
-            // Once the homepage starts revealing (p >= 0.80), latch one-way forward so swiping up
-            // on mobile or desktop can never pull the visitor back into the intro.
-            if (isHomepage && p >= 0.80) oneWayLatched = true;
-            if (oneWayLatched) p = Math.max(latestScrollP, p);
+            // Once latched (homepage rising in or scrolled to the end), keep moving forward smoothly
+            // toward 1.0 without ever jumping/cutting ahead of visualP's smooth glide.
+            if (isHomepage && p >= 0.84) oneWayLatched = true;
+            if (oneWayLatched) p = Math.max(latestScrollP, p, 0.98);
             latestScrollP = p;
-            if (isHomepage && p >= 0.89) {
-              dismissIntroIntoHomepage(true);
-              return;
-            }
             controller.setProgress(p);
           },
         },
@@ -258,13 +259,14 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       window.removeEventListener('pointermove', handlePointerMove);
       ctx.revert();
       triggerRef.current = null;
-      controller.dispose();
+      // Defer WebGL teardown slightly so unmounting the intro never causes a frame hitch
+      window.setTimeout(() => controller.dispose(), 80);
     };
   }, [enabled, isHomepage]);
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.74, 0.885, progress);
+  const pageReveal = smoothstep(0.74, 0.94, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
