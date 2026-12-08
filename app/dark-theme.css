@@ -796,6 +796,7 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   position: relative;
   border-top: 0;
   z-index: 2;
+  isolation: isolate;
 }
 .section-arch {
   position: absolute;
@@ -877,6 +878,7 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  isolation: isolate;
 }
 .exp-world-map-svg {
   position: absolute;

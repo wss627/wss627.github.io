@@ -502,12 +502,14 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
     top: 0;
     left: 0;
     right: 0;
+    z-index: 50;
     height: calc(68px + env(safe-area-inset-top, 0px));
     min-height: calc(68px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 6% 0;
     flex-wrap: nowrap;
     justify-content: space-between;
     background-color: var(--paper);
+    transform: translate3d(0, 0, 0);
   }
   .cms-header {
     padding-top: calc(10px + env(safe-area-inset-top, 0px));
