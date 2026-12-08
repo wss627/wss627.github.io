@@ -198,11 +198,11 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         // Drive homepage soft fade-in + gentle upward glide + stardust cross-dissolve at 60fps
         // via CSS vars so every layer stays locked in sync with zero React re-render lag.
         if (isHomepage) {
-          const revealOp = smoothstep(0.72, 0.975, visualP);
-          const riseRaw = smoothstep(0.70, 0.975, visualP);
+          const revealOp = smoothstep(0.84, 0.985, visualP);
+          const riseRaw = smoothstep(0.83, 0.985, visualP);
           const revealRise = 1 - Math.pow(1 - riseRaw, 1.85);
-          const backdropOp = 1 - smoothstep(0.70, 0.94, visualP);
-          const stageOp = 1 - smoothstep(0.80, 0.98, visualP);
+          const backdropOp = 1 - smoothstep(0.82, 0.95, visualP);
+          const stageOp = 1 - smoothstep(0.88, 0.985, visualP);
           const rootStyle = document.documentElement.style;
           rootStyle.setProperty('--intro-page-reveal', revealOp.toFixed(4));
           rootStyle.setProperty('--intro-page-rise', revealRise.toFixed(4));
@@ -214,16 +214,16 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           lastReactP = visualP;
           setProgress(visualP);
         }
-        // Once the homepage begins gliding up into view (visualP >= 0.76), latch one-way forward
+        // Once the homepage begins gliding up into view (visualP >= 0.86), latch one-way forward
         // so scrolling up can never rewind back into the intro.
-        if (isHomepage && !lockPreset && visualP >= 0.76) {
+        if (isHomepage && !lockPreset && visualP >= 0.86) {
           oneWayLatched = true;
         }
-        // Only unmount AFTER stageOp has reached exact 0 (0.98) AND pageReveal has reached exact 1 (0.975)
+        // Only unmount AFTER stageOp and pageReveal have both settled (0.985)
         // so unmounting the overlay changes zero visible pixels on screen!
         // Stop the WebGL loop first, then unmount on the next frame so GPU work and the
         // page-shell layout switch never land in the same frame (the visible hitch).
-        if (isHomepage && !lockPreset && visualP >= 0.985 && !completedRef.current) {
+        if (isHomepage && !lockPreset && visualP >= 0.99 && !completedRef.current) {
           controller.stop();
           window.requestAnimationFrame(() => dismissIntroIntoHomepage(true));
         }
@@ -252,13 +252,13 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
             // On iOS/Android mobile, collapsing toolbars can leave ScrollTrigger's cached end
             // above the physical scroll bottom; blend in rawP so mobile always completes cleanly.
             let p = clamp(rawP > 0.78 ? Math.max(self.progress, rawP) : self.progress, 0, 1);
-            // Stretch the late stages: the first 46% of the (longer) track covers the cube +
-            // icon stages at their original pace, and the remaining 54% covers icons/stardust ->
-            // homepage (~1.8x more scroll than before) so the hand-off never feels rushed.
-            p = p <= 0.46 ? p * (0.6 / 0.46) : 0.6 + (p - 0.46) * (0.4 / 0.54);
+            // Stretch the late stages: the first 40% of the (longer) track covers the cube +
+            // icon stages at their original pace, and the remaining 60% covers icons/stardust ->
+            // homepage (~2x more scroll than originally) so the hand-off never feels rushed.
+            p = p <= 0.4 ? p * (0.6 / 0.4) : 0.6 + (p - 0.4) * (0.4 / 0.6);
             // Once the homepage starts rising in, only ever move forward (no rewinding into the
             // intro) — but follow the visitor's scroll instead of auto-jumping to the end.
-            if (isHomepage && p >= 0.82) oneWayLatched = true;
+            if (isHomepage && p >= 0.88) oneWayLatched = true;
             if (oneWayLatched) p = Math.max(latestScrollP, p);
             latestScrollP = p;
             controller.setProgress(p);
@@ -303,7 +303,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Homepage: keep the live page hidden underneath while the intro plays (so it can never peek
   // out at the bottom on mobile toolbars), then fade + rise it in alongside the stardust glide.
-  const pageReveal = smoothstep(0.72, 0.95, progress);
+  const pageReveal = smoothstep(0.84, 0.985, progress);
   useEffect(() => {
     if (!isHomepage) return;
     const root = document.documentElement;
@@ -353,8 +353,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
 
   // Longer unhurried cosmic stardust glide before unveiling the real homepage (80% -> 94.5%)
   const stage1Opacity = 1 - smoothstep(0.11, 0.18, progress);
-  const backdropOpacity = isHomepage ? 1 - smoothstep(0.8, 0.945, progress) : 1;
-  const stageOpacity = isHomepage ? 1 - smoothstep(0.92, 0.958, progress) : 1;
+  const backdropOpacity = isHomepage ? 1 - smoothstep(0.82, 0.95, progress) : 1;
+  const stageOpacity = isHomepage ? 1 - smoothstep(0.88, 0.985, progress) : 1;
   const demoRevealOpacity = isHomepage ? 0 : smoothstep(0.93, 0.988, progress);
   const demoRevealTranslate = (1 - demoRevealOpacity) * 20;
   const stageMeta = getStageMeta(progress);
@@ -370,8 +370,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       <header
         className="intro-topbar"
         style={{
-          opacity: isHomepage ? Math.min(stageOpacity, 1 - smoothstep(0.86, 0.94, progress)) : 1,
-          visibility: isHomepage && Math.min(stageOpacity, 1 - smoothstep(0.86, 0.94, progress)) < 0.02 ? 'hidden' : 'visible',
+          opacity: isHomepage ? Math.min(stageOpacity, 1 - smoothstep(0.78, 0.84, progress)) : 1,
+          visibility: isHomepage && Math.min(stageOpacity, 1 - smoothstep(0.78, 0.84, progress)) < 0.02 ? 'hidden' : 'visible',
         }}
       >
         <a
@@ -492,8 +492,9 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         className="intro-telemetry"
         style={{
           justifyContent: 'flex-end',
-          opacity: progress > 0.94 ? 0 : 1,
-          visibility: progress > 0.96 ? 'hidden' : 'visible',
+          // Fade the progress rail out BEFORE the homepage starts appearing (reveal starts at 0.84)
+          opacity: isHomepage ? 1 - smoothstep(0.76, 0.82, progress) : (progress > 0.94 ? 0 : 1),
+          visibility: (isHomepage ? progress > 0.82 : progress > 0.96) ? 'hidden' : 'visible',
         }}
       >
         <div className="intro-progress-rail" aria-hidden="true">

@@ -210,7 +210,7 @@ export function mountIntroScene(
       const diff = targetProgress - currentProgress;
       // Gently slow down during the final stardust-to-homepage handoff (p > 0.72)
       // so the homepage always fades and glides in softly (~1.1s), even after a fast scroll flick.
-      const handoffBlend = diff > 0 ? smoothstep(0.70, 0.84, currentProgress) : 0;
+      const handoffBlend = diff > 0 ? smoothstep(0.80, 0.90, currentProgress) : 0;
       const baseMax = isMobile ? 0.42 : 0.28;
       const handoffMax = isMobile ? 0.22 : 0.18;
       const maxStep = THREE.MathUtils.lerp(baseMax, handoffMax, handoffBlend) * dt;
