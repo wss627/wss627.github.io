@@ -554,20 +554,15 @@ export function createGlassIcons(isMobile) {
 
         void main() {
           if (vAlpha <= 0.005) discard;
-          // Continuous, velvety soft starlight ribbon with broad gentle shimmer (never broken/dashed)
-          float head1 = fract(uTime * 0.28 + vSeed);
-          float d1 = min(abs(vLineT - head1), 1.0 - abs(vLineT - head1));
-          float pulse1 = exp(-pow(d1 * 3.1, 2.0)) * 0.52;
+          // Soft, unbroken cosmic silk thread with ONE bright electric-starlight current gliding through
+          float head = fract(uTime * 0.34 + vSeed);
+          float d = min(abs(vLineT - head), 1.0 - abs(vLineT - head));
+          float spark = exp(-pow(d * 10.5, 2.0));
+          float halo = exp(-pow(d * 3.8, 2.0)) * 0.32;
 
-          // Secondary gentle counter-wave for dreamy continuous luminescence
-          float head2 = fract(-uTime * 0.18 + vSeed * 1.7 + 0.5);
-          float d2 = min(abs(vLineT - head2), 1.0 - abs(vLineT - head2));
-          float pulse2 = exp(-pow(d2 * 2.6, 2.0)) * 0.28;
-
-          float breathe = 0.88 + 0.12 * sin(uTime * 1.6 + vSeed * 11.0);
-          float energy = clamp(pulse1 + pulse2, 0.0, 1.0);
-          vec3 col = mix(uBaseColor, uPulseColor, energy * 0.78);
-          float alpha = (0.38 + energy * 0.44) * breathe * vAlpha * uGlobalOpacity;
+          float energy = clamp(spark + halo, 0.0, 1.0);
+          vec3 col = mix(uBaseColor, vec3(0.97, 0.99, 1.0), clamp(spark * 0.96 + halo * 0.5, 0.0, 1.0));
+          float alpha = (0.34 + energy * 0.66) * vAlpha * uGlobalOpacity;
           gl_FragColor = vec4(col, alpha);
         }
       `,
@@ -663,14 +658,15 @@ export function createGlassIcons(isMobile) {
           // Smooth outward fade to zero toward the viewport perimeter
           float taper = pow(clamp(1.0 - vLineT, 0.0, 1.0), 1.5);
 
-          // Soft, continuous starlight wave gliding gently outward without dot-chopping
-          float head = fract(uTime * 0.26 + vSeed);
+          // Soft unbroken outer thread with one bright electric spark gliding outward
+          float head = fract(uTime * 0.30 + vSeed);
           float d = min(abs(vLineT - head), 1.0 - abs(vLineT - head));
-          float pulse = exp(-pow(d * 3.4, 2.0)) * 0.55;
-          float breathe = 0.86 + 0.14 * sin(uTime * 1.8 + vSeed * 15.0);
+          float spark = exp(-pow(d * 10.5, 2.0));
+          float halo = exp(-pow(d * 3.6, 2.0)) * 0.3;
 
-          vec3 col = mix(uBaseColor, uPulseColor, pulse * 0.78);
-          float alpha = (0.30 + pulse * 0.48) * breathe * taper * vAlpha * uGlobalOpacity;
+          float energy = clamp(spark + halo, 0.0, 1.0);
+          vec3 col = mix(uBaseColor, vec3(0.97, 0.99, 1.0), clamp(spark * 0.95 + halo * 0.45, 0.0, 1.0));
+          float alpha = (0.28 + energy * 0.70) * taper * vAlpha * uGlobalOpacity;
           if (alpha <= 0.004) discard;
           gl_FragColor = vec4(col, alpha);
         }
