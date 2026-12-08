@@ -117,7 +117,7 @@ const base = import.meta.env.BASE_URL;
             <figcaption>Shao Shiuan (Lucy) Wang</figcaption>
           </figure>
           <div class="about-text">
-            <p class="about-origin"><span>Taiwan roots.</span><span>Ireland based.</span><span>Ideas in motion.</span></p>
+            <p class="about-origin"><span class="manifesto-line" data-text="Taiwan roots.">Taiwan roots.</span><span class="manifesto-line" data-text="Ireland based.">Ireland based.</span><span class="manifesto-line" data-text="Ideas in motion.">Ideas in motion.</span></p>
             <p class="about-coordinates">Dublin, Ireland / 53.35° N · 6.26° W</p>
             <p class="large-copy">I’m Shao Shiuan Wang,<br />also known as Lucy.</p>
             <p>I’m an independent multidisciplinary creative based in Dublin, Ireland. My work connects graphic design and visual identity with content creation, video production, social media management, and digital marketing.</p>
@@ -267,26 +267,6 @@ const base = import.meta.env.BASE_URL;
           { threshold: 0.18 }
         );
         skillsObserver.observe(skillsBody);
-      }
-    }
-
-    // 2b. About origin ("Taiwan roots. / Ireland based. / Ideas in motion.") sequential reveal
-    const aboutOrigin = document.querySelector<HTMLElement>('.about-origin');
-    if (aboutOrigin) {
-      if (reducedMotion || typeof IntersectionObserver === 'undefined') {
-        aboutOrigin.classList.add('is-revealed');
-      } else {
-        aboutOrigin.classList.add('is-animatable');
-        const originObserver = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              aboutOrigin.classList.add('is-revealed');
-              originObserver.disconnect();
-            }
-          },
-          { threshold: 0.35, rootMargin: '0px 0px -10% 0px' }
-        );
-        originObserver.observe(aboutOrigin);
       }
     }
 

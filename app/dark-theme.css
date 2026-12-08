@@ -652,38 +652,52 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   .portfolio-filters .portfolio-filter-link:focus-visible { transform: none; }
 }
 
-/* Hero manifesto ("I CREATE. / I DESIGN. / I CONNECT."): subtle staggered signal-noise flicker */
-.hero-manifesto .manifesto-line {
+/* Hero manifesto & About origin: subtle staggered signal-noise flicker */
+.hero-manifesto .manifesto-line,
+.about-origin .manifesto-line {
   position: relative;
   display: block;
   width: fit-content;
   animation: manifesto-flicker 5.6s steps(1, end) infinite;
 }
 .hero-manifesto .manifesto-line::before,
-.hero-manifesto .manifesto-line::after {
+.hero-manifesto .manifesto-line::after,
+.about-origin .manifesto-line::before,
+.about-origin .manifesto-line::after {
   content: attr(data-text);
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0;
 }
-.hero-manifesto .manifesto-line::before {
+.hero-manifesto .manifesto-line::before,
+.about-origin .manifesto-line::before {
   color: var(--accent-bright);
   animation: manifesto-slice-a 5.6s steps(1, end) infinite;
 }
-.hero-manifesto .manifesto-line::after {
+.hero-manifesto .manifesto-line::after,
+.about-origin .manifesto-line::after {
   color: var(--ink);
   animation: manifesto-slice-b 5.6s steps(1, end) infinite;
 }
 .hero-manifesto .manifesto-line:nth-child(1),
 .hero-manifesto .manifesto-line:nth-child(1)::before,
-.hero-manifesto .manifesto-line:nth-child(1)::after { animation-delay: .4s; }
+.hero-manifesto .manifesto-line:nth-child(1)::after,
+.about-origin .manifesto-line:nth-child(1),
+.about-origin .manifesto-line:nth-child(1)::before,
+.about-origin .manifesto-line:nth-child(1)::after { animation-delay: .4s; }
 .hero-manifesto .manifesto-line:nth-child(2),
 .hero-manifesto .manifesto-line:nth-child(2)::before,
-.hero-manifesto .manifesto-line:nth-child(2)::after { animation-delay: 2.2s; }
+.hero-manifesto .manifesto-line:nth-child(2)::after,
+.about-origin .manifesto-line:nth-child(2),
+.about-origin .manifesto-line:nth-child(2)::before,
+.about-origin .manifesto-line:nth-child(2)::after { animation-delay: 2.2s; }
 .hero-manifesto .manifesto-line:nth-child(3),
 .hero-manifesto .manifesto-line:nth-child(3)::before,
-.hero-manifesto .manifesto-line:nth-child(3)::after { animation-delay: 4s; }
+.hero-manifesto .manifesto-line:nth-child(3)::after,
+.about-origin .manifesto-line:nth-child(3),
+.about-origin .manifesto-line:nth-child(3)::before,
+.about-origin .manifesto-line:nth-child(3)::after { animation-delay: 4s; }
 
 @keyframes manifesto-flicker {
   0%, 91%, 100% { opacity: 1; transform: none; }
@@ -706,7 +720,10 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 @media (prefers-reduced-motion: reduce) {
   .hero-manifesto .manifesto-line,
   .hero-manifesto .manifesto-line::before,
-  .hero-manifesto .manifesto-line::after { animation: none; }
+  .hero-manifesto .manifesto-line::after,
+  .about-origin .manifesto-line,
+  .about-origin .manifesto-line::before,
+  .about-origin .manifesto-line::after { animation: none; }
 }
 
 /* Mobile hero carousel wall: 20% smaller labels & geometric titles, kept to a single line */
@@ -727,45 +744,3 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   }
 }
 
-/* About origin ("Taiwan roots. / Ireland based. / Ideas in motion."):
-   sequential left-to-right editorial sweep on scroll, followed by a gentle traveling pulse */
-.about-origin > span {
-  display: inline-block;
-  width: fit-content;
-}
-.about-origin.is-animatable > span {
-  opacity: 0;
-  transform: translateX(-12px);
-  clip-path: inset(0 100% 0 0);
-  transition:
-    opacity .55s ease,
-    transform .7s cubic-bezier(.22, 1, .36, 1),
-    clip-path .75s cubic-bezier(.22, 1, .36, 1);
-}
-.about-origin.is-animatable > span:nth-child(2) { transition-delay: .22s; }
-.about-origin.is-animatable > span:nth-child(3) { transition-delay: .44s; }
-.about-origin.is-animatable.is-revealed > span {
-  opacity: 1;
-  transform: none;
-  clip-path: inset(0 0 0 0);
-  animation: about-origin-pulse 5.4s ease-in-out infinite;
-}
-.about-origin.is-animatable.is-revealed > span:nth-child(1) { animation-delay: 1.1s; }
-.about-origin.is-animatable.is-revealed > span:nth-child(2) { animation-delay: 2.9s; }
-.about-origin.is-animatable.is-revealed > span:nth-child(3) { animation-delay: 4.7s; }
-
-@keyframes about-origin-pulse {
-  0%, 72%, 100% { color: var(--accent-bright); transform: translateX(0); }
-  84% { color: var(--ink); transform: translateX(3px); }
-}
-html[data-theme="light"] .about-origin.is-animatable.is-revealed > span {
-  animation-name: about-origin-pulse-light;
-}
-@keyframes about-origin-pulse-light {
-  0%, 72%, 100% { color: var(--accent); transform: translateX(0); }
-  84% { color: var(--ink); transform: translateX(3px); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .about-origin.is-animatable > span { opacity: 1; transform: none; clip-path: none; transition: none; }
-  .about-origin.is-animatable.is-revealed > span { animation: none; }
-}
