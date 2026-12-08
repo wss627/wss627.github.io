@@ -150,6 +150,9 @@ function CtaStardustVeil() {
     let visible = false;
     let rafId = 0;
     let lastPos = null;
+    let lastInteractTime = 0;
+    let totalBrushDist = 0;
+    let clearLevel = 0;
     let veilGlobalAlpha = 1;
     let fullyRevealed = false;
     const gridCols = 14;
@@ -159,6 +162,29 @@ function CtaStardustVeil() {
 
     const rand = (min, max) => min + Math.random() * (max - min);
     const isLightTheme = () => document.documentElement.dataset.theme === "light";
+
+    const spawnParticle = () => {
+      const isGlint = Math.random() > 0.88;
+      const x = rand(0, w);
+      const y = rand(0, h);
+      return {
+        x,
+        y,
+        homeX: x,
+        homeY: y,
+        vx: 0,
+        vy: 0,
+        size: isGlint ? rand(1.05, 1.45) : rand(0.4, 0.95),
+        phase: rand(0, Math.PI * 2),
+        speed: rand(1.6, 4.2),
+        // Gentle weightless orbital float echoing the intro cube & stardust field
+        driftSpd: rand(0.45, 1.15),
+        driftAmp: rand(3.5, 9.5),
+        bright: isGlint || Math.random() > 0.68,
+        alphaScale: 1,
+        gone: false,
+      };
+    };
 
     const initScene = () => {
       const rect = host.getBoundingClientRect();
@@ -179,26 +205,13 @@ function CtaStardustVeil() {
 
       scratchedCells = new Uint8Array(gridCols * gridRows);
       scratchedCount = 0;
+      totalBrushDist = 0;
+      clearLevel = 0;
       veilGlobalAlpha = 1;
       fullyRevealed = false;
 
       const count = w < 460 ? 520 : 980;
-      particles = Array.from({ length: count }, () => {
-        const isGlint = Math.random() > 0.88;
-        return {
-          x: rand(0, w),
-          y: rand(0, h),
-          vx: 0,
-          vy: 0,
-          size: isGlint ? rand(1.05, 1.45) : rand(0.4, 0.95),
-          phase: rand(0, Math.PI * 2),
-          speed: rand(1.6, 4.2),
-          // Gentle weightless orbital float echoing the intro cube & stardust field
-          driftSpd: rand(0.45, 1.15),
-          driftAmp: rand(3.5, 9.5),
-          bright: isGlint || Math.random() > 0.68,
-        };
-      });
+      particles = Array.from({ length: count }, spawnParticle);
       embers = [];
       host.style.setProperty("--cta-clear", "0");
     };
@@ -207,7 +220,28 @@ function CtaStardustVeil() {
 
     const brushRadius = () => (w < 460 ? 58 : 84);
 
+    const triggerFullReveal = () => {
+      if (fullyRevealed) return;
+      fullyRevealed = true;
+      clearLevel = 1;
+      host.style.setProperty("--cta-clear", "1");
+      // Gently disperse remaining stars outward past the edges so nothing lingers
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
+        if (p.gone) continue;
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const d = Math.max(10, Math.hypot(dx, dy));
+        const sp = rand(3.5, 9.5);
+        p.vx += (dx / d) * sp + rand(-1.5, 1.5);
+        p.vy += (dy / d) * sp + rand(-1.5, 1.5);
+      }
+    };
+
     const scratchAt = (x, y, moveDx = 0, moveDy = 0) => {
+      lastInteractTime = performance.now();
       const r = brushRadius();
 
       // Erase softly from the frosted veil mask
@@ -238,31 +272,32 @@ function CtaStardustVeil() {
           }
         }
         const ratio = scratchedCount / (gridCols * gridRows);
-        host.style.setProperty("--cta-clear", Math.min(1, ratio / 0.42).toFixed(3));
-        if (ratio > 0.5) {
-          fullyRevealed = true;
-          host.style.setProperty("--cta-clear", "1");
+        clearLevel = Math.min(1, Math.max(clearLevel, ratio / 0.36));
+        host.style.setProperty("--cta-clear", clearLevel.toFixed(3));
+        // Multiple swipes across the card (or clearing ~46% area) permanently dissolve the veil
+        if (ratio > 0.46 || totalBrushDist > Math.max(w, h) * 2.1) {
+          triggerFullReveal();
         }
       }
 
-      // Push nearby stardust grains aside like brushing luminous sand (they stay alive & pile softly along the rim!)
-      const rSq = r * r * 1.35;
+      // Push nearby stardust grains freely aside — strong enough to fling them right off the edges!
+      const rSq = r * r * 1.4;
       const moveLen = Math.hypot(moveDx, moveDy) || 1;
       const dirX = moveDx / moveLen;
       const dirY = moveDy / moveLen;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
+        if (p.gone) continue;
         const dx = p.x - x;
         const dy = p.y - y;
         const dSq = dx * dx + dy * dy;
         if (dSq < rSq) {
           const d = Math.max(6, Math.sqrt(dSq));
-          const falloff = 1 - d / (r * 1.18);
+          const falloff = 1 - d / (r * 1.2);
           if (falloff > 0) {
-            const push = (2.8 + falloff * 6.5) * rand(0.75, 1.25);
-            // Radial push away from brush + slight sweep in cursor travel direction
-            p.vx += (dx / d) * push + dirX * falloff * 2.2;
-            p.vy += (dy / d) * push + dirY * falloff * 2.2;
+            const push = (4.2 + falloff * 9.5) * rand(0.8, 1.3);
+            p.vx += (dx / d) * push + dirX * falloff * 4.2;
+            p.vy += (dy / d) * push + dirY * falloff * 4.2;
           }
         }
       }
@@ -271,12 +306,12 @@ function CtaStardustVeil() {
       if (embers.length < 70) {
         for (let k = 0; k < 3; k += 1) {
           const a = rand(0, Math.PI * 2);
-          const sp = rand(0.9, 2.6);
+          const sp = rand(1.2, 3.2);
           embers.push({
             x: x + Math.cos(a) * rand(6, r * 0.5),
             y: y + Math.sin(a) * rand(6, r * 0.5),
-            vx: Math.cos(a) * sp + dirX * 0.8,
-            vy: Math.sin(a) * sp + dirY * 0.8,
+            vx: Math.cos(a) * sp + dirX * 1.4,
+            vy: Math.sin(a) * sp + dirY * 1.4,
             size: rand(0.45, 1.0),
             life: 1,
           });
@@ -292,6 +327,7 @@ function CtaStardustVeil() {
         const dx = x - lastPos.x;
         const dy = y - lastPos.y;
         const dist = Math.hypot(dx, dy);
+        totalBrushDist += dist;
         const steps = Math.max(1, Math.min(10, Math.ceil(dist / 20)));
         for (let s = 1; s <= steps; s += 1) {
           scratchAt(lastPos.x + (dx * s) / steps, lastPos.y + (dy * s) / steps, dx, dy);
@@ -313,9 +349,29 @@ function CtaStardustVeil() {
       }
       const t = now * 0.001;
       const light = isLightTheme();
+      const isIdle = !fullyRevealed && lastInteractTime > 0 && now - lastInteractTime > 1600;
+
+      // Idle self-healing: if the visitor stops brushing before full reveal, the mist gently heals back
+      if (isIdle) {
+        maskCtx.save();
+        maskCtx.globalCompositeOperation = "source-over";
+        maskCtx.fillStyle = "rgba(255, 255, 255, 0.018)";
+        maskCtx.fillRect(0, 0, w, h);
+        maskCtx.restore();
+
+        if (clearLevel > 0) {
+          clearLevel = Math.max(0, clearLevel - 0.008);
+          host.style.setProperty("--cta-clear", clearLevel.toFixed(3));
+          if (clearLevel === 0) {
+            scratchedCells.fill(0);
+            scratchedCount = 0;
+            totalBrushDist *= 0.5;
+          }
+        }
+      }
 
       if (fullyRevealed && veilGlobalAlpha > 0) {
-        veilGlobalAlpha = Math.max(0, veilGlobalAlpha - 0.032);
+        veilGlobalAlpha = Math.max(0, veilGlobalAlpha - 0.035);
       }
 
       ctx.save();
@@ -341,27 +397,57 @@ function CtaStardustVeil() {
         ctx.restore();
       }
 
-      // 2. Draw floating, twinkling stardust sand — stays alive & settles softly where pushed!
+      // 2. Draw floating, twinkling stardust sand — flings freely past edges & heals softly when idle
+      let anyAlive = false;
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
-        // Apply sand-push physics with soft friction so grains glide aside and come to rest
+        if (p.gone) {
+          // Gently replenish dismissed stars while idle-healing (before full reveal)
+          if (isIdle && Math.random() < 0.012) {
+            p.x = p.homeX;
+            p.y = p.homeY;
+            p.vx = 0;
+            p.vy = 0;
+            p.alphaScale = 0;
+            p.gone = false;
+          } else {
+            continue;
+          }
+        }
+        anyAlive = true;
+
         if (Math.abs(p.vx) > 0.01 || Math.abs(p.vy) > 0.01) {
           p.x += p.vx;
           p.y += p.vy;
-          p.vx *= 0.88;
-          p.vy *= 0.88;
-          // Softly keep pushed sand inside the card edges
-          if (p.x < 4) { p.x = 4; p.vx *= -0.3; }
-          if (p.x > w - 4) { p.x = w - 4; p.vx *= -0.3; }
-          if (p.y < 4) { p.y = 4; p.vy *= -0.3; }
-          if (p.y > h - 4) { p.y = h - 4; p.vy *= -0.3; }
+          p.vx *= fullyRevealed ? 0.96 : 0.92;
+          p.vy *= fullyRevealed ? 0.96 : 0.92;
+        } else if (isIdle) {
+          // Slowly drift displaced stars back toward their resting mist positions while healing
+          p.x += (p.homeX - p.x) * 0.012;
+          p.y += (p.homeY - p.y) * 0.012;
         }
-        // Weightless floating bob (echoing the intro cube & stars)
+
+        // Disperse freely beyond the card borders instead of getting stuck on the edges
+        if (p.x < -16 || p.x > w + 16 || p.y < -16 || p.y > h + 16) {
+          p.gone = true;
+          continue;
+        }
+
+        if (fullyRevealed) {
+          p.alphaScale = Math.max(0, p.alphaScale - 0.025);
+          if (p.alphaScale <= 0.01) {
+            p.gone = true;
+            continue;
+          }
+        } else if (p.alphaScale < 1) {
+          p.alphaScale = Math.min(1, p.alphaScale + 0.02);
+        }
+
         const fx = p.x + Math.sin(t * p.driftSpd + p.phase) * p.driftAmp;
         const fy = p.y + Math.cos(t * p.driftSpd * 0.82 + p.phase * 1.3) * (p.driftAmp * 0.85);
         const speedBoost = Math.min(0.45, Math.hypot(p.vx, p.vy) * 0.08);
         const twinkle = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * p.speed + p.phase));
-        const alpha = Math.min(1, twinkle * (p.bright ? 0.92 : 0.62) + speedBoost);
+        const alpha = Math.min(1, (twinkle * (p.bright ? 0.92 : 0.62) + speedBoost) * p.alphaScale);
         if (alpha <= 0.01) continue;
 
         if (light) {
@@ -399,8 +485,11 @@ function CtaStardustVeil() {
       }
 
       ctx.restore();
-      // Keep gently floating & twinkling whenever the card is visible in viewport
-      rafId = requestAnimationFrame(render);
+      if (!fullyRevealed || veilGlobalAlpha > 0.005 || anyAlive || embers.length > 0) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        rafId = 0;
+      }
     };
 
     const startLoop = () => {
