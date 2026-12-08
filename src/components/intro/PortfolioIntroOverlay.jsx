@@ -115,8 +115,20 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       if (root.dataset.intro === 'play') {
         root.dataset.intro = 'done';
       }
+      // If the visitor is still wheel/trackpad scrolling, Chrome has a scroll animation in flight
+      // toward the end of the (now removed) intro track (~5600px) and would RETARGET it to 0 —
+      // a visible glide from the page bottom up to the hero. A one-frame overflow:hidden with a
+      // forced layout cancels that animation so the jump to the hero is truly instant.
+      root.style.overflow = 'hidden';
+      void root.offsetHeight;
       window.scrollTo(0, targetY);
-      window.requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
+      root.style.removeProperty('overflow');
+      window.requestAnimationFrame(() => {
+        if (Math.abs(window.scrollY - targetY) > window.innerHeight) {
+          window.scrollTo(0, targetY);
+        }
+        root.style.removeProperty('scroll-behavior');
+      });
       root.style.removeProperty('--intro-page-reveal');
       root.style.removeProperty('--intro-page-rise');
       root.style.removeProperty('--intro-backdrop-opacity');
