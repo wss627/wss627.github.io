@@ -6,7 +6,7 @@
 // The page has no React state, so only ThemeSwitcher is an island (client:load). Video
 // cards link out to YouTube; no player <iframe> is rendered.
 import Base from '../layouts/Base.astro';
-import ThemeSwitcher from '../islands/theme-switcher.jsx';
+import Header from '../components/Header.astro';
 import { thumbFor } from '../lib/youtube-thumbs.js';
 import { youtubeUpdatedIso } from '../lib/youtube-data.js';
 import {
@@ -62,14 +62,7 @@ const base = import.meta.env.BASE_URL;
 
 <Base>
   <div class="page-shell youtube-page">
-    <header class="cms-header">
-      <a class="cms-brand" href={base} translate="no">LUCY PORTFOLIO<sup>®</sup></a>
-      <nav class="youtube-nav" aria-label="Main navigation">
-        <a href={`${base}#work`}>Selected work</a>
-        <a href={`${base}#about`}>About</a>
-        <ThemeSwitcher client:load />
-      </nav>
-    </header>
+    <Header home={base} />
     <main id="main-content">
       <section class="youtube-hero">
         <p class="eyebrow">Creator work / Video &amp; YouTube</p>

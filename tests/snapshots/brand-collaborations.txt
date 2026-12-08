@@ -4,12 +4,14 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
-LUCY PORTFOLIO®
-[a] /
-Selected workVideo & YouTubeAbout
+LUCY PORTFOLIO®Creative & Digital Portfolio
+[a] /#home
+WorkAboutExperienceEducationContact →
 [a] /#work
-[a] /youtube/
 [a] /#about
+[a] /#experience
+[a] /#education
+[a] /#contact
 DARKLIGHT
 Selected work / Brand collaborations
 Made together.

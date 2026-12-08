@@ -4,11 +4,14 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
-LUCY PORTFOLIO®
-[a] /
-Selected workAbout
+LUCY PORTFOLIO®Creative & Digital Portfolio
+[a] /#home
+WorkAboutExperienceEducationContact →
 [a] /#work
 [a] /#about
+[a] /#experience
+[a] /#education
+[a] /#contact
 DARKLIGHT
 Creator work / Video & YouTube
 Stories that travel.
