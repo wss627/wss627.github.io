@@ -428,30 +428,31 @@ html[data-scroll-restoring="1"] .page-shell {
   visibility: hidden;
 }
 
-/* Mobile creator stats: one stat per row (label | number | caption) so nothing is clipped */
+/* Mobile creator stats: keep the original single-row layout, but scale type/gaps with the
+   viewport and use a slim vertical divider so all 6 items always fit without clipping. */
 @media (max-width: 600px) {
   .content-band .content-stat {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    column-gap: 14px;
-    row-gap: 12px;
+    flex-wrap: nowrap;
+    gap: clamp(5px, 1.7vw, 10px);
   }
   .content-band .content-stat > span {
-    min-width: 0;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-  }
-  .content-band .content-stat > span:nth-of-type(even) {
-    text-align: right;
+    flex: 0 1 auto;
+    font-size: clamp(8px, 2.35vw, 11px);
+    letter-spacing: .02em;
+    line-height: 1.4;
   }
   .content-band .content-stat > strong {
-    justify-self: center;
+    flex: 0 0 auto;
     white-space: nowrap;
+    font-size: clamp(16px, 5.2vw, 21px);
   }
   .content-band .content-stat > hr {
-    grid-column: 1 / -1;
-    margin: 0;
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 0;
+    margin: 0 clamp(2px, 1vw, 6px);
+    border: 0;
+    border-left: 1px solid var(--line);
   }
 }
 
