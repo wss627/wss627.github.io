@@ -814,6 +814,12 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 .section-arch-bottom {
   top: calc(100% - 2px);
 }
+/* When jumping via nav anchor to sections right after a curved arch band (#education / #contact),
+   scroll cleanly past the protruding bottom arch into the dark --paper surface. */
+#education,
+#contact {
+  scroll-margin-top: calc(-1 * clamp(58px, 6.8vw, 96px));
+}
 @media (prefers-reduced-motion: reduce) {
   .section-arch { display: none; }
 }
