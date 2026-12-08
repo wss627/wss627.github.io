@@ -466,9 +466,23 @@ const base = import.meta.env.BASE_URL;
         if (reducedMotion) return;
 
         if (isMobileLayout) {
-          // Follow the visible viewport vertical center inside #experience, then sink below bottom edge on exit
+          // Follow the visible viewport vertical center inside #experience, morphing from an upper-arc globe
+          // near the top arch into a lower-arc globe near the bottom arch, then sinking below bottom edge on exit.
           const secH = expSec.offsetHeight || 1;
           const desiredTop = Math.max(120, -rect.top + vh * 0.52 - svgH * 0.5);
+          const scrollSpan = Math.max(1, secH - vh * 0.65);
+          const secProgress = Math.max(0, Math.min(1, (-rect.top + vh * 0.15) / scrollSpan));
+          // Morph upper-arc (58% top / 8% bottom) -> round middle -> lower-arc (8% top / 58% bottom)
+          const ryTop = (58 - secProgress * 50).toFixed(1);
+          const ryBot = (8 + secProgress * 50).toFixed(1);
+          const tilt = (15 - secProgress * 30).toFixed(1);
+          const glowY = (20 + secProgress * 60).toFixed(1);
+          const rimY = (1.6 - secProgress * 3.2).toFixed(2);
+          expMap.style.setProperty('--exp-globe-radius', `50% 50% 50% 50% / ${ryTop}% ${ryTop}% ${ryBot}% ${ryBot}%`);
+          expMap.style.setProperty('--exp-globe-tilt', `${tilt}deg`);
+          expMap.style.setProperty('--exp-globe-glow-y', `${glowY}%`);
+          expMap.style.setProperty('--exp-globe-rim-y', `${rimY}px`);
+
           const exitProgress = Math.max(0, Math.min(1, (vh * 0.88 - rect.bottom) / (vh * 0.65)));
           const sinkY = Math.min(secH + 40, desiredTop + exitProgress * (svgH + 80));
           const fade = Math.max(0, 1 - exitProgress * 0.9);
