@@ -774,16 +774,17 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
 /* Hero carousel wall: seamless left & right edge fade shadows on desktop and mobile */
 .hero-art::after,
 html[data-theme="light"] .hero-art::after {
-  inset: 0 -2px;
-  background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 3%, transparent 25%, transparent 86%, var(--paper) 98%, var(--paper) 100%);
+  inset: -2px -6px;
+  background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 5%, transparent 25%, transparent 85%, var(--paper) 96%, var(--paper) 100%);
 }
 /* Mobile hero carousel wall: 20% smaller labels & geometric titles, kept to a single line */
 @media (max-width: 600px) {
+  .hero-wall { margin-left: 0; margin-right: 0; }
   .hero-art::after,
   html[data-theme="light"] .hero-art::after {
     display: block;
-    inset: 0 -2px;
-    background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 3%, transparent 17%, transparent 83%, var(--paper) 97%, var(--paper) 100%);
+    inset: -2px -8px;
+    background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 6%, transparent 20%, transparent 80%, var(--paper) 94%, var(--paper) 100%);
   }
   .hero-wall-tile .hero-wall-title {
     font-size: 8px;
