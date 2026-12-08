@@ -107,6 +107,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Keep page-shell at full opacity=1 BEFORE scrollTo & state switch so removing
       // --intro-page-reveal while data-intro="play" can NEVER cause a 1-frame black flash!
       root.style.setProperty('--intro-page-reveal', '1');
+      root.style.setProperty('--intro-page-rise', '1');
       delete root.dataset.headerHidden;
 
       // Single atomic switch to 'done' (no overflow:hidden double-reflow hitch!) + instant land at y=0
@@ -118,6 +119,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         root.dataset.intro = 'done';
       }
       root.style.removeProperty('--intro-page-reveal');
+      root.style.removeProperty('--intro-page-rise');
       root.style.removeProperty('--intro-backdrop-opacity');
       root.style.removeProperty('--intro-stage-opacity');
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
@@ -200,19 +202,22 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       },
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
-        // Drive homepage upward glide + intro curtain/backdrop fade directly via 60fps CSS vars
-        // so both layers stay 100% locked in sync with zero React re-render lag.
+        // Drive homepage soft fade-in + gentle upward glide + stardust cross-dissolve at 60fps
+        // via CSS vars so every layer stays locked in sync with zero React re-render lag.
         if (isHomepage) {
-          const reveal = smoothstep(0.72, 0.95, visualP);
-          const backdropOp = 1 - smoothstep(0.72, 0.92, visualP);
-          const stageOp = 1 - smoothstep(0.88, 0.96, visualP);
+          const revealOp = smoothstep(0.72, 0.975, visualP);
+          const riseRaw = smoothstep(0.70, 0.975, visualP);
+          const revealRise = 1 - Math.pow(1 - riseRaw, 1.85);
+          const backdropOp = 1 - smoothstep(0.70, 0.94, visualP);
+          const stageOp = 1 - smoothstep(0.80, 0.98, visualP);
           const rootStyle = document.documentElement.style;
-          rootStyle.setProperty('--intro-page-reveal', reveal.toFixed(4));
+          rootStyle.setProperty('--intro-page-reveal', revealOp.toFixed(4));
+          rootStyle.setProperty('--intro-page-rise', revealRise.toFixed(4));
           rootStyle.setProperty('--intro-backdrop-opacity', backdropOp.toFixed(4));
           rootStyle.setProperty('--intro-stage-opacity', stageOp.toFixed(4));
         }
         // Throttle React HUD state updates on mobile so reconciliation never competes with WebGL
-        if (Math.abs(visualP - lastReactP) > (currentMobile ? 0.012 : 0.004) || visualP >= 0.96) {
+        if (Math.abs(visualP - lastReactP) > (currentMobile ? 0.012 : 0.004) || visualP >= 0.98) {
           lastReactP = visualP;
           setProgress(visualP);
         }
@@ -221,9 +226,9 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
         if (isHomepage && !lockPreset && visualP >= 0.76) {
           oneWayLatched = true;
         }
-        // Only unmount AFTER stageOp has reached exact 0 (0.96) AND pageReveal has reached exact 1 (0.95)
+        // Only unmount AFTER stageOp has reached exact 0 (0.98) AND pageReveal has reached exact 1 (0.975)
         // so unmounting the overlay changes zero visible pixels on screen!
-        if (isHomepage && !lockPreset && visualP >= 0.968) {
+        if (isHomepage && !lockPreset && visualP >= 0.985) {
           dismissIntroIntoHomepage(true);
         }
       },
@@ -301,6 +306,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     if (!enabled) {
       if (root.dataset.intro === 'play') root.dataset.intro = 'done';
       root.style.removeProperty('--intro-page-reveal');
+      root.style.removeProperty('--intro-page-rise');
       root.style.removeProperty('--intro-backdrop-opacity');
       root.style.removeProperty('--intro-stage-opacity');
       return;

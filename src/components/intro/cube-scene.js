@@ -208,8 +208,15 @@ export function mountIntroScene(
       currentProgress = targetProgress;
     } else {
       const diff = targetProgress - currentProgress;
-      const maxStep = (isMobile ? 0.42 : 0.28) * dt;
-      const smoothStep = diff * Math.min(1, dt * (isMobile ? 9.5 : 6.5));
+      // Gently slow down during the final stardust-to-homepage handoff (p > 0.72)
+      // so the homepage always fades and glides in softly (~1.1s), even after a fast scroll flick.
+      const handoffBlend = diff > 0 ? smoothstep(0.70, 0.84, currentProgress) : 0;
+      const baseMax = isMobile ? 0.42 : 0.28;
+      const handoffMax = isMobile ? 0.22 : 0.18;
+      const maxStep = THREE.MathUtils.lerp(baseMax, handoffMax, handoffBlend) * dt;
+      const baseSpring = isMobile ? 9.5 : 6.5;
+      const handoffSpring = isMobile ? 4.8 : 4.2;
+      const smoothStep = diff * Math.min(1, dt * THREE.MathUtils.lerp(baseSpring, handoffSpring, handoffBlend));
       const clampedStep = clamp(smoothStep, -maxStep * 1.4, maxStep);
       currentProgress = clamp(currentProgress + clampedStep, 0, 1);
       if (Math.abs(targetProgress - currentProgress) < 0.0003) {
