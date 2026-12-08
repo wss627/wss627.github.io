@@ -390,41 +390,59 @@ export function createGlassIcons(isMobile) {
   }
 
   // Constellation node positions arranged in a graceful celestial arc across 3D space
-  // Mobile uses a true 3-layer 3D depth helix (foreground / midground / deep background) instead of a flat ring.
+  // Mobile forms a true 3D faceted diamond crystal (top apex -> 3D front/back crown -> core -> lower pavilion -> bottom culet).
   const specs = [
     // Photography constellation wing (left)
-    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.30, end: 0.41, pos: [-2.45, 1.12, 0.55], mobilePos: [-0.54, 0.86, 1.35], rot: [0.16, 0.42, -0.08], orbitR: 0.1, orbitSpd: 0.56, build: buildCamera, mobileShow: true },
-    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.33, end: 0.43, pos: [-3.1, -0.28, -0.55], mobilePos: [-1.05, 0.32, -1.85], rot: [0.22, 0.54, 0.12], orbitR: 0.09, orbitSpd: 0.48, build: buildLens, mobileShow: true },
+    { id: 'camera', label: 'Photography · Camera', discipline: 'Photography', section: '#work', start: 0.30, end: 0.41, pos: [-2.45, 1.12, 0.55], mobilePos: [-0.66, 0.72, 1.25], rot: [0.16, 0.42, -0.08], orbitR: 0.1, orbitSpd: 0.56, build: buildCamera, mobileShow: true },
+    { id: 'lens', label: 'Photography · Camera Lens', discipline: 'Photography', section: '#work', start: 0.33, end: 0.43, pos: [-3.1, -0.28, -0.55], mobilePos: [-0.96, 0.14, -1.28], rot: [0.22, 0.54, 0.12], orbitR: 0.09, orbitSpd: 0.48, build: buildLens, mobileShow: true },
     { id: 'film-roll', label: 'Photography · Film Roll', discipline: 'Photography', section: '#work', start: 0.35, end: 0.45, pos: [-1.32, 1.72, -0.65], mobilePos: [-0.4, 2.05, -0.4], rot: [0.14, 0.24, -0.18], orbitR: 0.1, orbitSpd: 0.62, build: buildFilmRoll, mobileShow: false },
-    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.37, end: 0.47, pos: [-2.05, -1.35, 0.4], mobilePos: [-0.78, -0.52, -0.35], rot: [-0.12, 0.34, 0.14], orbitR: 0.11, orbitSpd: 0.52, build: buildPolaroid, mobileShow: true },
+    { id: 'polaroid', label: 'Photography · Polaroid', discipline: 'Photography', section: '#work', start: 0.37, end: 0.47, pos: [-2.05, -1.35, 0.4], mobilePos: [-0.74, -0.60, -0.52], rot: [-0.12, 0.34, 0.14], orbitR: 0.11, orbitSpd: 0.52, build: buildPolaroid, mobileShow: true },
 
     // Video Production constellation wing (upper-right)
-    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.40, end: 0.50, pos: [2.48, 1.08, 0.5], mobilePos: [0.92, 1.04, -1.95], rot: [0.14, -0.46, 0.08], orbitR: 0.1, orbitSpd: 0.58, build: buildCamcorder, mobileShow: true },
-    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.42, end: 0.52, pos: [1.38, 1.75, -0.5], mobilePos: [0.26, 1.56, -1.55], rot: [0.12, -0.32, 0.14], orbitR: 0.09, orbitSpd: 0.5, build: buildClapperboard, mobileShow: true },
+    { id: 'camcorder', label: 'Video Production · Camcorder', discipline: 'Video Production', section: '#creator', start: 0.40, end: 0.50, pos: [2.48, 1.08, 0.5], mobilePos: [0.82, 0.78, -1.32], rot: [0.14, -0.46, 0.08], orbitR: 0.1, orbitSpd: 0.58, build: buildCamcorder, mobileShow: true },
+    { id: 'clapperboard', label: 'Video Production · Clapperboard', discipline: 'Video Production', section: '#creator', start: 0.42, end: 0.52, pos: [1.38, 1.75, -0.5], mobilePos: [0.02, 1.54, -0.25], rot: [0.12, -0.32, 0.14], orbitR: 0.09, orbitSpd: 0.5, build: buildClapperboard, mobileShow: true },
 
     // Graphic Design constellation bridge (center)
-    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.45, end: 0.55, pos: [-0.62, 0.62, 0.85], mobilePos: [0.06, 0.34, 0.15], rot: [0.12, 0.26, -0.26], orbitR: 0.08, orbitSpd: 0.64, build: buildPenTool, mobileShow: true },
-    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.47, end: 0.57, pos: [-0.42, -1.58, 0.3], mobilePos: [-0.14, -1.04, 1.15], rot: [0.24, 0.26, -0.06], orbitR: 0.09, orbitSpd: 0.46, build: buildLaptop, mobileShow: true },
+    { id: 'pen-tool', label: 'Graphic Design · Pen Tool', discipline: 'Graphic Design', section: '#work', start: 0.45, end: 0.55, pos: [-0.62, 0.62, 0.85], mobilePos: [0.0, 0.18, 0.18], rot: [0.12, 0.26, -0.26], orbitR: 0.08, orbitSpd: 0.64, build: buildPenTool, mobileShow: true },
+    { id: 'laptop', label: 'Graphic Design · Laptop', discipline: 'Graphic Design', section: '#work', start: 0.47, end: 0.57, pos: [-0.42, -1.58, 0.3], mobilePos: [-0.02, -1.34, 0.58], rot: [0.24, 0.26, -0.06], orbitR: 0.09, orbitSpd: 0.46, build: buildLaptop, mobileShow: true },
     { id: 'mouse', label: 'Graphic Design · Mouse', discipline: 'Graphic Design', section: '#work', start: 0.49, end: 0.58, pos: [-3.05, 0.92, -0.9], mobilePos: [-1.0, 0.7, -0.4], rot: [0.3, 0.36, 0.16], orbitR: 0.1, orbitSpd: 0.58, build: buildMouse, mobileShow: false },
 
     // Travel constellation wing (lower-right)
-    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.51, end: 0.60, pos: [0.95, 0.32, 0.92], mobilePos: [0.64, 0.06, 1.45], rot: [0.22, -0.38, 0.16], orbitR: 0.12, orbitSpd: 0.66, build: buildAirplane, mobileShow: true },
+    { id: 'airplane', label: 'Travel · Airplane', discipline: 'Travel', section: '#about', start: 0.51, end: 0.60, pos: [0.95, 0.32, 0.92], mobilePos: [0.70, 0.16, 1.32], rot: [0.22, -0.38, 0.16], orbitR: 0.12, orbitSpd: 0.66, build: buildAirplane, mobileShow: true },
     { id: 'passport', label: 'Travel · Passport', discipline: 'Travel', section: '#about', start: 0.52, end: 0.61, pos: [3.12, -0.14, -0.5], mobilePos: [1.0, -0.18, -0.3], rot: [0.12, -0.44, 0.1], orbitR: 0.09, orbitSpd: 0.48, build: buildPassport, mobileShow: false },
-    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.54, end: 0.62, pos: [2.15, -1.32, 0.45], mobilePos: [0.74, -0.78, -0.25], rot: [0.16, -0.32, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
+    { id: 'globe', label: 'Travel · Globe', discipline: 'Travel', section: '#about', start: 0.54, end: 0.62, pos: [2.15, -1.32, 0.45], mobilePos: [0.74, -0.62, 0.42], rot: [0.16, -0.32, 0.16], orbitR: 0.1, orbitSpd: 0.54, build: buildGlobe, mobileShow: true },
   ];
 
   // Desktop: rich interconnected celestial star-map;
-  // Mobile: open 3D depth-weaving constellation ribbon (deep back -> midground -> foreground, no flat spiderweb)
+  // Mobile: 3D faceted diamond crystal lattice (crown facets + 3D girdle + pavilion + inner core facets)
   const CONSTELLATION_PAIRS = isMobile
     ? [
-        ['camcorder', 'clapperboard'],
+        // Top crown facets from apex
         ['clapperboard', 'camera'],
-        ['camera', 'pen-tool'],
-        ['pen-tool', 'airplane'],
+        ['clapperboard', 'airplane'],
+        ['clapperboard', 'camcorder'],
+        ['clapperboard', 'lens'],
+        // 3D front/back diamond girdle
+        ['camera', 'airplane'],
+        ['airplane', 'camcorder'],
+        ['camcorder', 'lens'],
+        ['lens', 'camera'],
+        // Pavilion side facets
+        ['camera', 'polaroid'],
+        ['lens', 'polaroid'],
         ['airplane', 'globe'],
+        ['camcorder', 'globe'],
+        ['polaroid', 'globe'],
+        // Converging bottom culet facets
+        ['polaroid', 'laptop'],
         ['globe', 'laptop'],
-        ['laptop', 'polaroid'],
-        ['polaroid', 'lens'],
+        ['camera', 'laptop'],
+        ['airplane', 'laptop'],
+        // Inner crystal core refraction links
+        ['clapperboard', 'pen-tool'],
+        ['camera', 'pen-tool'],
+        ['airplane', 'pen-tool'],
+        ['laptop', 'pen-tool'],
       ]
     : [
         ['mouse', 'camera'],
@@ -544,11 +562,16 @@ export function createGlassIcons(isMobile) {
           // Secondary softer trailing current in opposite direction for living cosmic flow
           float head2 = fract(-uTime * 0.24 + vSeed * 1.7 + 0.5);
           float d2 = min(abs(vLineT - head2), 1.0 - abs(vLineT - head2));
-          float pulse2 = exp(-pow(d2 * 5.8, 2.0)) * 0.45;
+          float pulse2 = exp(-pow(d2 * 5.8, 2.0)) * 0.5;
 
-          float energy = clamp(pulse1 + pulse2, 0.0, 1.0);
-          vec3 col = mix(uBaseColor, uPulseColor, energy * 0.92);
-          float alpha = (0.22 + energy * 0.78) * vAlpha * uGlobalOpacity;
+          // Crystalline diamond-facet starlight glints shimmering along each edge
+          float glint = pow(0.5 + 0.5 * sin(vLineT * 52.0 - uTime * 4.6 + vSeed * 37.0), 18.0);
+          float twinkle = 0.6 + 0.4 * sin(uTime * 2.8 + vSeed * 19.0);
+          float sparkle = glint * twinkle * 0.85;
+
+          float energy = clamp(pulse1 + pulse2 + sparkle, 0.0, 1.0);
+          vec3 col = mix(uBaseColor, uPulseColor, clamp(energy * 0.96, 0.0, 1.0));
+          float alpha = (0.28 + energy * 0.82) * vAlpha * uGlobalOpacity;
           gl_FragColor = vec4(col, alpha);
         }
       `,
