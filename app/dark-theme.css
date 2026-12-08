@@ -801,22 +801,18 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   position: absolute;
   left: 0;
   width: 100%;
-  height: clamp(38px, 6.2vw, 90px);
+  height: calc(clamp(38px, 6.2vw, 90px) * var(--arch-scale, 0));
   display: block;
   fill: var(--panel);
   pointer-events: none;
-  will-change: transform;
   transition: fill .24s ease;
 }
 .section-arch-top {
-  bottom: calc(100% - 1px);
-  transform-origin: center bottom;
-  transform: scaleY(var(--arch-scale, 0.75));
+  bottom: calc(100% - 2px);
+  height: calc(clamp(38px, 6.2vw, 90px) * var(--arch-scale, 0.75));
 }
 .section-arch-bottom {
-  top: calc(100% - 1px);
-  transform-origin: center top;
-  transform: scaleY(var(--arch-scale, 0));
+  top: calc(100% - 2px);
 }
 @media (prefers-reduced-motion: reduce) {
   .section-arch { display: none; }
