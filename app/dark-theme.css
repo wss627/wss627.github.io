@@ -423,6 +423,14 @@ body {
 /* Footer: compact disclaimer is mobile-only */
 .copyright-notice-short { display: none; }
 
+/* Subpage footer legal text: 2 lines (copyright line 1, disclaimer line 2) */
+.youtube-footer .footer-legal-line {
+  display: block;
+}
+.youtube-footer .footer-legal-short {
+  display: none;
+}
+
 /* Mobile footer: aligned CV + link row, one-line copyright, condensed disclaimer */
 @media (max-width: 600px) {
   .contact .contact-bottom {
@@ -468,6 +476,22 @@ body {
   }
   .contact .copyright-notice-full { display: none; }
   .contact .copyright-notice-short { display: inline; }
+
+  .youtube-footer {
+    gap: 14px;
+  }
+  .youtube-footer .youtube-footer-legal {
+    width: 100%;
+    font-size: clamp(7.5px, 2.15vw, 9.5px);
+    line-height: 1.6;
+    letter-spacing: .02em;
+  }
+  .youtube-footer .footer-legal-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .youtube-footer .footer-legal-full { display: none; }
+  .youtube-footer .footer-legal-short { display: inline; }
 }
 
 /* Desktop About: more breathing room between "Ideas across disciplines." and the portrait/text */
