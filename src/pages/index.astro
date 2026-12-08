@@ -128,7 +128,10 @@ const base = import.meta.env.BASE_URL;
         </div>
       </section>
 
-      <section class="section experience" id="experience">
+      <section class="section experience has-arch" id="experience">
+        <svg class="section-arch section-arch-top" data-arch="top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,96 Q720,0 1440,96 Z" />
+        </svg>
         <div class="section-top">
           <p class="eyebrow">Professional experience</p>
           <div class="section-heading"><span class="section-number">03</span><h2>Different places.<br /><em>One practice.</em></h2></div>
@@ -142,6 +145,9 @@ const base = import.meta.env.BASE_URL;
             </article>
           ))}
         </div>
+        <svg class="section-arch section-arch-bottom" data-arch="bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 Z" />
+        </svg>
       </section>
 
       <section class="section education" id="education">
@@ -158,6 +164,9 @@ const base = import.meta.env.BASE_URL;
             </article>
           ))}
         </div>
+        <svg class="section-arch section-arch-bottom" data-arch="bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 Z" />
+        </svg>
       </section>
 
       <section class="section skills" id="skills">
@@ -172,7 +181,10 @@ const base = import.meta.env.BASE_URL;
         </div>
       </section>
 
-      <section class="content-band" id="creator">
+      <section class="content-band has-arch" id="creator">
+        <svg class="section-arch section-arch-top" data-arch="top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,96 Q720,0 1440,96 Z" />
+        </svg>
         <div class="content-mark" aria-hidden="true">↗︎</div>
         <div>
           <p class="eyebrow">Creator work</p>
@@ -186,6 +198,9 @@ const base = import.meta.env.BASE_URL;
           </div>
         </div>
         <div class="content-stat"><span>YouTube audience</span><strong class="is-tabular-num" data-count-target="9" data-count-suffix="K+">9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong class="is-tabular-num" data-count-target="7" data-count-suffix="M+">7M+</strong><span>Views on one Instagram Reel</span></div>
+        <svg class="section-arch section-arch-bottom" data-arch="bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 Z" />
+        </svg>
       </section>
     </main>
 
@@ -340,6 +355,37 @@ const base = import.meta.env.BASE_URL;
         event.preventDefault();
         window.location.href = `mailto:${parts.join('@')}`;
       });
+    }
+
+    // 4b. Scroll-driven curved section arches (top dome rises & flattens on entry; bottom curves on exit)
+    const archSections = Array.from(document.querySelectorAll<HTMLElement>('.has-arch'));
+    if (archSections.length > 0 && !reducedMotion) {
+      let archRaf = 0;
+      const updateArches = () => {
+        archRaf = 0;
+        const vh = window.innerHeight || 1;
+        archSections.forEach((sec) => {
+          const rect = sec.getBoundingClientRect();
+          const topArch = sec.querySelector<SVGElement>('[data-arch="top"]');
+          const bottomArch = sec.querySelector<SVGElement>('[data-arch="bottom"]');
+          if (topArch) {
+            const t = Math.max(0, Math.min(1, (rect.top - vh * 0.1) / (vh * 0.85)));
+            const scale = t * t * (3 - 2 * t);
+            topArch.style.setProperty('--arch-scale', scale.toFixed(4));
+          }
+          if (bottomArch) {
+            const t = Math.max(0, Math.min(1, (vh - rect.bottom) / (vh * 0.72)));
+            const scale = t * t * (3 - 2 * t);
+            bottomArch.style.setProperty('--arch-scale', scale.toFixed(4));
+          }
+        });
+      };
+      const scheduleArches = () => {
+        if (!archRaf) archRaf = requestAnimationFrame(updateArches);
+      };
+      updateArches();
+      window.addEventListener('scroll', scheduleArches, { passive: true });
+      window.addEventListener('resize', scheduleArches, { passive: true });
     }
 
     // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:
