@@ -746,5 +746,63 @@ const base = import.meta.env.BASE_URL;
       );
       rows.forEach((el) => rowObserver.observe(el));
     }
+
+    // 6. Silky single-motion smooth scroll for in-page #anchor links (e.g. "Explore selected work")
+    //    so mobile Safari/Chrome never double-jump when toolbars resize mid-scroll.
+    if (!reducedMotion) {
+      let anchorRaf = 0;
+      const cancelAnchorScroll = () => {
+        if (anchorRaf) {
+          cancelAnimationFrame(anchorRaf);
+          anchorRaf = 0;
+          document.documentElement.style.removeProperty('scroll-behavior');
+        }
+      };
+      window.addEventListener('touchstart', cancelAnchorScroll, { passive: true });
+      window.addEventListener('wheel', cancelAnchorScroll, { passive: true });
+
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+        if (!link) return;
+        const hash = link.getAttribute('href');
+        if (!hash || hash === '#' || link.id === 'contact-email-link') return;
+        const target = document.querySelector<HTMLElement>(hash);
+        if (!target) return;
+
+        event.preventDefault();
+        cancelAnchorScroll();
+
+        const rootStyle = getComputedStyle(document.documentElement);
+        const targetStyle = getComputedStyle(target);
+        const padTop = parseFloat(rootStyle.scrollPaddingTop) || 0;
+        const marginTop = parseFloat(targetStyle.scrollMarginTop) || 0;
+        const startY = window.scrollY;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.max(0, Math.min(maxScroll, startY + target.getBoundingClientRect().top - padTop - marginTop));
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 2) return;
+
+        const duration = Math.min(820, Math.max(460, Math.abs(delta) * 0.42));
+        const startTime = performance.now();
+        document.documentElement.style.scrollBehavior = 'auto';
+
+        const step = (now: number) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Smooth cubic ease-in-out glide
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) {
+            anchorRaf = requestAnimationFrame(step);
+          } else {
+            anchorRaf = 0;
+            document.documentElement.style.removeProperty('scroll-behavior');
+            if (window.history?.replaceState) {
+              window.history.replaceState(null, '', hash);
+            }
+          }
+        };
+        anchorRaf = requestAnimationFrame(step);
+      });
+    }
   </script>
 </Base>
