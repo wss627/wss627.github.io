@@ -453,7 +453,7 @@ export function createBloomingGlassSculpture(isMobile) {
 
       void main() {
         float mask = smoothstep(0.18, 0.72, texture2D(uMap, vUv).r);
-        float alpha = mask * 0.88 * uOpacity;
+        float alpha = mask * 0.10 * uOpacity;
         if (alpha <= 0.004) discard;
         gl_FragColor = vec4(vec3(0.95, 0.97, 1.0), alpha);
       }
@@ -463,7 +463,7 @@ export function createBloomingGlassSculpture(isMobile) {
   });
 
   const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
-  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg?v=3`;
+  const silhouetteUrl = `${baseUrl.replace(/\/?$/, '/')}intro/lucy-silhouette-mask.jpg?v=4`;
   const texLoader = new THREE.TextureLoader();
   let rightSilhouetteTex = null;
   texLoader.load(silhouetteUrl, (tex) => {
