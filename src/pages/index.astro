@@ -432,12 +432,19 @@ const base = import.meta.env.BASE_URL;
 
       const expMapSvg = expMap.querySelector<SVGElement>('.exp-world-map-svg');
       let mapRaf = 0;
+      let lastExpScrollY = window.scrollY;
+      let expVisitedDeep = false;
       const updateExpMapScroll = () => {
         mapRaf = 0;
+        const curScrollY = window.scrollY;
+        const scrollingUp = curScrollY < lastExpScrollY - 0.5;
+        lastExpScrollY = curScrollY;
+
         const rect = expSec.getBoundingClientRect();
         const vh = window.innerHeight || 1;
         const isMobileLayout = window.matchMedia('(max-width: 850px)').matches;
         const svgH = expMapSvg?.getBoundingClientRect().height || (isMobileLayout ? 200 : 440);
+        if (rect.top < -vh * 0.12) expVisitedDeep = true;
 
         if (!canHover || isMobileLayout) {
           // On touch / narrow screens without hover, highlight whichever job row is closest to viewport center
@@ -481,8 +488,18 @@ const base = import.meta.env.BASE_URL;
           expMap.style.setProperty('--exp-globe-rim-y', `${rimY}px`);
 
           const exitProgress = Math.max(0, Math.min(1, (vh * 0.88 - rect.bottom) / (vh * 0.65)));
-          const sinkY = Math.min(secH + 40, desiredTop + exitProgress * (svgH + 80));
-          const fade = Math.max(0, 1 - exitProgress * 0.9);
+          // When scrolling back UP out of #experience (after having browsed inside it), drift upward & fade out smoothly
+          const topExitProgress =
+            expVisitedDeep && (scrollingUp || rect.top > 0)
+              ? Math.max(0, Math.min(1, (rect.top - vh * 0.02) / (vh * 0.42)))
+              : 0;
+          if (rect.top > vh * 0.55) expVisitedDeep = false;
+
+          const sinkY = Math.min(
+            secH + 40,
+            desiredTop + exitProgress * (svgH + 80) - topExitProgress * (svgH * 0.85 + 90)
+          );
+          const fade = Math.max(0, Math.min(1 - exitProgress * 0.9, 1 - topExitProgress));
           expMap.style.setProperty('--exp-map-sink', `${sinkY.toFixed(1)}px`);
           expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
         } else {
