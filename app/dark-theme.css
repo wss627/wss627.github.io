@@ -423,6 +423,11 @@ body {
 /* Footer: compact disclaimer is mobile-only */
 .copyright-notice-short { display: none; }
 
+/* Pre-paint scroll restoration when returning to homepage (prevents hero flash before landing on Works) */
+html[data-scroll-restoring="1"] .page-shell {
+  visibility: hidden;
+}
+
 /* Subpage footer legal text: 2 lines (copyright line 1, disclaimer line 2) */
 .youtube-footer .footer-legal-line {
   display: block;

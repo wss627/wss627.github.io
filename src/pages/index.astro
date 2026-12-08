@@ -244,6 +244,65 @@ const base = import.meta.env.BASE_URL;
     </footer>
   </div>
 
+  <script is:inline>
+    // Pre-paint scroll restoration: when returning to the homepage via Back or a #hash link,
+    // land directly on the visitor's previous scroll position / target section with zero hero flash.
+    (() => {
+      const root = document.documentElement;
+      if (root.dataset.scrollRestoring !== '1') return;
+      try {
+        const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        const isBackForward = Boolean(nav && nav.type === 'back_forward');
+        let savedY = 0;
+        try {
+          const raw = sessionStorage.getItem('lucy-home-scroll-y');
+          if (raw) {
+            savedY = parseFloat(raw) || 0;
+            if (isBackForward) sessionStorage.removeItem('lucy-home-scroll-y');
+          }
+        } catch {}
+
+        const scrollToHash = () => {
+          const hash = location.hash;
+          if (!hash || hash === '#home') return false;
+          const target = document.getElementById(hash.slice(1));
+          if (!target) return false;
+          const padTop = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+          const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+          const y = Math.max(0, window.scrollY + target.getBoundingClientRect().top - padTop - marginTop);
+          window.scrollTo(0, y);
+          root.scrollTop = y;
+          return true;
+        };
+
+        if ('scrollRestoration' in history && isBackForward && savedY > 0) {
+          history.scrollRestoration = 'manual';
+        }
+
+        if (isBackForward && savedY > 0) {
+          window.scrollTo(0, savedY);
+          root.scrollTop = savedY;
+        } else {
+          scrollToHash();
+        }
+
+        requestAnimationFrame(() => {
+          if (isBackForward && savedY > 0 && Math.abs(window.scrollY - savedY) > 24) {
+            window.scrollTo(0, savedY);
+          } else if (!isBackForward && location.hash && location.hash !== '#home') {
+            scrollToHash();
+          }
+          root.style.removeProperty('scroll-behavior');
+          if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'auto';
+          }
+        });
+      } finally {
+        delete root.dataset.scrollRestoring;
+      }
+    })();
+  </script>
+
   <script>
     // 1. About portrait "+" role disclosure with staggered animation
     const roleDisclosure = document.querySelector<HTMLElement>('[data-role-disclosure]');
@@ -804,5 +863,21 @@ const base = import.meta.env.BASE_URL;
         anchorRaf = requestAnimationFrame(step);
       });
     }
+
+    // 7. Remember homepage scroll position when navigating to subpages so Back returns directly there
+    const saveHomeScroll = () => {
+      if (document.documentElement.dataset.intro === 'play') return;
+      try {
+        sessionStorage.setItem('lucy-home-scroll-y', String(Math.round(window.scrollY)));
+      } catch {}
+    };
+    window.addEventListener('pagehide', saveHomeScroll);
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || link.target === '_blank') return;
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      saveHomeScroll();
+    });
   </script>
 </Base>
