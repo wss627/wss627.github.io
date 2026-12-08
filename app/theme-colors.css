@@ -510,14 +510,14 @@ html[data-theme="light"] .ecom-pdp-link:focus-visible { background: var(--accent
     justify-content: space-between;
     background-color: var(--paper);
     transform: translate3d(0, 0, 0);
-    transition: background-color .24s ease, color .24s ease, border-color .24s ease;
+    transition: opacity .22s ease, background-color .24s ease, color .24s ease, border-color .24s ease;
   }
-  /* Keep mobile fixed header permanently docked at top:0 without scroll-hide transform animations
-     so Chrome/iOS compositors never desync or flash LUCY PORTFOLIO mid-screen during fast scrolling. */
+  /* On mobile, hide the fixed header smoothly via opacity while scrolling and reveal when stopped,
+     keeping transform pinned at 0 so Chrome/iOS compositors never desync LUCY PORTFOLIO mid-screen. */
   html[data-header-hidden="true"] .topbar:not(:hover):not(:focus-within):not(.is-menu-open) {
     transform: translate3d(0, 0, 0);
-    opacity: 1;
-    pointer-events: auto;
+    opacity: 0;
+    pointer-events: none;
   }
   .cms-header {
     padding-top: calc(10px + env(safe-area-inset-top, 0px));
