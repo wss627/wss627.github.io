@@ -2,14 +2,14 @@ name: Deploy to GitHub Pages
 
 # Builds the Astro site and publishes dist/ to GitHub Pages.
 # - push to main: publish the new commit.
-# - schedule: rebuild once a day so the YouTube view counts stay current. The counts are
+# - schedule: rebuild every 6 hours so YouTube subscribers & view counts stay current. The counts are
 #   fetched inside the runner and never committed back, so this workflow needs no write
 #   access to the repository.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions: {}

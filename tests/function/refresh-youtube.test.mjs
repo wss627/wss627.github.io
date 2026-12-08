@@ -93,7 +93,7 @@ test('refresh-youtube: all counts fetched are written with a new date', async (t
 
   assert.equal(r.status, 0, r.output);
   assert.equal(summaryOf(r), `refresh-youtube: ${countIds.length} ok, 0 failed (kept previous), 0 new thumbnails, file changed`);
-  assert.deepEqual(requests.sort(), countIds.map((id) => `/watch?v=${id}`).sort());
+  assert.deepEqual(requests.sort(), ['/@wss627', ...countIds.map((id) => `/watch?v=${id}`)].sort());
   const written = readJson(dir, DATA);
   for (const id of countIds) {
     assert.equal(written.counts[id].views, fresh[id]);

@@ -428,6 +428,54 @@ html[data-scroll-restoring="1"] .page-shell {
   visibility: hidden;
 }
 
+/* Creator stats rolling-digit odometer ("跑燈") */
+.content-stat strong.is-odometer {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+html .content-stat strong .odometer-digit,
+html[data-theme] .content-stat strong .odometer-digit {
+  display: inline-block;
+  position: relative;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+  vertical-align: baseline;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+html .content-stat strong .odometer-reel,
+html[data-theme] .content-stat strong .odometer-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+html .content-stat strong .odometer-cell,
+html[data-theme] .content-stat strong .odometer-cell {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+html .content-stat strong .odometer-static,
+html[data-theme] .content-stat strong .odometer-static {
+  display: inline-block;
+  line-height: 1em;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 /* Subpage footer legal text: 2 lines (copyright line 1, disclaimer line 2) */
 .youtube-footer .footer-legal-line {
   display: block;
