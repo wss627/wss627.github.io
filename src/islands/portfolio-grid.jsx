@@ -182,19 +182,22 @@ function CtaStardustVeil() {
       veilGlobalAlpha = 1;
       fullyRevealed = false;
 
-      const count = w < 460 ? 280 : 520;
-      particles = Array.from({ length: count }, () => ({
-        x: rand(0, w),
-        y: rand(0, h),
-        vx: 0,
-        vy: 0,
-        size: rand(0.7, 2.0),
-        phase: rand(0, Math.PI * 2),
-        speed: rand(1.4, 3.6),
-        bright: Math.random() > 0.62,
-        scattered: false,
-        life: 1,
-      }));
+      const count = w < 460 ? 480 : 920;
+      particles = Array.from({ length: count }, () => {
+        const isGlint = Math.random() > 0.88;
+        return {
+          x: rand(0, w),
+          y: rand(0, h),
+          vx: 0,
+          vy: 0,
+          size: isGlint ? rand(1.0, 1.4) : rand(0.35, 0.9),
+          phase: rand(0, Math.PI * 2),
+          speed: rand(1.6, 4.2),
+          bright: isGlint || Math.random() > 0.7,
+          scattered: false,
+          life: 1,
+        };
+      });
       embers = [];
     };
 
@@ -264,7 +267,7 @@ function CtaStardustVeil() {
             y: y + Math.sin(a) * rand(4, r * 0.45),
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
-            size: rand(0.9, 1.9),
+            size: rand(0.45, 1.05),
             life: 1,
           });
         }
@@ -916,35 +919,35 @@ export default function PortfolioGrid({ projects, collabViewCounts = {}, youtube
           return (
             <article
               className={`editorial-project editorial-cta-card desktop-span-${desktopSpan} mobile-span-${mobileSpan}`}
-              aria-label="Start a project with Lucy"
+              aria-label="More creative works coming soon"
             >
-              <a className="editorial-cta-media" href="#contact" aria-label="Have a project in mind? Let’s work together.">
+              <a className="editorial-cta-media" href="#contact" aria-label="More stories on the way — Continuing to build and share new creative work.">
                 <span className="editorial-project-index" aria-hidden="true">+</span>
                 <div className="editorial-cta-stage">
                   <span className="editorial-cta-kicker">
                     <span className="contact-pulse-dot" aria-hidden="true" />
-                    Open for commissions &amp; collaborations
+                    Work in progress · Archive growing
                   </span>
                   <strong className="editorial-cta-headline">
-                    Have a project in mind?
+                    More stories
                     <br />
-                    <em>Let’s work together.</em>
+                    <em>on the way.</em>
                   </strong>
-                  <p className="editorial-cta-sub">Graphic design, brand identity, social content &amp; digital campaigns.</p>
+                  <p className="editorial-cta-sub">Continuing to build, experiment &amp; share new design and creative work.</p>
                 </div>
                 <span className="editorial-view">
-                  Get in touch <span aria-hidden="true">→</span>
+                  Stay in touch <span aria-hidden="true">→</span>
                 </span>
                 <CtaStardustVeil />
               </a>
               <div className="editorial-project-info">
                 <div className="editorial-project-meta">
-                  <h3>Start a Project</h3>
-                  <p>Dublin · Remote Worldwide</p>
+                  <h3>Ongoing Archive</h3>
+                  <p>More Creative Works Coming Soon</p>
                 </div>
                 <div className="editorial-project-aside">
                   <div className="project-category-tags">
-                    <span>Contact</span>
+                    <span>Archive</span>
                   </div>
                 </div>
               </div>
