@@ -427,20 +427,19 @@ const base = import.meta.env.BASE_URL;
       });
 
       if (!reducedMotion) {
+        const expMapSvg = expMap.querySelector<SVGElement>('.exp-world-map-svg');
         let mapRaf = 0;
         const updateExpMapScroll = () => {
           mapRaf = 0;
           const rect = expSec.getBoundingClientRect();
           const vh = window.innerHeight || 1;
-          const mapH = expMap.offsetHeight || 400;
-          const baseTop = expSec.offsetHeight * 0.16;
-          const maxTravel = Math.max(0, expSec.offsetHeight - baseTop - mapH - 36);
-          // Glide downward alongside the viewport as the visitor scrolls through #experience
-          const scrolledInto = Math.max(0, -rect.top + vh * 0.12);
-          const travel = Math.min(maxTravel, scrolledInto * 0.85);
-          expMap.style.setProperty('--exp-map-y', `${travel.toFixed(1)}px`);
-          // Gently fade out as the bottom of #experience exits upward past mid-viewport
-          const fade = Math.max(0, Math.min(1, (rect.bottom - vh * 0.22) / (vh * 0.42)));
+          const svgH = expMapSvg?.getBoundingClientRect().height || 440;
+          // Stay anchored in the bottom-left while browsing #experience;
+          // as #experience scrolls up toward #education, slide the map downward out of sight beneath the bottom edge.
+          const exitProgress = Math.max(0, Math.min(1, (vh * 0.94 - rect.bottom) / (vh * 0.72)));
+          const sink = exitProgress * (svgH + 40);
+          const fade = Math.max(0, 1 - exitProgress * 0.85);
+          expMap.style.setProperty('--exp-map-sink', `${sink.toFixed(1)}px`);
           expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
         };
         const scheduleExpMap = () => {
