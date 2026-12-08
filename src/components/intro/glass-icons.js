@@ -554,24 +554,20 @@ export function createGlassIcons(isMobile) {
 
         void main() {
           if (vAlpha <= 0.005) discard;
-          // Primary flowing electric starlight pulse gliding along each constellation line
-          float head1 = fract(uTime * 0.42 + vSeed);
+          // Continuous, velvety soft starlight ribbon with broad gentle shimmer (never broken/dashed)
+          float head1 = fract(uTime * 0.28 + vSeed);
           float d1 = min(abs(vLineT - head1), 1.0 - abs(vLineT - head1));
-          float pulse1 = exp(-pow(d1 * 7.2, 2.0));
+          float pulse1 = exp(-pow(d1 * 3.1, 2.0)) * 0.52;
 
-          // Secondary softer trailing current in opposite direction for living cosmic flow
-          float head2 = fract(-uTime * 0.24 + vSeed * 1.7 + 0.5);
+          // Secondary gentle counter-wave for dreamy continuous luminescence
+          float head2 = fract(-uTime * 0.18 + vSeed * 1.7 + 0.5);
           float d2 = min(abs(vLineT - head2), 1.0 - abs(vLineT - head2));
-          float pulse2 = exp(-pow(d2 * 5.8, 2.0)) * 0.5;
+          float pulse2 = exp(-pow(d2 * 2.6, 2.0)) * 0.28;
 
-          // Crystalline diamond-facet starlight glints shimmering along each edge
-          float glint = pow(0.5 + 0.5 * sin(vLineT * 52.0 - uTime * 4.6 + vSeed * 37.0), 18.0);
-          float twinkle = 0.6 + 0.4 * sin(uTime * 2.8 + vSeed * 19.0);
-          float sparkle = glint * twinkle * 0.85;
-
-          float energy = clamp(pulse1 + pulse2 + sparkle, 0.0, 1.0);
-          vec3 col = mix(uBaseColor, uPulseColor, clamp(energy * 0.96, 0.0, 1.0));
-          float alpha = (0.28 + energy * 0.82) * vAlpha * uGlobalOpacity;
+          float breathe = 0.88 + 0.12 * sin(uTime * 1.6 + vSeed * 11.0);
+          float energy = clamp(pulse1 + pulse2, 0.0, 1.0);
+          vec3 col = mix(uBaseColor, uPulseColor, energy * 0.78);
+          float alpha = (0.38 + energy * 0.44) * breathe * vAlpha * uGlobalOpacity;
           gl_FragColor = vec4(col, alpha);
         }
       `,
@@ -665,21 +661,16 @@ export function createGlassIcons(isMobile) {
         void main() {
           if (vAlpha <= 0.005) discard;
           // Smooth outward fade to zero toward the viewport perimeter
-          float taper = pow(clamp(1.0 - vLineT, 0.0, 1.0), mix(1.65, 1.2, uSparkle));
+          float taper = pow(clamp(1.0 - vLineT, 0.0, 1.0), 1.5);
 
-          // Delicate electric starlight pulse gliding outward from each icon
-          float head = fract(uTime * 0.34 + vSeed);
+          // Soft, continuous starlight wave gliding gently outward without dot-chopping
+          float head = fract(uTime * 0.26 + vSeed);
           float d = min(abs(vLineT - head), 1.0 - abs(vLineT - head));
-          float pulse = exp(-pow(d * 7.8, 2.0));
+          float pulse = exp(-pow(d * 3.4, 2.0)) * 0.55;
+          float breathe = 0.86 + 0.14 * sin(uTime * 1.8 + vSeed * 15.0);
 
-          // Tiny starlight glints streaming outward along the thread, gently twinkling per ray
-          float glint = pow(0.5 + 0.5 * sin(vLineT * 95.0 - uTime * 5.2 + vSeed * 41.0), 22.0);
-          float twinkle = 0.65 + 0.35 * sin(uTime * 2.3 + vSeed * 17.0);
-          float sparkle = glint * twinkle * uSparkle;
-
-          vec3 col = mix(uBaseColor, uPulseColor, clamp(pulse * 0.88 + sparkle, 0.0, 1.0));
-          float base = mix(0.18, 0.3, uSparkle);
-          float alpha = (base + pulse * 0.72 + sparkle * 0.85) * taper * vAlpha * uGlobalOpacity;
+          vec3 col = mix(uBaseColor, uPulseColor, pulse * 0.78);
+          float alpha = (0.30 + pulse * 0.48) * breathe * taper * vAlpha * uGlobalOpacity;
           if (alpha <= 0.004) discard;
           gl_FragColor = vec4(col, alpha);
         }
