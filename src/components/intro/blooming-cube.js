@@ -433,30 +433,79 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
-  // Right face (+X): Clean flat translucent white portrait with tapered smile arc & whisper-faint circular rim
+  // Right face (+X): Identical shader & material finish as the front "LUCY WANG / PORTFOLIO" typography
   const rightSilhouetteMat = new THREE.ShaderMaterial({
     uniforms: {
       uMap: { value: null },
       uOpacity: { value: 1.0 },
+      uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
       void main() {
         vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
       }
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap;
       uniform float uOpacity;
+      uniform vec2 uTexel;
       varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
 
       void main() {
-        // Direct luminance preserves the whisper-faint circular rim and tapered smile-arc gradients
-        float lum = texture2D(uMap, vUv).r;
-        float alpha = lum * 0.46 * uOpacity;
-        if (alpha <= 0.004) discard;
-        gl_FragColor = vec4(vec3(0.95, 0.97, 1.0), alpha);
+        float hC = texture2D(uMap, vUv).r;
+
+        // Exact same fine multi-tap height gradient as the front LUCY WANG / PORTFOLIO label
+        vec2 step1 = uTexel * 1.4;
+        vec2 step2 = uTexel * 3.0;
+        float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).r * 0.65 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).r * 0.35;
+        float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).r * 0.65 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).r * 0.35;
+        float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).r * 0.65 + texture2D(uMap, vUv - vec2(0.0, step2.y)).r * 0.35;
+        float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).r * 0.65 + texture2D(uMap, vUv + vec2(0.0, step2.y)).r * 0.35;
+
+        float gx = hL - hR;
+        float gy = hD - hU;
+        vec2 lightDir2D = normalize(vec2(-0.65, 0.76));
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.3, -1.0, 1.0);
+
+        float raisedMask = smoothstep(0.08, 0.72, hC);
+        float outsideMask = 1.0 - raisedMask;
+
+        float highlight = max(bevel, 0.0) * smoothstep(0.05, 0.55, hC);
+
+        vec2 shadowOff1 = lightDir2D * (uTexel * 4.5);
+        vec2 shadowOff2 = lightDir2D * (uTexel * 9.0);
+        float castShadow = (
+          texture2D(uMap, vUv + shadowOff1).r * 0.65 +
+          texture2D(uMap, vUv + shadowOff2).r * 0.35
+        ) * outsideMask;
+        float bevelShadow = max(-bevel, 0.0) * (0.3 + 0.7 * outsideMask);
+        float shadow = clamp(castShadow * 0.65 + bevelShadow * 0.45, 0.0, 1.0);
+
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+        float sheen = 0.88 + 0.32 * pow(1.0 - ndotv, 1.4);
+
+        vec3 baseCol = vec3(0.86, 0.92, 0.99);
+        vec3 hiCol = vec3(1.0, 1.0, 1.0);
+        vec3 shCol = vec3(0.02, 0.05, 0.11);
+
+        float bodyAlpha = raisedMask * 0.48;
+        float hiAlpha = highlight * 0.76 * sheen;
+        float shAlpha = shadow * 0.62;
+
+        float totalAlpha = clamp(bodyAlpha + hiAlpha + shAlpha, 0.0, 0.96) * uOpacity;
+        if (totalAlpha <= 0.004) discard;
+
+        vec3 col = (baseCol * bodyAlpha + hiCol * hiAlpha + shCol * shAlpha) / max(bodyAlpha + hiAlpha + shAlpha, 0.001);
+        gl_FragColor = vec4(col, totalAlpha);
       }
     `,
     transparent: true,
