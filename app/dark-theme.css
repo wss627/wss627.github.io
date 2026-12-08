@@ -899,24 +899,24 @@ html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-col
   opacity: var(--exp-map-fade, 1);
 }
 .exp-world-map-land path {
-  fill: color-mix(in srgb, var(--ink) 2.2%, transparent);
+  fill: color-mix(in srgb, var(--ink) 1.2%, transparent);
   stroke: var(--ink);
-  stroke-opacity: .12;
+  stroke-opacity: .085;
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
   transition: stroke-opacity .4s ease, fill .4s ease;
 }
 .exp-world-map[data-active-loc] .exp-world-map-land path {
-  fill: color-mix(in srgb, var(--ink) 3%, transparent);
-  stroke-opacity: .17;
+  fill: color-mix(in srgb, var(--ink) 1.5%, transparent);
+  stroke-opacity: .105;
 }
 html[data-theme="light"] .exp-world-map-land path {
-  fill: color-mix(in srgb, var(--ink) 1.8%, transparent);
-  stroke-opacity: .11;
+  fill: color-mix(in srgb, var(--ink) 1%, transparent);
+  stroke-opacity: .08;
 }
 html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
-  fill: color-mix(in srgb, var(--ink) 2.6%, transparent);
-  stroke-opacity: .16;
+  fill: color-mix(in srgb, var(--ink) 1.3%, transparent);
+  stroke-opacity: .095;
 }
 @media (max-width: 850px) {
   .exp-world-map-svg {
