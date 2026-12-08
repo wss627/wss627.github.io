@@ -524,6 +524,7 @@ html[data-intro="play"] .intro-demo-root.is-homepage-overlay .intro-scroll-track
   margin-bottom: 0;
 }
 html[data-intro="play"] .page-shell #home .hero-copy,
+html[data-intro="play"] .page-shell #home .hero-art,
 html[data-intro="play"] .page-shell #home .hero-bottom {
   animation: none;
   transform: translate3d(0, calc((1 - var(--intro-page-reveal, 0)) * 28px), 0);
@@ -541,8 +542,10 @@ html[data-intro="done"] .page-shell {
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 html[data-intro="settling"] .page-shell #home .hero-copy,
+html[data-intro="settling"] .page-shell #home .hero-art,
 html[data-intro="settling"] .page-shell #home .hero-bottom,
 html[data-intro="done"] .page-shell #home .hero-copy,
+html[data-intro="done"] .page-shell #home .hero-art,
 html[data-intro="done"] .page-shell #home .hero-bottom {
   /* the intro already provided the entrance; don't replay the load-time rise-in keyframes */
   animation: none;

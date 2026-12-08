@@ -103,7 +103,10 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       holdHeroRef.current = false;
 
       const root = document.documentElement;
-      root.style.removeProperty('--intro-page-reveal');
+      // Keep page-shell at full opacity=1 BEFORE scrollTo & state switch so removing
+      // --intro-page-reveal while data-intro="play" can NEVER cause a 1-frame black flash!
+      root.style.setProperty('--intro-page-reveal', '1');
+      delete root.dataset.headerHidden;
 
       // Scroll to targetY (y = 0 landing hero) BEFORE locking overflow:hidden, because browsers
       // can ignore scrollTo() once html/body has overflow:hidden applied.
@@ -114,6 +117,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       if (root.dataset.intro === 'play') {
         root.dataset.intro = shouldSettle ? 'settling' : 'done';
       }
+      root.style.removeProperty('--intro-page-reveal');
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
       // a subpage's Back button restores the visitor's previous scroll position.
       if ('scrollRestoration' in window.history) {
@@ -186,7 +190,7 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       // Solution B: HUD, curtain fade, and completion lock follow actual rendered visual progress!
       onVisualProgress: (visualP) => {
         setProgress(visualP);
-        if (isHomepage && !lockPreset && visualP >= 0.962 && latestScrollP >= 0.955) {
+        if (isHomepage && !lockPreset && visualP >= 0.945 && latestScrollP >= 0.94) {
           dismissIntroIntoHomepage(true);
         }
       },
