@@ -433,29 +433,91 @@ export function createBloomingGlassSculpture(isMobile) {
   labelMesh.renderOrder = 5;
   root.add(labelMesh);
 
-  // Right face (+X): Clean flat inverted-white portrait silhouette (no bas-relief bevel or shadow)
+  // Right face (+X): Glossy, dewy liquid-glass raised relief ("水光突起感") with crisp wet specular highlights,
+  // soft translucent dome volume, secondary ice-blue caustic bounce, and recessed glass cast shadow.
   const rightSilhouetteMat = new THREE.ShaderMaterial({
     uniforms: {
       uMap: { value: null },
       uOpacity: { value: 1.0 },
+      uTime: { value: 0.0 },
+      uTexel: { value: new THREE.Vector2(1 / 1024, 1 / 1024) },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
       void main() {
         vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewDirW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
       }
     `,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap;
       uniform float uOpacity;
+      uniform float uTime;
+      uniform vec2 uTexel;
       varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewDirW;
 
       void main() {
-        float mask = smoothstep(0.18, 0.72, texture2D(uMap, vUv).r);
-        float alpha = mask * 0.10 * uOpacity;
-        if (alpha <= 0.004) discard;
-        gl_FragColor = vec4(vec3(0.95, 0.97, 1.0), alpha);
+        float hC = texture2D(uMap, vUv).r;
+
+        // Multi-tap height gradient for pronounced, plump liquid-glass raised bevels
+        vec2 step1 = uTexel * 2.2;
+        vec2 step2 = uTexel * 5.2;
+        float hL = texture2D(uMap, vUv - vec2(step1.x, 0.0)).r * 0.6 + texture2D(uMap, vUv - vec2(step2.x, 0.0)).r * 0.4;
+        float hR = texture2D(uMap, vUv + vec2(step1.x, 0.0)).r * 0.6 + texture2D(uMap, vUv + vec2(step2.x, 0.0)).r * 0.4;
+        float hD = texture2D(uMap, vUv - vec2(0.0, step1.y)).r * 0.6 + texture2D(uMap, vUv - vec2(0.0, step2.y)).r * 0.4;
+        float hU = texture2D(uMap, vUv + vec2(0.0, step1.y)).r * 0.6 + texture2D(uMap, vUv + vec2(0.0, step2.y)).r * 0.4;
+
+        float gx = hL - hR;
+        float gy = hD - hU;
+        vec2 lightDir2D = normalize(vec2(-0.68, 0.74));
+        float bevel = clamp((gx * lightDir2D.x + gy * lightDir2D.y) * 2.8, -1.0, 1.0);
+
+        float raisedMask = smoothstep(0.10, 0.72, hC);
+        float outsideMask = 1.0 - raisedMask;
+
+        // Strong wet specular highlight along upper-left raised rim + subtle liquid sheen sweep
+        float wetRim = pow(max(bevel, 0.0), 1.15) * smoothstep(0.06, 0.58, hC);
+        float glintSweep = 0.85 + 0.25 * sin(vUv.x * 5.5 - vUv.y * 4.5 + uTime * 1.4);
+        // Subtle lower-right liquid caustic bounce inside the raised edge (hallmark of glossy water droplets)
+        float causticBounce = pow(max(-bevel, 0.0), 1.5) * raisedMask * 0.55;
+
+        // Pronounced recessed cast shadow on the smoked-quartz glass behind the raised water relief
+        vec2 shadowOff1 = lightDir2D * (uTexel * 7.0);
+        vec2 shadowOff2 = lightDir2D * (uTexel * 14.5);
+        float castShadow = (
+          texture2D(uMap, vUv + shadowOff1).r * 0.65 +
+          texture2D(uMap, vUv + shadowOff2).r * 0.35
+        ) * outsideMask;
+        float bevelShadow = max(-bevel, 0.0) * outsideMask;
+        float shadow = clamp(castShadow * 0.72 + bevelShadow * 0.45, 0.0, 1.0);
+
+        // Grazing Fresnel water-sheen boost
+        float ndotv = clamp(dot(normalize(vNormalW), normalize(vViewDirW)), 0.0, 1.0);
+        float fresnel = 0.9 + 0.55 * pow(1.0 - ndotv, 1.3);
+
+        vec3 bodyCol = vec3(0.84, 0.93, 1.0);
+        vec3 hiCol = vec3(1.0, 1.0, 1.0);
+        vec3 causticCol = vec3(0.74, 0.89, 1.0);
+        vec3 shCol = vec3(0.02, 0.04, 0.09);
+
+        float bodyAlpha = raisedMask * 0.24 * glintSweep;
+        float hiAlpha = clamp(wetRim * 0.96 * fresnel * glintSweep, 0.0, 0.98);
+        float causticAlpha = causticBounce * 0.52 * fresnel;
+        float shAlpha = shadow * 0.64;
+
+        float weightSum = bodyAlpha + hiAlpha + causticAlpha + shAlpha;
+        float totalAlpha = clamp(weightSum, 0.0, 0.96) * uOpacity;
+        if (totalAlpha <= 0.004) discard;
+
+        vec3 col = (bodyCol * bodyAlpha + hiCol * hiAlpha + causticCol * causticAlpha + shCol * shAlpha) / max(weightSum, 0.001);
+        gl_FragColor = vec4(col, totalAlpha);
       }
     `,
     transparent: true,
@@ -501,6 +563,7 @@ export function createBloomingGlassSculpture(isMobile) {
     const faceArtFade = clamp(1 - smoothstep(0.10, 0.19, progress), 0, 1);
     labelMat.uniforms.uOpacity.value = faceArtFade;
     rightSilhouetteMat.uniforms.uOpacity.value = faceArtFade;
+    rightSilhouetteMat.uniforms.uTime.value = activeTime;
 
     // Pronounced weightless zero-gravity vertical floating bob
     const floatY = (Math.sin(activeTime * 1.25) * 0.22 + Math.sin(activeTime * 0.62) * 0.05) * (1 - cubeDissolve);
