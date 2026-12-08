@@ -926,13 +926,13 @@ html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land pat
     background: none;
     box-shadow: none;
     transform: translate3d(-50%, var(--exp-map-sink, 0px), 0) perspective(560px) rotateX(var(--exp-globe-tilt, 14deg));
-    mask-image: radial-gradient(ellipse 84% 76% at 50% 50%, #000 36%, transparent 96%);
-    -webkit-mask-image: radial-gradient(ellipse 84% 76% at 50% 50%, #000 36%, transparent 96%);
+    mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 55%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 55%, transparent 100%);
   }
   .exp-world-map-land path,
   .exp-world-map[data-active-loc] .exp-world-map-land path {
     fill: none;
-    stroke-opacity: .062;
+    stroke-opacity: .115;
   }
   html[data-theme="light"] .exp-world-map-svg {
     background: none;
@@ -941,7 +941,7 @@ html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land pat
   html[data-theme="light"] .exp-world-map-land path,
   html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
     fill: none;
-    stroke-opacity: .058;
+    stroke-opacity: .105;
   }
 }
 .exp-world-map-routes path {
