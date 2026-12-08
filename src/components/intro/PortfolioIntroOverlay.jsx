@@ -103,11 +103,17 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       holdHeroRef.current = false;
 
       const root = document.documentElement;
+      root.style.removeProperty('--intro-page-reveal');
+
+      // Scroll to targetY (y = 0 landing hero) BEFORE locking overflow:hidden, because browsers
+      // can ignore scrollTo() once html/body has overflow:hidden applied.
+      window.scrollTo({ top: targetY, behavior: 'instant' });
+      root.scrollTop = targetY;
+      document.body.scrollTop = targetY;
+
       if (root.dataset.intro === 'play') {
         root.dataset.intro = shouldSettle ? 'settling' : 'done';
       }
-      root.style.removeProperty('--intro-page-reveal');
-      window.scrollTo({ top: targetY, behavior: 'instant' });
       // Intro is over: hand scroll memory back to the browser so returning to the homepage via
       // a subpage's Back button restores the visitor's previous scroll position.
       if ('scrollRestoration' in window.history) {
@@ -115,12 +121,27 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
       }
 
       if (shouldSettle) {
+        const absorbWheel = (event) => {
+          event.preventDefault();
+        };
+        window.addEventListener('wheel', absorbWheel, { passive: false });
+        const rafId = window.requestAnimationFrame(() => {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          root.scrollTop = 0;
+        });
         const timer = window.setTimeout(() => {
+          window.removeEventListener('wheel', absorbWheel);
           if (root.dataset.intro === 'settling') {
             root.dataset.intro = 'done';
           }
-        }, 420);
-        return () => window.clearTimeout(timer);
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          root.scrollTop = 0;
+        }, 780);
+        return () => {
+          window.cancelAnimationFrame(rafId);
+          window.clearTimeout(timer);
+          window.removeEventListener('wheel', absorbWheel);
+        };
       }
     }
     return undefined;
