@@ -919,40 +919,29 @@ html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land pat
     left: 50%;
     top: 0;
     bottom: auto;
-    width: 98%;
-    padding: 18px 0;
-    box-sizing: content-box;
-    border-radius: var(--exp-globe-radius, 50% 50% 50% 50% / 56% 56% 10% 10%);
-    overflow: hidden;
-    background: radial-gradient(
-      ellipse 84% 72% at 50% var(--exp-globe-glow-y, 24%),
-      color-mix(in srgb, var(--accent-bright) 4.5%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 1.6%, transparent) 55%,
-      transparent 100%
-    );
+    width: 102%;
+    padding: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
     box-shadow: none;
     transform: translate3d(-50%, var(--exp-map-sink, 0px), 0) perspective(560px) rotateX(var(--exp-globe-tilt, 14deg));
-    mask-image: radial-gradient(ellipse 92% 84% at 50% 50%, #000 50%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 50%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 84% 76% at 50% 50%, #000 36%, transparent 96%);
+    -webkit-mask-image: radial-gradient(ellipse 84% 76% at 50% 50%, #000 36%, transparent 96%);
   }
   .exp-world-map-land path,
   .exp-world-map[data-active-loc] .exp-world-map-land path {
-    fill: color-mix(in srgb, var(--ink) 1%, transparent);
-    stroke-opacity: .065;
+    fill: none;
+    stroke-opacity: .062;
   }
   html[data-theme="light"] .exp-world-map-svg {
-    background: radial-gradient(
-      ellipse 84% 72% at 50% var(--exp-globe-glow-y, 24%),
-      color-mix(in srgb, var(--accent) 3.5%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 1.2%, transparent) 55%,
-      transparent 100%
-    );
+    background: none;
     box-shadow: none;
   }
   html[data-theme="light"] .exp-world-map-land path,
   html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
-    fill: color-mix(in srgb, var(--ink) 0.8%, transparent);
-    stroke-opacity: .06;
+    fill: none;
+    stroke-opacity: .058;
   }
 }
 .exp-world-map-routes path {
