@@ -58,14 +58,27 @@ const UNHYDRATED = `document.querySelectorAll('astro-island[ssr][client="load"]'
 const describeErrors = (errors) =>
   errors.map((error) => `${error.type}: ${error.text}${error.url ? ` (${error.url}:${error.line})` : ''}`).join('\n');
 
-// Opens `pagePath` (desktop, light theme, motion allowed unless `options` says otherwise),
-// waits until every client:load island has hydrated, runs `fn`, and then checks that the
-// page threw no errors.
+const INTRO_SEEN_KEY = 'lucy-intro-seen';
+const THEME_KEY = 'lucy-studio-theme';
+
+// Scripts for openPage's initScript, which runs before the page's own scripts. The bootstrap
+// in src/layouts/Base.astro skips the homepage intro when the tab has seen it, and uses the
+// saved theme (dark when none is saved, whatever prefers-color-scheme says). One browser
+// serves the whole file, so localStorage carries over from one case to the next.
+const INTRO_SEEN = `sessionStorage.setItem(${JSON.stringify(INTRO_SEEN_KEY)}, '1');`;
+// A returning visitor in the same tab with the light theme saved.
+const RETURNING_LIGHT_VISITOR = `${INTRO_SEEN}
+localStorage.setItem(${JSON.stringify(THEME_KEY)}, 'light');`;
+
+// Opens `pagePath` (desktop, a returning visitor with the light theme saved, motion allowed
+// unless `options` says otherwise), waits until every client:load island has hydrated, runs
+// `fn`, and then checks that the page threw no errors.
 async function withPage(pagePath, options, fn) {
   const page = await openPage(client, `${server.url}${pagePath}`, {
     ...DESKTOP,
     reducedMotion: false,
     colorScheme: 'light',
+    initScript: RETURNING_LIGHT_VISITOR,
     ...options,
   });
   try {
@@ -226,7 +239,6 @@ test('portfolio grid: category filter and project modal (1440x900)', async (t) =
 
 // --- Theme switcher (src/islands/theme-switcher.jsx) and header About link ---
 
-const THEME_KEY = 'lucy-studio-theme';
 const themeButton = (mode) =>
   `document.querySelector('.theme-switcher[role="group"] button[aria-label="Use ${mode} mode"]')`;
 // Both CvDownloadLink islands on the home page (src/islands/cv-download-link.jsx).
