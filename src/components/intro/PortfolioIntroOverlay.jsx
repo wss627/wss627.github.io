@@ -51,6 +51,12 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
   const holdHeroRef = useRef(false);
   const completedRef = useRef(false);
 
+  // Tell the Base.astro bootstrap that the island is running. Without this mark, its
+  // fallback timer (6 s after load) assumes the island never loaded and skips the intro.
+  useEffect(() => {
+    if (isHomepage) document.documentElement.dataset.introStarted = '1';
+  }, [isHomepage]);
+
   // Play the intro once per browser tab session: reloading the same tab lands straight on the
   // homepage; a new tab/window (fresh sessionStorage) plays it again. The decision is made
   // pre-paint by the Base.astro bootstrap (html[data-intro]) so reloads never flash the intro.
@@ -185,7 +191,8 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
     let oneWayLatched = false;
     let lastReactP = -1;
 
-    const controller = mountIntroScene(canvas, {
+    let controller;
+    const sceneOptions = {
       isMobile: currentMobile,
       reducedMotion: currentReduced,
       onHoverIcon: (info) => setHoveredIcon(info),
@@ -228,7 +235,18 @@ export default function PortfolioIntroOverlay({ mode = 'homepage', homeHref = '/
           window.requestAnimationFrame(() => dismissIntroIntoHomepage(true));
         }
       },
-    });
+    };
+
+    // mountIntroScene throws when WebGL is unavailable (no GPU, blocked by the browser, lost
+    // context). The page under the overlay stays hidden while data-intro is "play", so end the
+    // intro the normal way and show the homepage instead.
+    try {
+      controller = mountIntroScene(canvas, sceneOptions);
+    } catch (error) {
+      console.warn('Intro scene could not start; showing the homepage without it.', error);
+      dismissIntroIntoHomepage(false);
+      return undefined;
+    }
 
     const scrubState = { p: latestScrollP };
     if (lockPreset) {
