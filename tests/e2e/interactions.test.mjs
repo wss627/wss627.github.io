@@ -69,6 +69,9 @@ const INTRO_SEEN = `sessionStorage.setItem(${JSON.stringify(INTRO_SEEN_KEY)}, '1
 // A returning visitor in the same tab with the light theme saved.
 const RETURNING_LIGHT_VISITOR = `${INTRO_SEEN}
 localStorage.setItem(${JSON.stringify(THEME_KEY)}, 'light');`;
+// A returning visitor in the same tab who never chose a theme.
+const RETURNING_VISITOR_NO_THEME = `${INTRO_SEEN}
+localStorage.removeItem(${JSON.stringify(THEME_KEY)});`;
 
 // Opens `pagePath` (desktop, a returning visitor with the light theme saved, motion allowed
 // unless `options` says otherwise), waits until every client:load island has hydrated, runs
@@ -283,6 +286,20 @@ test('theme switcher and header navigation (1440x900)', async (t) => {
         // Tabs share localStorage; leave no saved theme for the cases after this one.
         await page.evaluate(`localStorage.removeItem(${JSON.stringify(THEME_KEY)})`).catch(() => {});
       }
+    });
+  });
+
+  // The bootstrap in src/layouts/Base.astro no longer follows prefers-color-scheme: with no
+  // saved theme the site opens dark.
+  await t.test('no saved theme: /youtube/ opens dark although the system prefers light', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/youtube/', { colorScheme: 'light', initScript: RETURNING_VISITOR_NO_THEME }, async (page) => {
+      assert.equal(
+        await page.evaluate(`matchMedia('(prefers-color-scheme: light)').matches`),
+        true,
+        'prefers-color-scheme is not light'
+      );
+      assert.equal(await page.evaluate(`localStorage.getItem(${JSON.stringify(THEME_KEY)})`), null, 'a theme is saved');
+      assert.equal(await page.evaluate('document.documentElement.dataset.theme'), 'dark', 'page did not open in dark');
     });
   });
 
