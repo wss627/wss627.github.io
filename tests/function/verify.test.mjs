@@ -110,6 +110,14 @@ test('verify: a built page missing from the sitemap is reported', async (t) => {
   assertProblems(await verify(dir), ['sitemap: built page not listed: about/index.html']);
 });
 
+test('verify: a noindex page missing from the sitemap is fine, a plain one is still reported', async (t) => {
+  const dir = tree(t, {
+    'dist/demo/index.html': page('Demo', '<a href="/">Home</a>', '<meta name="robots" content="noindex" />'),
+    'dist/sitemap.xml': sitemap(['/']),
+  });
+  assertProblems(await verify(dir), ['sitemap: built page not listed: about/index.html']);
+});
+
 test('verify: a sitemap URL with no built page is reported', async (t) => {
   const dir = tree(t, { 'dist/sitemap.xml': sitemap(['/', '/about/', '/gone/']) });
   assertProblems(await verify(dir), ['sitemap: no built page for https://example.com/gone/']);
