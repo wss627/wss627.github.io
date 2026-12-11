@@ -549,7 +549,10 @@ html[data-intro="done"] .page-shell #home .hero-bottom {
   transition: none;
 }
 
-/* Same-tab reloads skip the intro: hide the overlay pre-hydration so it never flashes */
+/* Same-tab reloads skip the intro: hide the overlay pre-hydration so it never flashes.
+   With JavaScript off the bootstrap never sets data-intro, so the server-rendered overlay
+   would cover the page with a fixed full-screen layer; hide it then as well. */
+html:not([data-intro]) .intro-demo-root.is-homepage-overlay,
 html[data-intro="skip"] .intro-demo-root.is-homepage-overlay {
   display: none !important;
 }
