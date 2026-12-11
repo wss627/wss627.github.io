@@ -65,7 +65,28 @@ const lanes = wallColumns.map((column, columnIndex) => ({
               <div class="hero-wall-sequence" aria-hidden={sequence.ariaHidden}>
                 {sequence.tiles.map((tile) => (
                   <a class={tile.className} style={tile.style} href={tile.href} tabindex="-1" aria-label={tile.ariaLabel}>
-                    {tile.project.cover_url ? (
+                    {tile.project.slug === 'ietaiwan-podcast' && tile.project.cover_url ? (
+                      <span class="ie-logo-stage">
+                        <img
+                          style={tile.imgStyle}
+                          src={tile.project.cover_url}
+                          alt=""
+                          width={tile.dims.width}
+                          height={tile.dims.height}
+                          loading={tile.loading}
+                          fetchpriority={tile.fetchpriority}
+                        />
+                        <span class="ie-eq-mask is-left" aria-hidden="true"></span>
+                        <span class="ie-eq-mask is-right" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-1" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-2" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-3" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-4" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-5" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-6" aria-hidden="true"></span>
+                        <span class="ie-eq-bar ie-eq-bar-7" aria-hidden="true"></span>
+                      </span>
+                    ) : tile.project.cover_url ? (
                       <Fragment>
                         <img
                           class={tile.project.cover_url_light ? 'is-theme-dark-only' : undefined}
@@ -106,7 +127,7 @@ const lanes = wallColumns.map((column, columnIndex) => ({
 <div class={`hero-role-strip ${motionPaused ? 'is-motion-paused' : ''}`} role="region" aria-label="Professional expertise">
   <span class="hero-role-label">Areas of expertise</span>
   <div class="hero-role-track">
-    <span>Graphic Designer <i aria-hidden="true">✳</i> Content Creator <i aria-hidden="true">✳</i> Social Media Executive <i aria-hidden="true">✳</i> Digital Marketing <i aria-hidden="true">✳</i></span>
-    <span aria-hidden="true">Graphic Designer <i>✳</i> Content Creator <i>✳</i> Social Media Executive <i>✳</i> Digital Marketing <i>✳</i></span>
+    <span>Graphic Designer <i aria-hidden="true">✳︎</i> Content Creator <i aria-hidden="true">✳︎</i> Social Media Executive <i aria-hidden="true">✳︎</i> Digital Marketing <i aria-hidden="true">✳︎</i></span>
+    <span aria-hidden="true">Graphic Designer <i>✳︎</i> Content Creator <i>✳︎</i> Social Media Executive <i>✳︎</i> Digital Marketing <i>✳︎</i></span>
   </div>
 </div>

@@ -4,18 +4,22 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
-LUCY PORTFOLIO®
-[a] /
-Selected workVideo & YouTubeAbout
+LUCY PORTFOLIO®Creative & Digital Portfolio
+[a] /#home
+WorkAboutExperienceEducationContact →
 [a] /#work
-[a] /youtube/
 [a] /#about
+[a] /#experience
+[a] /#education
+[a] /#contact
 DARKLIGHT
 Selected work / Brand collaborations
 Made together.
 Creative collaborations can bring visual identity, campaign design, social content and video together in one project.
 FEATURED COLLABORATIONS / INSTAGRAM REELS
 Reels in motion.
+←
+[a] /#work
 [a] https://www.youtube.com/watch?v=LQRo86vdEdU&t=6s
 01↗
 [img] /projects/brand-collaborations/toko-vs-speak-cover.jpg alt="AI English Speaking App Review — Toko vs. Speak cover"
@@ -91,6 +95,6 @@ WATCH VIDEO ↗
 NEXT COLLABORATIONOPEN FOR PARTNERSHIPS
 Your Brand Could Be Next
 LET’S COLLABORATE →
-← Back to all selected work
+← Back to previous page
 [a] /#work
-© 2026 LUCY PORTFOLIO® — Shao Shiuan Wang. All rights reserved. Brand logos & trademarks belong to their respective owners and are shown for portfolio purposes only.
+© 2026 LUCY PORTFOLIO® — Shao Shiuan Wang. All rights reserved.Brand logos & trademarks belong to their respective owners and are shown for portfolio purposes only.Brand logos & trademarks belong to their respective owners.

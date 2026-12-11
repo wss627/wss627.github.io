@@ -25,6 +25,11 @@ function withWallCovers(project, index) {
           cover_url: '/projects/digital-marketing/capital-futures-cover.jpg',
           cover_url_light: '/projects/digital-marketing/capital-futures-cover-light.jpg',
         }
+      : project.slug === 'gojess-website-visuals'
+      ? {
+          cover_url: '/projects/graphic-design/gojess/00-website-preview.jpg',
+          cover_position: 'center top',
+        }
       : {}),
     n: String(index + 1).padStart(2, '0'),
   };
@@ -39,8 +44,13 @@ export function heroWall() {
   ];
 
   const graphicPinnedOrder = ['donut-postcard', 'cafe-humble', 'mushroom-farm', 'shiny-handmade'];
+  const wallExcludedSlugs = new Set(['retail-product-and-campaign-design', 'investor-website-redesign']);
   const graphicDesignLane = allProjects
-    .filter((project) => project.categories?.includes('graphic-design') || project.slug === 'shiny-handmade')
+    .filter(
+      (project) =>
+        !wallExcludedSlugs.has(project.slug) &&
+        (project.categories?.includes('graphic-design') || graphicPinnedOrder.includes(project.slug))
+    )
     .sort((a, b) => {
       const rankA = graphicPinnedOrder.includes(a.slug) ? graphicPinnedOrder.indexOf(a.slug) : graphicPinnedOrder.length;
       const rankB = graphicPinnedOrder.includes(b.slug) ? graphicPinnedOrder.indexOf(b.slug) : graphicPinnedOrder.length;
@@ -68,8 +78,26 @@ export function heroWall() {
       cover_url: '/projects/youtube/youtube-channel-wall.jpg',
       graphic: 'YOUTUBE / WALL',
     },
-    { slug: 'wall-default-2-1', title: 'Branding & Visual Identity', client: 'BRANDING', graphic: 'BRAND / IDENTITY', n: '01' },
-    { slug: 'wall-default-2-2', title: 'Brand Collaborations', client: 'COLLABORATIONS', graphic: 'BRAND / COLLAB', n: '02' },
+    {
+      slug: 'wall-default-2-1',
+      title: 'Hand-Drawn Illustration',
+      client: 'ILLUSTRATION',
+      cover_url: '/projects/illustrations/christmas-cards.jpg',
+      cover_url_light: '/projects/illustrations/christmas-cards-light.jpg',
+      cover_position: 'center center',
+      graphic: 'ILLUSTRATION',
+      n: '01',
+    },
+    {
+      slug: 'wall-default-2-2',
+      title: 'Oránkid — Character Illustration',
+      client: 'ILLUSTRATION',
+      cover_url: '/projects/illustrations/orankid-bunny.jpg',
+      cover_url_light: '/projects/illustrations/orankid-bunny-light.jpg',
+      cover_position: 'center center',
+      graphic: 'ILLUSTRATION',
+      n: '02',
+    },
     { slug: 'wall-default-2-3', title: 'Campaign Direction', client: 'STRATEGY', graphic: 'VISUAL / STORY', n: '03' },
     { slug: 'wall-default-2-4', title: 'Packaging & Print', client: 'PRINT MEDIA', graphic: 'FORM / CRAFT', n: '04' },
     { slug: 'wall-default-2-5', title: 'Art Direction', client: 'CREATIVE', graphic: 'COLOR / SHAPE', n: '05' },
@@ -108,12 +136,12 @@ export function heroWall() {
   ];
 
   const laneThreeGraphics = [
-    { slug: 'wall-default-3-2', title: 'Social Media Content', client: 'SOCIAL', graphic: 'REEL / CONTENT', n: '02' },
+    { slug: 'wall-default-3-2', title: 'Creativity in Motion', client: 'CREATIVITY', graphic: 'CREATIVITY / MOTION', n: '02' },
     { slug: 'wall-default-3-3', title: 'Digital Marketing', client: 'DIGITAL', graphic: 'GROWTH / MEDIA', n: '03' },
     { slug: 'wall-default-3-4', title: 'Content Strategy', client: 'NARRATIVE', graphic: 'IDEA / VOICE', n: '04' },
-    { slug: 'wall-default-3-1', title: 'Video & YouTube', client: 'VIDEO', graphic: 'MOTION / FRAME', n: '01' },
-    { slug: 'wall-default-3-5', title: 'Short-Form Stories', client: 'CREATOR', graphic: 'CUT / PACE', n: '05' },
-    { slug: 'wall-default-3-6', title: 'Selected Archive', client: 'LUCY PORTFOLIO', graphic: 'WORK / ARCHIVE', n: '06' },
+    { slug: 'wall-default-3-1', title: 'Creative Direction', client: 'DESIGN', graphic: 'DESIGN / CRAFT', n: '01' },
+    { slug: 'wall-default-3-5', title: 'Visual Storytelling', client: 'CREATOR', graphic: 'VISUAL / STORY', n: '05' },
+    { slug: 'wall-default-3-6', title: 'Brand Partnerships', client: 'LUCY PORTFOLIO', graphic: 'BRAND / IMPACT', n: '06' },
   ];
 
   const defaultLaneThree = [];

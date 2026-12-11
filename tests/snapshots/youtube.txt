@@ -4,19 +4,24 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
-LUCY PORTFOLIO®
-[a] /
-Selected workAbout
+LUCY PORTFOLIO®Creative & Digital Portfolio
+[a] /#home
+WorkAboutExperienceEducationContact →
 [a] /#work
 [a] /#about
+[a] /#experience
+[a] /#education
+[a] /#contact
 DARKLIGHT
 Creator work / Video & YouTube
 Stories that travel.
 Videos from Lucy Heading to The World and other creative projects. My YouTube channel is produced end-to-end.
-Visit my YouTube channel ↗09 VIDEOS / 00 PROJECTS
+Visit my YouTube channel ↗
 [a] https://www.youtube.com/@wss627
 LATEST UPLOADS / UPDATED <date>
 Latest Videos
+←
+[a] /#work
 PLAY VIDEO ↗
 [a] https://www.youtube.com/watch?v=AAh4wzVX2bg
 [img] /_astro/AAh4wzVX2bg.jpg alt="在愛爾蘭工作幾年後，我決定回去讀研究所了！｜愛爾蘭碩士申請經驗分享【萱頭】 video thumbnail"
@@ -82,8 +87,15 @@ PLAY VIDEO ↗
 冰島 12 天自駕行｜花了多少錢？
 Watch on YouTube ↗
 [a] https://youtu.be/24mzBIzw8aE?si=IDRMpQVypygHci7u
+PLAY VIDEO ↗
+[a] https://youtu.be/ip0djf0yriE
+[img] /projects/youtube/kilmainham-gaol-last-day-cover.jpg alt="我從監獄離職了！最後一天在 Kilmainham Gaol 的上班日！ video thumbnail"
+04 / FEATURED
+我從監獄離職了！最後一天在 Kilmainham Gaol 的上班日！
+Watch on YouTube ↗
+[a] https://youtu.be/ip0djf0yriE
 PROJECTS / VIDEO & YOUTUBE
 Newly published video projects tagged “Video & YouTube” will be added here automatically.
-← Back to all selected work
+← Back to previous page
 [a] /#work
-© 2026 LUCY PORTFOLIO® — Shao Shiuan Wang. All rights reserved. Original video and visual content may not be reproduced without permission.
+© 2026 LUCY PORTFOLIO® — Shao Shiuan Wang. All rights reserved.Original video and visual content may not be reproduced without permission.Original content — no reproduction without permission.

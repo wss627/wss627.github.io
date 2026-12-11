@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { viewCountFor, youtubeUpdatedIso } from '../../src/lib/youtube-data.js';
+import { viewCountFor, youtubeSubscribers, youtubeUpdatedIso } from '../../src/lib/youtube-data.js';
 import { youtubeLastUpdatedIso } from '../../app/data.js';
 import { runModule } from '../helpers/child.mjs';
 
@@ -89,4 +89,10 @@ test('youtubeUpdatedIso: returns the file date when it is YYYY-MM-DD, else the d
   const expected = /^\d{4}-\d{2}-\d{2}$/.test(refreshed.updated ?? '') ? refreshed.updated : youtubeLastUpdatedIso;
   assert.equal(youtubeUpdatedIso(), expected);
   assert.match(youtubeUpdatedIso(), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test('youtubeSubscribers: returns positive count and formatted display string', () => {
+  const subs = youtubeSubscribers();
+  assert.ok(Number.isSafeInteger(subs.count) && subs.count > 0);
+  assert.match(subs.display, /^\d+(?:\.\d+)?[KMB]?\+?$/);
 });

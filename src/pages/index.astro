@@ -10,14 +10,16 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import HeroWallStage from '../components/HeroWallStage.astro';
 import AboutWorldMap from '../components/AboutWorldMap.astro';
+import ExperienceWorldMap from '../components/ExperienceWorldMap.astro';
 import CvDownloadLink from '../islands/cv-download-link.jsx';
 import PortfolioGrid from '../islands/portfolio-grid.jsx';
+import PortfolioIntroOverlay from '../components/intro/PortfolioIntroOverlay.jsx';
 import { heroWall, workProjects, collabViewCounts } from '../lib/home.js';
 import { pageHref } from '../lib/routes.js';
 import { thumbsFor } from '../lib/youtube-thumbs.js';
+import { youtubeSubscribers } from '../lib/youtube-data.js';
 import {
   education,
-  email,
   experience,
   facebookUrl,
   instagramUrl,
@@ -30,11 +32,22 @@ import {
 
 const { wallColumns, totalProjects } = heroWall();
 const youtubeThumbs = thumbsFor(youtubeFeaturedVideos.map((video) => video.id));
+const ytSubscribers = youtubeSubscribers();
+
+const experienceMapKey = (location: string) => {
+  const loc = location.toLowerCase();
+  if (loc.includes('usa')) return 'usa';
+  if (loc.includes('ireland')) return 'ireland';
+  if (loc.includes('canada')) return 'canada';
+  if (loc.includes('taiwan')) return 'taiwan';
+  return 'global';
+};
 
 const base = import.meta.env.BASE_URL;
 ---
 
 <Base>
+  <PortfolioIntroOverlay client:load mode="homepage" />
   <div class="page-shell min-h-screen">
     <Header />
     <main id="main-content">
@@ -43,7 +56,11 @@ const base = import.meta.env.BASE_URL;
           <div class="hero-copy">
             <p class="eyebrow">Creative &amp; Digital Portfolio / Based in Ireland</p>
             <h1>Hi, I’m<br /><em>Lucy.</em></h1>
-            <p class="hero-manifesto">I create.<br />I design.<br />I connect.</p>
+            <p class="hero-manifesto">
+              <span class="manifesto-line" data-text="I CREATE.">I CREATE.</span>
+              <span class="manifesto-line" data-text="I DESIGN.">I DESIGN.</span>
+              <span class="manifesto-line" data-text="I CONNECT.">I CONNECT.</span>
+            </p>
             <p class="hero-name">Shao Shiuan (Lucy) Wang</p>
             <p class="hero-intro">An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.</p>
             <div class="hero-actions">
@@ -88,17 +105,33 @@ const base = import.meta.env.BASE_URL;
                 height="1212"
                 loading="lazy"
               />
-              <details class="about-role-disclosure">
-                <summary aria-label="Show Lucy’s four professional roles"><span aria-hidden="true">+</span></summary>
-                <div class="about-role-popover"><span>Areas of expertise</span><ul><li>Graphic Designer</li><li>Content Creator</li><li>Social Media Executive</li><li>Digital Marketing</li></ul></div>
-              </details>
+              <div class="about-role-disclosure" data-role-disclosure>
+                <button
+                  type="button"
+                  class="about-role-toggle"
+                  aria-expanded="false"
+                  aria-controls="about-role-popover"
+                  aria-label="Show Lucy’s four professional roles"
+                >
+                  <span aria-hidden="true">+</span>
+                </button>
+                <div class="about-role-popover" id="about-role-popover" aria-hidden="true">
+                  <span>Areas of expertise</span>
+                  <ul>
+                    <li>Graphic Designer</li>
+                    <li>Content Creator</li>
+                    <li>Social Media Executive</li>
+                    <li>Digital Marketing</li>
+                  </ul>
+                </div>
+              </div>
             </div>
             <figcaption>Shao Shiuan (Lucy) Wang</figcaption>
           </figure>
           <div class="about-text">
-            <p class="about-origin"><span>Taiwan roots.</span><span>Ireland based.</span><span>Ideas in motion.</span></p>
+            <p class="about-origin"><span class="manifesto-line" data-text="Taiwan roots.">Taiwan roots.</span><span class="manifesto-line" data-text="Ireland based.">Ireland based.</span><span class="manifesto-line" data-text="Ideas in motion.">Ideas in motion.</span></p>
             <p class="about-coordinates">Dublin, Ireland / 53.35° N · 6.26° W</p>
-            <p class="large-copy">I’m Shao Shiuan Wang, also known as Lucy.</p>
+            <p class="large-copy">I’m Shao Shiuan Wang,<br />also known as Lucy.</p>
             <p>I’m an independent multidisciplinary creative based in Dublin, Ireland. My work connects graphic design and visual identity with content creation, video production, social media management, and digital marketing.</p>
             <p>I studied Art and Design in Taiwan, completed an exchange in Quebec, and have worked with teams and clients across Taiwan, Canada, and the United States.</p>
             <p>I’m currently studying a postgraduate diploma in Management and Marketing at TU Dublin (TUD), building on years of hands-on creative work.</p>
@@ -107,21 +140,27 @@ const base = import.meta.env.BASE_URL;
         </div>
       </section>
 
-      <section class="section experience" id="experience">
+      <section class="section experience has-arch" id="experience">
+        <svg class="section-arch section-arch-top" data-arch="top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,96 Q720,0 1440,96 Z" />
+        </svg>
+        <ExperienceWorldMap />
         <div class="section-top">
           <p class="eyebrow">Professional experience</p>
           <div class="section-heading"><span class="section-number">03</span><h2>Different places.<br /><em>One practice.</em></h2></div>
         </div>
         <div class="experience-list">
           {experience.map((item) => (
-            <article class="experience-row">
+            <article class="experience-row" data-map-loc={experienceMapKey(item.location)} tabindex="0">
               <span class="exp-date">{item.dates}</span>
               <div><h3>{item.role}</h3><p class="exp-place">{item.company}</p></div>
               <p class="exp-desc">{item.location}</p>
             </article>
           ))}
         </div>
-        <div class="additional-experience"><span>Additional Ireland experience</span><strong>Bookseller / Kilmainham Gaol, Dublin</strong><span>Dublin / Sep 2023 - Feb 2026</span></div>
+        <svg class="section-arch section-arch-bottom" data-arch="bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 Z" />
+        </svg>
       </section>
 
       <section class="section education" id="education">
@@ -152,20 +191,26 @@ const base = import.meta.env.BASE_URL;
         </div>
       </section>
 
-      <section class="content-band" id="creator">
-        <div class="content-mark" aria-hidden="true">↗</div>
+      <section class="content-band has-arch" id="creator">
+        <svg class="section-arch section-arch-top" data-arch="top" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,96 Q720,0 1440,96 Z" />
+        </svg>
+        <div class="content-mark" aria-hidden="true">↗︎</div>
         <div>
           <p class="eyebrow">Creator work</p>
           <h2>Stories<br />that <em>travel.</em></h2>
           <p>I founded and produce <span translate="no">Lucy Heading to The World</span>, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.</p>
           <div class="social-links">
-            <a href={pageHref('/youtube')}>Watch my videos <span aria-hidden="true" class="arrow">→</span></a>
-            <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube channel <span aria-hidden="true" class="arrow">↗</span></a>
+            <a class="social-link-watch" href={pageHref('/youtube')}>Watch my videos <span aria-hidden="true" class="arrow">→</span></a>
+            <a href={youtubeUrl} target="_blank" rel="noreferrer">YouTube<span class="social-link-extra"> channel</span> <span aria-hidden="true" class="arrow">↗</span></a>
             <a href={instagramUrl} target="_blank" rel="noreferrer">Instagram <span aria-hidden="true" class="arrow">↗</span></a>
             <a href={facebookUrl} target="_blank" rel="noreferrer">Facebook <span aria-hidden="true" class="arrow">↗</span></a>
           </div>
         </div>
-        <div class="content-stat"><span>YouTube audience</span><strong>9K+</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong>7M+</strong><span>Views on one Instagram Reel</span></div>
+        <div class="content-stat"><span>YouTube audience</span><strong class="is-tabular-num" data-odometer-value={ytSubscribers.display} aria-label={ytSubscribers.display}>{ytSubscribers.display}</strong><span>Subscribers</span><hr /><span>Short-form video</span><strong class="is-tabular-num" data-odometer-value="7M+" aria-label="7M+">7M+</strong><span>Views on one Instagram Reel</span></div>
+        <svg class="section-arch section-arch-bottom" data-arch="bottom" viewBox="0 0 1440 96" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,0 Q720,96 1440,0 Z" />
+        </svg>
       </section>
     </main>
 
@@ -173,9 +218,9 @@ const base = import.meta.env.BASE_URL;
       <p class="eyebrow">Based in Dublin / Open to design and content roles</p>
       <div class="contact-hero-row">
         <h2>Let’s make<br /><em>it matter.</em></h2>
-        <a class="contact-email" href={`mailto:${email}`}>
+        <a class="contact-email" id="contact-email-link" href="#contact" aria-label="Send an email to Lucy">
           <span class="contact-pulse-dot" aria-hidden="true"></span>
-          {email} <span aria-hidden="true" class="arrow">↗</span>
+          <span class="contact-email-label">Email</span> <span aria-hidden="true" class="arrow">↗</span>
         </a>
       </div>
       <div class="contact-bottom">
@@ -188,11 +233,740 @@ const base = import.meta.env.BASE_URL;
         <p>© 2026 <span translate="no">LUCY PORTFOLIO®</span> — Shao Shiuan Wang. All rights reserved.</p>
       </div>
       <p class="copyright-notice">
-        All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission.
-        <br />
-        Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+        <span class="copyright-notice-full">
+          All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission.
+          <br />
+          Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+        </span>
+        <span class="copyright-notice-short">
+          Original work © Shao Shiuan (Lucy) Wang — no reproduction without permission. Client logos &amp; trademarks belong to their respective owners.
+        </span>
       </p>
       <a class="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </div>
+
+  <script is:inline>
+    // Pre-paint scroll restoration: when returning to the homepage via Back or a #hash link,
+    // wait until layout has full height, jump directly to the saved scrollY / #hash, and ONLY THEN reveal.
+    (() => {
+      const root = document.documentElement;
+      if (root.dataset.scrollRestoring !== '1') return;
+
+      const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      const isBackForward = Boolean(nav && nav.type === 'back_forward');
+      let isSubpageRef = false;
+      if (document.referrer) {
+        try {
+          const u = new URL(document.referrer);
+          isSubpageRef = u.origin === location.origin && u.pathname !== location.pathname;
+        } catch {}
+      }
+
+      let savedY = 0;
+      try {
+        const raw = sessionStorage.getItem('lucy-home-scroll-y');
+        if (raw) savedY = parseFloat(raw) || 0;
+      } catch {}
+
+      const hasHash = Boolean(location.hash && location.hash !== '#home');
+      // Browser/arrow Back -> restore the saved position. A forward link with an explicit
+      // #section (e.g. "Let's collaborate" -> /#contact) always wins over the saved position.
+      const useSavedY = savedY > 0 && (isBackForward || (isSubpageRef && !hasHash));
+      if (savedY > 0) {
+        try {
+          sessionStorage.removeItem('lucy-home-scroll-y');
+        } catch {}
+      }
+
+      const computeTargetY = () => {
+        if (useSavedY) return savedY;
+        const hash = location.hash;
+        if (!hash || hash === '#home') return 0;
+        const target = document.getElementById(hash.slice(1));
+        if (!target) return 0;
+        const padTop = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+        const marginTop = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+        return Math.max(0, window.scrollY + target.getBoundingClientRect().top - padTop - marginTop);
+      };
+
+      let revealed = false;
+      const reveal = () => {
+        if (revealed) return;
+        revealed = true;
+        delete root.dataset.scrollRestoring;
+        requestAnimationFrame(() => {
+          root.style.removeProperty('scroll-behavior');
+          if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'auto';
+          }
+        });
+      };
+
+      const attemptRestore = (attemptsLeft) => {
+        const targetY = computeTargetY();
+        if (targetY <= 0) {
+          reveal();
+          return;
+        }
+        const maxScroll = Math.max(0, root.scrollHeight - window.innerHeight);
+        if (maxScroll < targetY - 40 && attemptsLeft > 0) {
+          // Layout / stylesheets still settling; retry next frame while still hidden
+          requestAnimationFrame(() => attemptRestore(attemptsLeft - 1));
+          return;
+        }
+        window.scrollTo(0, targetY);
+        root.scrollTop = targetY;
+        document.body.scrollTop = targetY;
+        // Confirm scroll took effect before unhiding (one RAF catches Safari's async layout commit)
+        requestAnimationFrame(() => {
+          const finalY = computeTargetY();
+          if (Math.abs(window.scrollY - finalY) > 16) {
+            window.scrollTo(0, finalY);
+            root.scrollTop = finalY;
+          }
+          reveal();
+        });
+      };
+
+      // Hard safety ceiling so the page can never remain hidden
+      window.setTimeout(reveal, 450);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => attemptRestore(12), { once: true });
+      } else {
+        attemptRestore(12);
+      }
+    })();
+  </script>
+
+  <script>
+    // 1. About portrait "+" role disclosure with staggered animation
+    const roleDisclosure = document.querySelector<HTMLElement>('[data-role-disclosure]');
+    if (roleDisclosure) {
+      const toggle = roleDisclosure.querySelector<HTMLButtonElement>('.about-role-toggle');
+      const popover = roleDisclosure.querySelector<HTMLElement>('.about-role-popover');
+      const setOpen = (open: boolean) => {
+        roleDisclosure.dataset.open = open ? 'true' : 'false';
+        toggle?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        popover?.setAttribute('aria-hidden', open ? 'false' : 'true');
+      };
+      toggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setOpen(roleDisclosure.dataset.open !== 'true');
+      });
+      document.addEventListener('click', (event) => {
+        if (roleDisclosure.dataset.open === 'true' && !roleDisclosure.contains(event.target as Node)) {
+          setOpen(false);
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && roleDisclosure.dataset.open === 'true') {
+          setOpen(false);
+          toggle?.focus();
+        }
+      });
+    }
+
+    // 2. Skills scroll-reveal stagger animation
+    const skillsBody = document.querySelector<HTMLElement>('.skills-body');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (skillsBody) {
+      if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+        skillsBody.classList.add('is-revealed');
+      } else {
+        skillsBody.classList.add('is-animatable');
+        const skillsObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              skillsBody.classList.add('is-revealed');
+              skillsObserver.disconnect();
+            }
+          },
+          { threshold: 0.18 }
+        );
+        skillsObserver.observe(skillsBody);
+      }
+    }
+
+    // 3. Creator stats rolling-digit odometer ("跑燈") animation — replays each time scrolled into view
+    const statNodes = Array.from(document.querySelectorAll<HTMLElement>('[data-odometer-value]'));
+    if (statNodes.length > 0 && !reducedMotion) {
+      const timers = new Map<HTMLElement, number[]>();
+
+      const cancelStat = (el: HTMLElement) => {
+        const list = timers.get(el);
+        if (list) {
+          list.forEach((id) => window.clearTimeout(id));
+          timers.delete(el);
+        }
+        el.classList.remove('is-odometer-settled');
+      };
+
+      const buildOdometer = (el: HTMLElement) => {
+        const raw = el.dataset.odometerValue || el.textContent || '';
+        const frag = document.createDocumentFragment();
+        const reels: Array<{ reel: HTMLElement; targetSteps: number; digitIndex: number }> = [];
+        let digitIndex = 0;
+
+        for (const ch of raw) {
+          if (ch >= '0' && ch <= '9') {
+            const targetDigit = Number(ch);
+            // Each digit spins through 1-2 full 0..9 cycles + targetDigit (more cycles for trailing digits)
+            const cycles = digitIndex === 0 ? 1 : 2;
+            const totalSteps = cycles * 10 + targetDigit;
+
+            const win = document.createElement('span');
+            win.className = 'odometer-digit';
+            win.setAttribute('aria-hidden', 'true');
+
+            const reel = document.createElement('span');
+            reel.className = 'odometer-reel';
+            for (let step = 0; step <= totalSteps; step++) {
+              const cell = document.createElement('span');
+              cell.className = 'odometer-cell';
+              cell.textContent = String(step % 10);
+              reel.appendChild(cell);
+            }
+            win.appendChild(reel);
+            frag.appendChild(win);
+            reels.push({ reel, targetSteps: totalSteps, digitIndex });
+            digitIndex += 1;
+          } else {
+            const sym = document.createElement('span');
+            sym.className = 'odometer-static';
+            sym.setAttribute('aria-hidden', 'true');
+            sym.textContent = ch;
+            frag.appendChild(sym);
+          }
+        }
+
+        el.textContent = '';
+        el.classList.add('is-odometer');
+        el.appendChild(frag);
+        return reels;
+      };
+
+      const animateStat = (el: HTMLElement, baseDelayMs: number) => {
+        cancelStat(el);
+        const reels = buildOdometer(el);
+        const ids: number[] = [];
+
+        // Reset reels to 0 without transition, then launch staggered vertical roll
+        reels.forEach(({ reel }) => {
+          reel.style.transition = 'none';
+          reel.style.transform = 'translate3d(0, 0, 0)';
+        });
+
+        const launchId = window.setTimeout(() => {
+          // Force layout flush so the transition starts cleanly from 0
+          void el.offsetHeight;
+          let maxEndMs = 0;
+          reels.forEach(({ reel, targetSteps, digitIndex }) => {
+            const durationMs = 1050 + digitIndex * 220;
+            const staggerMs = digitIndex * 95;
+            maxEndMs = Math.max(maxEndMs, durationMs + staggerMs);
+            reel.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 1, 0.3, 1) ${staggerMs}ms`;
+            reel.style.transform = `translate3d(0, -${targetSteps}em, 0)`;
+          });
+          const settleId = window.setTimeout(() => {
+            el.classList.add('is-odometer-settled');
+          }, maxEndMs + 40);
+          ids.push(settleId);
+        }, baseDelayMs + 30);
+
+        ids.push(launchId);
+        timers.set(el, ids);
+      };
+
+      const statContainer = document.querySelector('.content-stat');
+      if (statContainer && typeof IntersectionObserver !== 'undefined') {
+        let wasVisible = false;
+        const statObserver = new IntersectionObserver(
+          (entries) => {
+            const isVisible = entries.some((entry) => entry.isIntersecting);
+            if (isVisible && !wasVisible) {
+              wasVisible = true;
+              statNodes.forEach((node, idx) => animateStat(node, idx * 200));
+            } else if (!isVisible && wasVisible) {
+              wasVisible = false;
+              statNodes.forEach((node) => cancelStat(node));
+            }
+          },
+          { threshold: 0.25 }
+        );
+        statObserver.observe(statContainer);
+      }
+    }
+
+    // 4. Anti-spam email assembly (keeps plaintext email out of static HTML)
+    const emailLink = document.getElementById('contact-email-link') as HTMLAnchorElement | null;
+    if (emailLink) {
+      const parts = ['shaoshiuan', 'gmail.com'];
+      const address = parts.join('@');
+      const label = emailLink.querySelector('.contact-email-label');
+      if (label) label.textContent = address;
+      emailLink.setAttribute('aria-label', `Email ${address}`);
+      emailLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        window.location.href = `mailto:${parts.join('@')}`;
+      });
+    }
+
+    // 4b. Scroll-driven curved section arches (top dome rises & flattens on entry; bottom curves on exit)
+    const archSections = Array.from(document.querySelectorAll<HTMLElement>('.has-arch'));
+    if (archSections.length > 0 && !reducedMotion) {
+      let archRaf = 0;
+      const updateArches = () => {
+        archRaf = 0;
+        const vh = window.innerHeight || 1;
+        archSections.forEach((sec) => {
+          const rect = sec.getBoundingClientRect();
+          const topArch = sec.querySelector<SVGElement>('[data-arch="top"]');
+          const bottomArch = sec.querySelector<SVGElement>('[data-arch="bottom"]');
+          if (topArch) {
+            const t = Math.max(0, Math.min(1, (rect.top - vh * 0.1) / (vh * 0.85)));
+            const scale = t * t * (3 - 2 * t);
+            topArch.style.setProperty('--arch-scale', scale.toFixed(4));
+          }
+          if (bottomArch) {
+            const t = Math.max(0, Math.min(1, (vh - rect.bottom) / (vh * 0.72)));
+            const scale = t * t * (3 - 2 * t);
+            bottomArch.style.setProperty('--arch-scale', scale.toFixed(4));
+          }
+        });
+      };
+      const scheduleArches = () => {
+        if (!archRaf) archRaf = requestAnimationFrame(updateArches);
+      };
+      updateArches();
+      window.addEventListener('scroll', scheduleArches, { passive: true });
+      window.addEventListener('resize', scheduleArches, { passive: true });
+    }
+
+    // 4c. Experience world map: reveal delicate world-map line-art & pulsing location pin on row hover/focus/tap
+    //     (and automatically track the active row in view on touch/mobile), sinking cleanly below the bottom edge on exit.
+    const expSec = document.querySelector<HTMLElement>('#experience');
+    const expMap = document.querySelector<HTMLElement>('[data-exp-world-map]');
+    const expList = document.querySelector<HTMLElement>('#experience .experience-list');
+    if (expSec && expMap && expList) {
+      const expRows = Array.from(expList.querySelectorAll<HTMLElement>('.experience-row[data-map-loc]'));
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const setActiveLoc = (loc: string | null) => {
+        if (loc) {
+          expMap.dataset.activeLoc = loc;
+        } else {
+          delete expMap.dataset.activeLoc;
+        }
+      };
+      expRows.forEach((row) => {
+        const loc = row.dataset.mapLoc || null;
+        row.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') setActiveLoc(loc);
+        });
+        row.addEventListener('focus', () => {
+          if (canHover) setActiveLoc(loc);
+        });
+        row.addEventListener('click', () => {
+          setActiveLoc(loc);
+        });
+      });
+      expList.addEventListener('pointerleave', (event) => {
+        if (event.pointerType === 'mouse') setActiveLoc(null);
+      });
+      expList.addEventListener('focusout', (event) => {
+        if (canHover && !expList.contains(event.relatedTarget as Node | null)) setActiveLoc(null);
+      });
+
+      const expMapSvg = expMap.querySelector<SVGElement>('.exp-world-map-svg');
+      let mapRaf = 0;
+      let lastExpScrollY = window.scrollY;
+      let expVisitedDeep = false;
+      const updateExpMapScroll = () => {
+        mapRaf = 0;
+        const curScrollY = window.scrollY;
+        const scrollingUp = curScrollY < lastExpScrollY - 0.5;
+        lastExpScrollY = curScrollY;
+
+        const rect = expSec.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const isMobileLayout = window.matchMedia('(max-width: 850px)').matches;
+        const svgH = expMapSvg?.getBoundingClientRect().height || (isMobileLayout ? 200 : 440);
+        if (rect.top < -vh * 0.12) expVisitedDeep = true;
+
+        if (!canHover || isMobileLayout) {
+          // On touch / narrow screens without hover, highlight whichever job row is closest to viewport center
+          const listRect = expList.getBoundingClientRect();
+          if (listRect.bottom > vh * 0.14 && listRect.top < vh * 0.88) {
+            const targetY = vh * 0.5;
+            let bestLoc: string | null = null;
+            let bestDist = Infinity;
+            expRows.forEach((row) => {
+              const r = row.getBoundingClientRect();
+              const dist = Math.abs((r.top + r.bottom) / 2 - targetY);
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestLoc = row.dataset.mapLoc || null;
+              }
+            });
+            if (bestLoc) setActiveLoc(bestLoc);
+          } else if (!canHover) {
+            setActiveLoc(null);
+          }
+        }
+
+        if (reducedMotion) return;
+
+        if (isMobileLayout) {
+          // Follow the visible viewport vertical center inside #experience, morphing from an upper-arc globe
+          // near the top arch into a lower-arc globe near the bottom arch, then sinking below bottom edge on exit.
+          const secH = expSec.offsetHeight || 1;
+          const desiredTop = Math.max(120, -rect.top + vh * 0.52 - svgH * 0.5);
+          const scrollSpan = Math.max(1, secH - vh * 0.65);
+          const secProgress = Math.max(0, Math.min(1, (-rect.top + vh * 0.15) / scrollSpan));
+          // Morph upper-arc (58% top / 8% bottom) -> round middle -> lower-arc (8% top / 58% bottom)
+          const ryTop = (58 - secProgress * 50).toFixed(1);
+          const ryBot = (8 + secProgress * 50).toFixed(1);
+          const tilt = (15 - secProgress * 30).toFixed(1);
+          const glowY = (20 + secProgress * 60).toFixed(1);
+          const rimY = (1.6 - secProgress * 3.2).toFixed(2);
+          expMap.style.setProperty('--exp-globe-radius', `50% 50% 50% 50% / ${ryTop}% ${ryTop}% ${ryBot}% ${ryBot}%`);
+          expMap.style.setProperty('--exp-globe-tilt', `${tilt}deg`);
+          expMap.style.setProperty('--exp-globe-glow-y', `${glowY}%`);
+          expMap.style.setProperty('--exp-globe-rim-y', `${rimY}px`);
+
+          const exitProgress = Math.max(0, Math.min(1, (vh * 0.88 - rect.bottom) / (vh * 0.65)));
+          // When scrolling back UP out of #experience (after having browsed inside it), drift upward & fade out smoothly
+          const topExitProgress =
+            expVisitedDeep && (scrollingUp || rect.top > 0)
+              ? Math.max(0, Math.min(1, (rect.top - vh * 0.02) / (vh * 0.42)))
+              : 0;
+          if (rect.top > vh * 0.55) expVisitedDeep = false;
+
+          const sinkY = Math.min(
+            secH + 40,
+            desiredTop + exitProgress * (svgH + 80) - topExitProgress * (svgH * 0.85 + 90)
+          );
+          const fade = Math.max(0, Math.min(1 - exitProgress * 0.9, 1 - topExitProgress));
+          expMap.style.setProperty('--exp-map-sink', `${sinkY.toFixed(1)}px`);
+          expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
+        } else {
+          // Desktop: stay anchored in the bottom-left while browsing #experience;
+          // as #experience scrolls up toward #education, ease smoothly downward and gently fade out.
+          const exitProgress = Math.max(0, Math.min(1, (vh * 0.96 - rect.bottom) / (vh * 0.86)));
+          const eased = exitProgress * exitProgress * (3 - 2 * exitProgress);
+          const sink = eased * (svgH + 36);
+          const fade = Math.max(0, Math.pow(1 - eased, 1.35));
+          expMap.style.setProperty('--exp-map-sink', `${sink.toFixed(1)}px`);
+          expMap.style.setProperty('--exp-map-fade', fade.toFixed(3));
+        }
+      };
+      const scheduleExpMap = () => {
+        if (!mapRaf) mapRaf = requestAnimationFrame(updateExpMapScroll);
+      };
+      updateExpMapScroll();
+      window.addEventListener('scroll', scheduleExpMap, { passive: true });
+      window.addEventListener('resize', scheduleExpMap, { passive: true });
+    }
+
+    // 5. Mobile-only scroll motion echoing the intro's cosmic stardust explosion:
+    //    section headings assemble from hundreds of fine crisp stardust particles on canvas,
+    //    experience / education rows drift in, and the contact email gets a CTA nudge.
+    const mobileMotion = window.matchMedia('(max-width: 600px)').matches && !reducedMotion;
+    if (mobileMotion && typeof IntersectionObserver !== 'undefined') {
+      document.documentElement.classList.add('has-mobile-stardust');
+      const rand = (min: number, max: number) => min + Math.random() * (max - min);
+
+      const animateHeadingDust = (heading: HTMLElement) => {
+        const parent = heading.parentElement;
+        const hRect = heading.getBoundingClientRect();
+        const w = Math.ceil(hRect.width);
+        const h = Math.ceil(hRect.height);
+        if (!parent || w < 10 || h < 10) {
+          heading.classList.add('is-in');
+          return;
+        }
+
+        // Rasterise the exact DOM letter positions & theme colours onto an offscreen canvas
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const offCtx = off.getContext('2d');
+        if (!offCtx) {
+          heading.classList.add('is-in');
+          return;
+        }
+        offCtx.textBaseline = 'middle';
+        const range = document.createRange();
+        const walkText = (node: Node) => {
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent || '';
+            const owner = node.parentElement || heading;
+            const cs = getComputedStyle(owner);
+            offCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            offCtx.fillStyle = cs.color;
+            for (let i = 0; i < text.length; i += 1) {
+              const ch = text[i];
+              if (!ch.trim()) continue;
+              range.setStart(node, i);
+              range.setEnd(node, i + 1);
+              const cRect = range.getBoundingClientRect();
+              if (cRect.width <= 0 || cRect.height <= 0) continue;
+              offCtx.fillText(ch, cRect.left - hRect.left, cRect.top - hRect.top + cRect.height * 0.52);
+            }
+          } else if (node.nodeType === Node.ELEMENT_NODE && (node as Element).tagName !== 'BR') {
+            [...node.childNodes].forEach(walkText);
+          }
+        };
+        [...heading.childNodes].forEach(walkText);
+
+        const img = offCtx.getImageData(0, 0, w, h).data;
+        const hits: Array<[number, number, number, number, number]> = [];
+        for (let y = 0; y < h; y += 1) {
+          for (let x = 0; x < w; x += 1) {
+            const idx = (y * w + x) * 4;
+            if (img[idx + 3] > 120) {
+              hits.push([x, y, img[idx], img[idx + 1], img[idx + 2]]);
+            }
+          }
+        }
+        if (hits.length === 0) {
+          heading.classList.add('is-in');
+          return;
+        }
+
+        // Ultra-fine magical stardust grains (~1350 tiny pinpoints) for silky 60fps crystallization
+        const maxParticles = 1350;
+        const stride = hits.length > maxParticles ? hits.length / maxParticles : 1;
+        const padX = 52;
+        const padY = 68;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const isLight = document.documentElement.dataset.theme === 'light';
+
+        const particles: Array<{
+          tx: number; ty: number; sx: number; sy: number; ctrlX: number; ctrlY: number;
+          r: number; g: number; b: number; size: number; delay: number; sparkle: number;
+        }> = [];
+        for (let i = 0; i < hits.length; i += stride) {
+          const [px, py, r, g, b] = hits[Math.floor(i)];
+          const angle = Math.atan2(py - cy, px - cx) + rand(-1.05, 1.05);
+          const dist = rand(36, 125);
+          const sx = px + Math.cos(angle) * dist + rand(-18, 18);
+          const sy = py + Math.sin(angle) * dist + rand(-18, 18);
+          // Graceful magical swirl curve as dust drifts into the letterforms
+          const midAngle = angle + rand(-0.75, 0.75);
+          const midDist = dist * rand(0.32, 0.56);
+          particles.push({
+            tx: px + padX,
+            ty: py + padY,
+            sx: sx + padX,
+            sy: sy + padY,
+            ctrlX: px + Math.cos(midAngle) * midDist + padX,
+            ctrlY: py + Math.sin(midAngle) * midDist + padY,
+            r, g, b,
+            size: rand(0.55, 1.15),
+            delay: (px / Math.max(w, 1)) * 0.1 + rand(0, 0.14),
+            sparkle: Math.random() > 0.65 ? rand(0.45, 1) : 0,
+          });
+        }
+
+        const pRect = parent.getBoundingClientRect();
+        const canvas = document.createElement('canvas');
+        canvas.className = 'sd-dust-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        const cw = w + padX * 2;
+        const ch = h + padY * 2;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        canvas.style.width = `${cw}px`;
+        canvas.style.height = `${ch}px`;
+        canvas.style.left = `${Math.round(hRect.left - pRect.left - padX)}px`;
+        canvas.style.top = `${Math.round(hRect.top - pRect.top - padY)}px`;
+        parent.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          canvas.remove();
+          heading.classList.add('is-in');
+          return;
+        }
+        ctx.scale(dpr, dpr);
+
+        const duration = 820;
+        const start = performance.now();
+        const smooth = (edge0: number, edge1: number, x: number) => {
+          const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        };
+        const tick = (now: number) => {
+          const elapsed = (now - start) / duration;
+          ctx.clearRect(0, 0, cw, ch);
+
+          // Continuous magical crystallization: real text rises smoothly (0.50 -> 0.96)
+          // while the last stardust grains are still swirling in — zero pause, zero snap!
+          const handoff = smooth(0.5, 0.96, elapsed);
+          if (handoff > 0) heading.style.opacity = handoff.toFixed(3);
+          const dustFade = 1 - smooth(0.68, 0.99, elapsed);
+
+          if (dustFade > 0.004) {
+            for (let i = 0; i < particles.length; i += 1) {
+              const p = particles[i];
+              const span = Math.max(0.28, 0.96 - p.delay);
+              const localT = Math.max(0, Math.min(1, (elapsed - p.delay) / span));
+              if (localT <= 0) continue;
+              // Continuous ease-out all the way to arrival so grains never stall before handoff
+              const ease = 1 - Math.pow(1 - localT, 3.4);
+              const inv = 1 - ease;
+              const x = inv * inv * p.sx + 2 * inv * ease * p.ctrlX + ease * ease * p.tx;
+              const y = inv * inv * p.sy + 2 * inv * ease * p.ctrlY + ease * ease * p.ty;
+              const alpha = Math.min(1, localT * 3.5) * dustFade;
+              if (!isLight && p.sparkle > 0 && localT < 0.92) {
+                const glint = (1 - localT / 0.92) * p.sparkle;
+                const rr = Math.round(p.r + (238 - p.r) * glint);
+                const gg = Math.round(p.g + (246 - p.g) * glint);
+                const bb = Math.round(p.b + (255 - p.b) * glint);
+                ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+              } else {
+                ctx.fillStyle = `rgba(${p.r},${p.g},${p.b},${alpha.toFixed(3)})`;
+              }
+              const sz = p.size * (1.2 - ease * 0.25);
+              ctx.beginPath();
+              ctx.arc(x, y, sz * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          if (elapsed < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            canvas.remove();
+            heading.style.removeProperty('opacity');
+            heading.classList.add('is-in');
+          }
+        };
+        requestAnimationFrame(tick);
+      };
+
+      // Exclude Selected Works (.work) and Stories that travel (.content-band)
+      const headings = Array.from(
+        document.querySelectorAll<HTMLElement>('main .section:not(.work) .section-heading h2')
+      );
+      headings.forEach((heading) => heading.classList.add('sd-heading'));
+
+      const rows = Array.from(document.querySelectorAll<HTMLElement>('.experience-row, .education-row'));
+      rows.forEach((row) => {
+        row.classList.add('sd-rise');
+        const siblings = Array.from(row.parentElement?.children || []);
+        row.style.setProperty('--d', `${Math.min(siblings.indexOf(row), 5) * 0.06}s`);
+      });
+
+      const headingObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const target = entry.target as HTMLElement;
+            headingObserver.unobserve(target);
+            const run = () => animateHeadingDust(target);
+            if (document.fonts && document.fonts.ready) {
+              document.fonts.ready.then(run);
+            } else {
+              run();
+            }
+          });
+        },
+        // Wait until the heading clears Safari's bottom bar and enters the visible reading zone
+        // so the stardust assembly plays while the visitor is actually looking at it.
+        { threshold: 0.55, rootMargin: '0px 0px -22% 0px' }
+      );
+      headings.forEach((el) => headingObserver.observe(el));
+
+      const rowObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-in');
+            rowObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.2, rootMargin: '0px 0px -8% 0px' }
+      );
+      rows.forEach((el) => rowObserver.observe(el));
+    }
+
+    // 6. Silky single-motion smooth scroll for in-page #anchor links (e.g. "Explore selected work")
+    //    so mobile Safari/Chrome never double-jump when toolbars resize mid-scroll.
+    if (!reducedMotion) {
+      let anchorRaf = 0;
+      const cancelAnchorScroll = () => {
+        if (anchorRaf) {
+          cancelAnimationFrame(anchorRaf);
+          anchorRaf = 0;
+          document.documentElement.style.removeProperty('scroll-behavior');
+        }
+      };
+      window.addEventListener('touchstart', cancelAnchorScroll, { passive: true });
+      window.addEventListener('wheel', cancelAnchorScroll, { passive: true });
+
+      document.addEventListener('click', (event) => {
+        const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]');
+        if (!link) return;
+        const hash = link.getAttribute('href');
+        if (!hash || hash === '#' || link.id === 'contact-email-link') return;
+        const target = document.querySelector<HTMLElement>(hash);
+        if (!target) return;
+
+        event.preventDefault();
+        cancelAnchorScroll();
+
+        const rootStyle = getComputedStyle(document.documentElement);
+        const targetStyle = getComputedStyle(target);
+        const padTop = parseFloat(rootStyle.scrollPaddingTop) || 0;
+        const marginTop = parseFloat(targetStyle.scrollMarginTop) || 0;
+        const startY = window.scrollY;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const targetY = Math.max(0, Math.min(maxScroll, startY + target.getBoundingClientRect().top - padTop - marginTop));
+        const delta = targetY - startY;
+        if (Math.abs(delta) < 2) return;
+
+        const duration = Math.min(820, Math.max(460, Math.abs(delta) * 0.42));
+        const startTime = performance.now();
+        document.documentElement.style.scrollBehavior = 'auto';
+
+        const step = (now: number) => {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Smooth cubic ease-in-out glide
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          window.scrollTo(0, startY + delta * eased);
+          if (t < 1) {
+            anchorRaf = requestAnimationFrame(step);
+          } else {
+            anchorRaf = 0;
+            document.documentElement.style.removeProperty('scroll-behavior');
+            if (window.history?.replaceState) {
+              window.history.replaceState(null, '', hash);
+            }
+          }
+        };
+        anchorRaf = requestAnimationFrame(step);
+      });
+    }
+
+    // 7. Remember homepage scroll position when navigating to subpages so Back returns directly there
+    const saveHomeScroll = () => {
+      if (document.documentElement.dataset.intro === 'play') return;
+      try {
+        sessionStorage.setItem('lucy-home-scroll-y', String(Math.round(window.scrollY)));
+      } catch {}
+    };
+    window.addEventListener('pagehide', saveHomeScroll);
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href]');
+      if (!link || link.target === '_blank') return;
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+      saveHomeScroll();
+    });
+  </script>
 </Base>

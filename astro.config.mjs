@@ -9,4 +9,6 @@ export default defineConfig({
   integrations: [react()],
   trailingSlash: 'always',
   build: { format: 'directory' },
+  // Hide Astro's floating dev toolbar during local `astro dev` (never shown in production)
+  devToolbar: { enabled: false },
 });

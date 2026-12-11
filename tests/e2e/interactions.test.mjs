@@ -58,14 +58,30 @@ const UNHYDRATED = `document.querySelectorAll('astro-island[ssr][client="load"]'
 const describeErrors = (errors) =>
   errors.map((error) => `${error.type}: ${error.text}${error.url ? ` (${error.url}:${error.line})` : ''}`).join('\n');
 
-// Opens `pagePath` (desktop, light theme, motion allowed unless `options` says otherwise),
-// waits until every client:load island has hydrated, runs `fn`, and then checks that the
-// page threw no errors.
+const INTRO_SEEN_KEY = 'lucy-intro-seen';
+const THEME_KEY = 'lucy-studio-theme';
+
+// Scripts for openPage's initScript, which runs before the page's own scripts. The bootstrap
+// in src/layouts/Base.astro skips the homepage intro when the tab has seen it, and uses the
+// saved theme (dark when none is saved, whatever prefers-color-scheme says). One browser
+// serves the whole file, so localStorage carries over from one case to the next.
+const INTRO_SEEN = `sessionStorage.setItem(${JSON.stringify(INTRO_SEEN_KEY)}, '1');`;
+// A returning visitor in the same tab with the light theme saved.
+const RETURNING_LIGHT_VISITOR = `${INTRO_SEEN}
+localStorage.setItem(${JSON.stringify(THEME_KEY)}, 'light');`;
+// A returning visitor in the same tab who never chose a theme.
+const RETURNING_VISITOR_NO_THEME = `${INTRO_SEEN}
+localStorage.removeItem(${JSON.stringify(THEME_KEY)});`;
+
+// Opens `pagePath` (desktop, a returning visitor with the light theme saved, motion allowed
+// unless `options` says otherwise), waits until every client:load island has hydrated, runs
+// `fn`, and then checks that the page threw no errors.
 async function withPage(pagePath, options, fn) {
   const page = await openPage(client, `${server.url}${pagePath}`, {
     ...DESKTOP,
     reducedMotion: false,
     colorScheme: 'light',
+    initScript: RETURNING_LIGHT_VISITOR,
     ...options,
   });
   try {
@@ -226,7 +242,6 @@ test('portfolio grid: category filter and project modal (1440x900)', async (t) =
 
 // --- Theme switcher (src/islands/theme-switcher.jsx) and header About link ---
 
-const THEME_KEY = 'lucy-studio-theme';
 const themeButton = (mode) =>
   `document.querySelector('.theme-switcher[role="group"] button[aria-label="Use ${mode} mode"]')`;
 // Both CvDownloadLink islands on the home page (src/islands/cv-download-link.jsx).
@@ -271,6 +286,20 @@ test('theme switcher and header navigation (1440x900)', async (t) => {
         // Tabs share localStorage; leave no saved theme for the cases after this one.
         await page.evaluate(`localStorage.removeItem(${JSON.stringify(THEME_KEY)})`).catch(() => {});
       }
+    });
+  });
+
+  // The bootstrap in src/layouts/Base.astro no longer follows prefers-color-scheme: with no
+  // saved theme the site opens dark.
+  await t.test('no saved theme: /youtube/ opens dark although the system prefers light', { skip, timeout: CASE_TIMEOUT }, async () => {
+    await withPage('/youtube/', { colorScheme: 'light', initScript: RETURNING_VISITOR_NO_THEME }, async (page) => {
+      assert.equal(
+        await page.evaluate(`matchMedia('(prefers-color-scheme: light)').matches`),
+        true,
+        'prefers-color-scheme is not light'
+      );
+      assert.equal(await page.evaluate(`localStorage.getItem(${JSON.stringify(THEME_KEY)})`), null, 'a theme is saved');
+      assert.equal(await page.evaluate('document.documentElement.dataset.theme'), 'dark', 'page did not open in dark');
     });
   });
 

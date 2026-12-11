@@ -6,9 +6,8 @@ Skip to main content
 [a] #main-content
 LUCY PORTFOLIO®Creative & Digital Portfolio
 [a] /#home
-WorkVideosAboutExperienceEducationContact →
+WorkAboutExperienceEducationContact →
 [a] /#work
-[a] /youtube/
 [a] /#about
 [a] /#experience
 [a] /#education

@@ -25,3 +25,26 @@ export function youtubeUpdatedIso() {
   const updated = refreshed?.updated;
   return typeof updated === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : youtubeLastUpdatedIso;
 }
+
+const FALLBACK_SUBSCRIBERS = { count: 9300, display: '9.3K+' };
+
+// One decimal at most, rounded down so the "+" stays truthful (9,330 -> "9.3K+").
+function formatSubscribersDisplay(count) {
+  const oneDecimal = (value) => (Math.floor(value * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  if (count >= 1_000_000) return `${oneDecimal(count / 1_000_000)}M+`;
+  if (count >= 1_000) return `${oneDecimal(count / 1_000)}K+`;
+  return String(count);
+}
+
+// Live channel subscriber count refreshed into src/data/youtube.json by scripts/refresh-youtube.mjs.
+export function youtubeSubscribers() {
+  const channel = refreshed && typeof refreshed.channel === 'object' && refreshed.channel !== null ? refreshed.channel : null;
+  const count = channel?.subscribers;
+  if (!Number.isSafeInteger(count) || count <= 0) {
+    return FALLBACK_SUBSCRIBERS;
+  }
+  return {
+    count,
+    display: formatSubscribersDisplay(count),
+  };
+}

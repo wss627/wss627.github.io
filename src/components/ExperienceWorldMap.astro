@@ -1,0 +1,61 @@
+---
+import { LANDMASSES, createProjector, toSmoothPath } from '../lib/world-map.js';
+
+const VIEW_W = 1400;
+const VIEW_H = 620;
+// Balanced wide-world framing so North America (USA / Canada), Europe (Ireland), and Asia (Taiwan)
+// span evenly across the Experience section backdrop.
+const project = createProjector({
+  viewW: VIEW_W,
+  viewH: VIEW_H,
+  lonMin: -170,
+  lonSpan: 345,
+  latMax: 76,
+  latSpan: 136,
+});
+
+const landPaths = LANDMASSES.map((coords) => toSmoothPath(coords, project));
+
+const locations = [
+  { key: 'usa', label: 'CALIFORNIA, USA', coords: [-118.24, 34.05] },
+  { key: 'canada', label: 'YELLOWKNIFE, CANADA', coords: [-114.37, 62.45] },
+  { key: 'ireland', label: 'DUBLIN, IRELAND', coords: [-6.26, 53.35] },
+  { key: 'taiwan', label: 'TAIPEI, TAIWAN', coords: [121.56, 25.03] },
+].map((loc) => {
+  const [x, y] = project(loc.coords[0], loc.coords[1]);
+  return { ...loc, x, y };
+});
+
+const byKey = Object.fromEntries(locations.map((loc) => [loc.key, loc]));
+const arcBetween = (a, b, lift = 52) => {
+  const cx = (a.x + b.x) / 2;
+  const cy = Math.min(a.y, b.y) - lift;
+  return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+};
+const globalRoutes = [
+  arcBetween(byKey.taiwan, byKey.ireland, 62),
+  arcBetween(byKey.ireland, byKey.canada, 46),
+  arcBetween(byKey.canada, byKey.usa, 22),
+  arcBetween(byKey.ireland, byKey.usa, 56),
+];
+---
+
+<div class="exp-world-map" data-exp-world-map aria-hidden="true">
+  <svg class="exp-world-map-svg" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="xMidYMid meet" fill="none">
+    <g class="exp-world-map-land">
+      {landPaths.map((d) => <path d={d} />)}
+    </g>
+
+    <g class="exp-world-map-routes">
+      {globalRoutes.map((d) => <path d={d} />)}
+    </g>
+
+    {locations.map((pin) => (
+      <g class="about-map-pin exp-map-pin" data-exp-pin={pin.key} transform={`translate(${pin.x.toFixed(1)}, ${pin.y.toFixed(1)})`}>
+        <circle class="about-map-pin-ring" r="5" />
+        <circle class="about-map-pin-ring is-delayed" r="5" />
+        <circle class="about-map-pin-core" r="3.8" />
+      </g>
+    ))}
+  </svg>
+</div>

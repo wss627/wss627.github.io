@@ -79,8 +79,16 @@ for (const f of sourceImages) {
 }
 
 // Sitemap: every <loc> is an absolute https URL in the trailing-slash form that maps to a
-// built <path>/index.html under the base path, and every built index.html is listed. The
-// 404 page is dist/404.html, not an index.html, so it is never expected in the list.
+// built <path>/index.html under the base path, and every built index.html is listed unless
+// it has a robots noindex meta tag. The 404 page is dist/404.html, not an index.html, so it
+// is never expected in the list.
+function isNoindex(html) {
+  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+    if (/\sname=["']?robots["'\s/>]/i.test(tag) && /\scontent=["'][^"']*\bnoindex\b/i.test(tag)) return true;
+  }
+  return false;
+}
+
 const SITEMAP = join(DIST, 'sitemap.xml');
 let sitemapUrls = 0;
 if (!existsSync(SITEMAP)) {
@@ -109,7 +117,10 @@ if (!existsSync(SITEMAP)) {
     else listed.add(page);
   }
   for (const f of htmlFiles) {
-    if (/(^|[\\/])index\.html$/.test(f) && !listed.has(f)) problems.push(`sitemap: built page not listed: ${relative(DIST, f)}`);
+    if (!/(^|[\\/])index\.html$/.test(f) || listed.has(f)) continue;
+    // A page that asks search engines not to index it does not belong in the sitemap.
+    if (isNoindex(readFileSync(f, 'utf8'))) continue;
+    problems.push(`sitemap: built page not listed: ${relative(DIST, f)}`);
   }
 }
 

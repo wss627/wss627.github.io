@@ -4,11 +4,13 @@
 [robots] (none)
 Skip to main content
 [a] #main-content
+LUCY PORTFOLIO®Skip Intro →
+[a] #home
+Scroll to unfold
 LUCY PORTFOLIO®Creative & Digital Portfolio
 [a] #home
-WorkVideosAboutExperienceEducationContact →
+WorkAboutExperienceEducationContact →
 [a] #work
-[a] /youtube/
 [a] #about
 [a] #experience
 [a] #education
@@ -16,7 +18,7 @@ WorkVideosAboutExperienceEducationContact →
 DARKLIGHT
 Creative & Digital Portfolio / Based in Ireland
 Hi, I’m Lucy.
-I create. I design. I connect.
+I CREATE.I DESIGN.I CONNECT.
 Shao Shiuan (Lucy) Wang
 An independent creative professional based in Dublin, Ireland, working across graphic design, visual identity, content, video, social media, and digital marketing.
 Explore selected work →Download CV →
@@ -24,29 +26,29 @@ Explore selected work →Download CV →
 [a] /shao-shiuan-lucy-wang-cv-2026.pdf
 Explore all projects →
 [a] #work
-Donut Postcard — Matsu BurgerShiny H. — Brand IdentityCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
+Donut Postcard — Matsu BurgerCafe Humble — Identity & Business CardLi Quan Mushroom Farm — Identity & CardShiny H. — Brand IdentityGoJESS — Website & Product Visuals
 [a] #work
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt=""
 [a] #work
+[img] /projects/graphic-design/cafe-humble/cover.jpg alt=""
+[a] #work
+[img] /projects/graphic-design/mushroom-farm/cover.jpg alt=""
+[a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
 [a] #work
-[img] /projects/digital-marketing/california-umbrella-cover.jpg alt=""
-[img] /projects/digital-marketing/california-umbrella-cover-light.jpg alt=""
-[a] #work
-[img] /projects/digital-marketing/capital-futures-cover.jpg alt=""
-[img] /projects/digital-marketing/capital-futures-cover-light.jpg alt=""
-Donut Postcard — Matsu BurgerShiny H. — Brand IdentityCalifornia Umbrella — US Retail & E-Commerce GraphicsInvestor Website Redesign
+[img] /projects/graphic-design/gojess/00-website-preview.jpg alt=""
+Donut Postcard — Matsu BurgerCafe Humble — Identity & Business CardLi Quan Mushroom Farm — Identity & CardShiny H. — Brand IdentityGoJESS — Website & Product Visuals
 [a] #work
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt=""
 [a] #work
+[img] /projects/graphic-design/cafe-humble/cover.jpg alt=""
+[a] #work
+[img] /projects/graphic-design/mushroom-farm/cover.jpg alt=""
+[a] #work
 [img] /projects/branding/shiny/cover.jpg alt=""
 [a] #work
-[img] /projects/digital-marketing/california-umbrella-cover.jpg alt=""
-[img] /projects/digital-marketing/california-umbrella-cover-light.jpg alt=""
-[a] #work
-[img] /projects/digital-marketing/capital-futures-cover.jpg alt=""
-[img] /projects/digital-marketing/capital-futures-cover-light.jpg alt=""
-ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 Head The World · YouTube ChannelBRANDINGBRAND / IDENTITY05Branding & Visual IdentityCOLLABORATIONSBRAND / COLLAB06Brand Collaborations
+[img] /projects/graphic-design/gojess/00-website-preview.jpg alt=""
+ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 Head The World · YouTube ChannelHand-Drawn IllustrationOránkid — Character Illustration
 [a] #work
 [img] /projects/social-media/ietaiwan-podcast-logo.png alt=""
 [a] #work
@@ -56,8 +58,12 @@ ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 H
 [a] #work
 [img] /projects/youtube/youtube-channel-wall.jpg alt=""
 [a] #work
+[img] /projects/illustrations/christmas-cards.jpg alt=""
+[img] /projects/illustrations/christmas-cards-light.jpg alt=""
 [a] #work
-ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 Head The World · YouTube ChannelBRANDINGBRAND / IDENTITY05Branding & Visual IdentityCOLLABORATIONSBRAND / COLLAB06Brand Collaborations
+[img] /projects/illustrations/orankid-bunny.jpg alt=""
+[img] /projects/illustrations/orankid-bunny-light.jpg alt=""
+ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 Head The World · YouTube ChannelHand-Drawn IllustrationOránkid — Character Illustration
 [a] #work
 [img] /projects/social-media/ietaiwan-podcast-logo.png alt=""
 [a] #work
@@ -67,8 +73,12 @@ ieTaiwan PodcastieTaiwan Podcast · Social FeedLucy Heading to The World萱頭 H
 [a] #work
 [img] /projects/youtube/youtube-channel-wall.jpg alt=""
 [a] #work
+[img] /projects/illustrations/christmas-cards.jpg alt=""
+[img] /projects/illustrations/christmas-cards-light.jpg alt=""
 [a] #work
-AI English Speaking App Review — Toko vs. SpeakSOCIALREEL / CONTENT02Social Media ContentAccount Security for Creators — LCCNET iPASDIGITALGROWTH / MEDIA03Digital MarketingSkyscanner TW CollaborationNARRATIVEIDEA / VOICE04Content StrategyCoupang Affiliate Program — Coupang TW CollaborationVIDEOMOTION / FRAME01Video & YouTubeitalki — 1-on-1 Online Language LearningCREATORCUT / PACE05Short-Form StoriesLUCY PORTFOLIOWORK / ARCHIVE06Selected Archive
+[img] /projects/illustrations/orankid-bunny.jpg alt=""
+[img] /projects/illustrations/orankid-bunny-light.jpg alt=""
+AI English Speaking App Review — Toko vs. SpeakCREATIVITYCREATIVITY / MOTION02Creativity in MotionAccount Security for Creators — LCCNET iPASDIGITALGROWTH / MEDIA03Digital MarketingSkyscanner TW CollaborationNARRATIVEIDEA / VOICE04Content StrategyCoupang Affiliate Program — Coupang TW CollaborationDESIGNDESIGN / CRAFT01Creative Directionitalki — 1-on-1 Online Language LearningCREATORVISUAL / STORY05Visual StorytellingLUCY PORTFOLIOBRAND / IMPACT06Brand Partnerships
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-toko.jpg alt=""
 [a] #work
@@ -85,7 +95,7 @@ AI English Speaking App Review — Toko vs. SpeakSOCIALREEL / CONTENT02Social Me
 [img] /projects/brand-collaborations/wall-italki.jpg alt=""
 [a] #work
 [a] #work
-AI English Speaking App Review — Toko vs. SpeakSOCIALREEL / CONTENT02Social Media ContentAccount Security for Creators — LCCNET iPASDIGITALGROWTH / MEDIA03Digital MarketingSkyscanner TW CollaborationNARRATIVEIDEA / VOICE04Content StrategyCoupang Affiliate Program — Coupang TW CollaborationVIDEOMOTION / FRAME01Video & YouTubeitalki — 1-on-1 Online Language LearningCREATORCUT / PACE05Short-Form StoriesLUCY PORTFOLIOWORK / ARCHIVE06Selected Archive
+AI English Speaking App Review — Toko vs. SpeakCREATIVITYCREATIVITY / MOTION02Creativity in MotionAccount Security for Creators — LCCNET iPASDIGITALGROWTH / MEDIA03Digital MarketingSkyscanner TW CollaborationNARRATIVEIDEA / VOICE04Content StrategyCoupang Affiliate Program — Coupang TW CollaborationDESIGNDESIGN / CRAFT01Creative Directionitalki — 1-on-1 Online Language LearningCREATORVISUAL / STORY05Visual StorytellingLUCY PORTFOLIOBRAND / IMPACT06Brand Partnerships
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/wall-toko.jpg alt=""
 [a] #work
@@ -103,7 +113,7 @@ AI English Speaking App Review — Toko vs. SpeakSOCIALREEL / CONTENT02Social Me
 [a] #work
 [a] #work
 Areas of expertise
-Graphic Designer ✳ Content Creator ✳ Social Media Executive ✳ Digital Marketing ✳Graphic Designer ✳ Content Creator ✳ Social Media Executive ✳ Digital Marketing ✳
+Graphic Designer ✳︎ Content Creator ✳︎ Social Media Executive ✳︎ Digital Marketing ✳︎Graphic Designer ✳︎ Content Creator ✳︎ Social Media Executive ✳︎ Digital Marketing ✳︎
 Good ideas, made clear.Scroll to explore ↓
 [a] #about
 Portfolio / Multidisciplinary work
@@ -112,80 +122,84 @@ Selected works.
 Visual identities, graphic design, campaigns, social content and video, brought together in one creative practice.
 Graphic Design / Branding & Visual Identity / Brand Collaborations / Video & YouTube / Social Media Management / Digital Marketing
 All ProjectsGraphic DesignBranding & Visual IdentityBrand CollaborationsVideo & YouTubeSocial Media ManagementDigital Marketing
-12 PROJECTS
 01View project
 [img] /projects/graphic-design/donut-postcard/cover.jpg alt="Donut Postcard — Matsu Burger project cover"
 Donut Postcard — Matsu Burger
 HE’s 流津歲月 · JinSha Village, Matsu / 2020
 Graphic Design
 02View project
+[img] /projects/graphic-design/gojess/cover.jpg alt="GoJESS — Website & Product Visuals project cover"
+GoJESS — Website & Product Visuals
+GoJESS · Freelance Commission / 2023
+Graphic Design
+03View project
 [img] /projects/graphic-design/cafe-humble/cover.jpg alt="Cafe Humble — Identity & Business Card project cover"
 Cafe Humble — Identity & Business Card
 Cafe Humble / 2021 - 2023
 Branding & Visual Identity
-03View project
+04View project
 [img] /projects/graphic-design/mushroom-farm/cover.jpg alt="Li Quan Mushroom Farm — Identity & Card project cover"
 Li Quan Mushroom Farm — Identity & Card
 Li Quan Shiitake Mushroom Farm / 2018
 Branding & Visual Identity
-04View project
+05View project
 [img] /projects/branding/shiny/cover.jpg alt="Shiny H. — Brand Identity project cover"
 Shiny H. — Brand Identity
-Handmade Hairband Brand · Identity, Packaging & Social Visuals
 Shiny H. / 2021 - 2023
 Branding & Visual Identity
-05View project
+06View project
 [img] /projects/social-media/ietaiwan-podcast-cover.jpg alt="ieTaiwan Podcast project cover"
 ieTaiwan Podcast
-Logo Design & Social Media · Apple Podcasts, YouTube & Spotify
 @ietaiwanpodcast / 2024 - Present
 Social Media Management
-06View project
+07View project
 [img] /projects/social-media/lucy-heading-to-the-world-hub.jpg alt="Lucy Heading to The World project cover"
 Lucy Heading to The World
-Personal Media Brand · YouTube, Instagram & Facebook
 Content Creator · @wss627 / 2019 - Ongoing
 Video & YouTubeSocial Media Management
-07View project
+08View project
 [img] /projects/social-media/kilmainham-gaol-books/reels-cover.jpg alt="Kilmainham Gaol Books & Gifts project cover"
 Kilmainham Gaol Books & Gifts
-Instagram & TikTok Management · Short-Form Video Production
 @kilmainhamgaolbooks / Sep 2023 - Feb 2026
 Social Media Management
-08View project →
+09View project →
 [a] /brand-collaborations/
 [img] /projects/brand-collaborations/collabs-showcase-cover.jpg alt="Commercial Content & Partnerships project cover"
 Commercial Content & Partnerships
-Social Media Campaigns & Brand Partnerships
 Lucy Heading to The World (@wss627) / Ongoing
 Brand Collaborations
-09View project
+10View project
 [img] /projects/digital-marketing/organic-growth-cover.jpg alt="Organic Content Marketing & Creator Growth project cover"
 [img] /projects/digital-marketing/organic-growth-cover-light.jpg alt="Organic Content Marketing & Creator Growth project cover"
 Organic Content Marketing & Creator Growth
-Multi-Platform Audience Funnel
 Lucy Heading to The World (@wss627) / Ongoing
 Digital Marketing
-10View project
+11View project
 [img] /projects/graphic-design/california-umbrella/showcase-cover.jpg alt="California Umbrella — US Retail & E-Commerce Graphics project cover"
 California Umbrella — US Retail & E-Commerce Graphics
-Multi-Platform PDP Visuals · Amazon, Wayfair, Target & The Home Depot
 California Umbrella / Sep 2020 - Present
 Graphic Design
-11View project
+12View project
 [img] /projects/digital-marketing/capital-futures-web-cover.jpg alt="Investor Website Redesign project cover"
 [img] /projects/digital-marketing/capital-futures-web-cover-light.jpg alt="Investor Website Redesign project cover"
 Investor Website Redesign
-Website UX Overhaul & Investor Digital Content Strategy
 Capital Futures / Sep 2017 - Mar 2019
 Graphic Design
-12View project
+13View project
 [img] /projects/digital-marketing/north-star-cover.jpg alt="Travel Campaign Content project cover"
 [img] /projects/digital-marketing/north-star-cover-light.jpg alt="Travel Campaign Content project cover"
 Travel Campaign Content
-Multi-Channel Aurora Tour Campaigns, Landing Pages & EDM
 North Star Adventures / Sep - Oct 2019
 Digital Marketing
++
+[a] #contact
+Work in progress · Archive growingMore stories on the way.
+Continuing to build, experiment & share new design and creative work.
+Stay in touch →
+Ongoing Archive
+More Creative Works Coming Soon
+Archive
+Show all 13 projects
 About Me
 02
 Ideas across disciplines.
@@ -212,6 +226,10 @@ Sep 2020 - Present
 Graphic Designer
 California Umbrella
 Remote / USA
+Sep 2023 - Feb 2026
+Bookseller & Social Media Coordinator
+Kilmainham Gaol Books & Gifts
+Dublin, Ireland
 2019 - Ongoing
 Content Creator & Founder
 Lucy Heading to The World (@wss627)
@@ -228,7 +246,6 @@ Jan 2015 - Jun 2016
 Design Assistant
 DIGITIMES Asia
 Taiwan
-Additional Ireland experienceBookseller / Kilmainham Gaol, DublinDublin / Sep 2023 - Feb 2026
 Education
 04
 Learning in motion.
@@ -255,7 +272,7 @@ After Effects / Premiere Pro / Final Cut Pro / CapCut
 Content strategy / Print and digital media / Basic HTML and CSS
 04Creative Tools
 AI creative tools / PowerPoint / Word
-↗
+↗︎
 Creator work
 Stories that travel.
 I founded and produce Lucy Heading to The World, a YouTube channel made end-to-end. I also create and edit short-form video for social platforms.
@@ -264,12 +281,12 @@ Watch my videos →YouTube channel ↗Instagram ↗Facebook ↗
 [a] https://www.youtube.com/@wss627
 [a] https://www.instagram.com/wss627/
 [a] https://www.facebook.com/wss627/
-YouTube audience9K+Subscribers
+YouTube audience9.3K+Subscribers
 Short-form video7M+Views on one Instagram Reel
 Based in Dublin / Open to design and content roles
 Let’s make it matter.
-shaoshiuan@gmail.com ↗
-[a] mailto:shaoshiuan@gmail.com
+Email ↗
+[a] #contact
 Download CV PDF / Updated 2026→
 [a] /shao-shiuan-lucy-wang-cv-2026.pdf
 LinkedIn ↗YouTube ↗Top ↑
@@ -277,6 +294,6 @@ LinkedIn ↗YouTube ↗Top ↑
 [a] https://www.youtube.com/@wss627
 [a] #home
 © 2026 LUCY PORTFOLIO® — Shao Shiuan Wang. All rights reserved.
-All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission. Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.
+All original designs, illustrations, photography, and videos are © 2026 Shao Shiuan (Lucy) Wang and may not be reproduced or redistributed without prior written permission. Client logos, trademarks, and brand assets remain the property of their respective owners and are presented solely for portfolio demonstration.Original work © Shao Shiuan (Lucy) Wang — no reproduction without permission. Client logos & trademarks belong to their respective owners.
 Back to top ↑
 [a] #home

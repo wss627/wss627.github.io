@@ -103,10 +103,18 @@ body {
   color: var(--muted);
 }
 
-.experience .section-number,
-.experience .section-heading em,
-.content-band h2 em {
+.experience .section-number {
   color: var(--ink);
+}
+
+/* "One practice." uses the theme accent like the other section headings */
+.experience .section-heading em {
+  color: var(--accent-bright);
+}
+
+.content-band h2 em,
+.content-stat strong {
+  color: var(--accent-bright);
 }
 
 .additional-experience strong,
@@ -402,4 +410,738 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+/* Mobile creator band: YouTube / Instagram / Facebook on a single row */
+@media (max-width: 600px) {
+  .content-band .social-links { flex-wrap: nowrap; gap: 18px; }
+  .content-band .social-links a { white-space: nowrap; }
+  .content-band .social-link-watch,
+  .content-band .social-link-extra { display: none; }
+}
+
+/* Footer: compact disclaimer is mobile-only */
+.copyright-notice-short { display: none; }
+
+/* Pre-paint scroll restoration when returning to homepage (prevents hero flash before landing on Works) */
+html[data-scroll-restoring="1"] .page-shell {
+  visibility: hidden;
+}
+
+/* Mobile creator stats: keep the original single-row layout, but scale type/gaps with the
+   viewport and use a slim vertical divider so all 6 items always fit without clipping. */
+@media (max-width: 600px) {
+  .content-band .content-stat {
+    flex-wrap: nowrap;
+    gap: clamp(5px, 1.7vw, 10px);
+  }
+  .content-band .content-stat > span {
+    flex: 0 1 auto;
+    font-size: clamp(8px, 2.35vw, 11px);
+    letter-spacing: .02em;
+    line-height: 1.4;
+  }
+  .content-band .content-stat > strong {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: clamp(16px, 5.2vw, 21px);
+  }
+  .content-band .content-stat > hr {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 0;
+    margin: 0 clamp(2px, 1vw, 6px);
+    border: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+/* Creator stats rolling-digit odometer ("跑燈") */
+.content-stat strong.is-odometer {
+  display: inline-flex;
+  align-items: baseline;
+  line-height: 1;
+}
+html .content-stat strong .odometer-digit,
+html[data-theme] .content-stat strong .odometer-digit {
+  display: inline-block;
+  position: relative;
+  height: 1em;
+  line-height: 1em;
+  overflow: hidden;
+  vertical-align: baseline;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+}
+html .content-stat strong .odometer-reel,
+html[data-theme] .content-stat strong .odometer-reel {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+html .content-stat strong .odometer-cell,
+html[data-theme] .content-stat strong .odometer-cell {
+  display: block;
+  height: 1em;
+  line-height: 1em;
+  text-align: center;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+html .content-stat strong .odometer-static,
+html[data-theme] .content-stat strong .odometer-static {
+  display: inline-block;
+  line-height: 1em;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Subpage footer legal text: 2 lines (copyright line 1, disclaimer line 2) */
+.youtube-footer .footer-legal-line {
+  display: block;
+}
+.youtube-footer .footer-legal-short {
+  display: none;
+}
+
+/* Mobile footer: aligned CV + link row, one-line copyright, condensed disclaimer */
+@media (max-width: 600px) {
+  .contact .contact-bottom {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .contact .contact-bottom .resume-link {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 6px;
+  }
+  .contact .contact-bottom .resume-link span:not(.arrow) { order: 3; flex-basis: 100%; }
+  .contact .contact-bottom .resume-link .arrow { position: static; order: 2; }
+  .contact .contact-bottom .footer-social {
+    justify-self: stretch;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .contact .contact-bottom > p {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0;
+    white-space: nowrap;
+    font-size: clamp(8px, 2.3vw, 10px);
+    letter-spacing: .02em;
+    text-align: center;
+  }
+  .contact .copyright-notice {
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 10px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .contact .copyright-notice-full { display: none; }
+  .contact .copyright-notice-short { display: inline; }
+
+  .youtube-footer {
+    gap: 14px;
+  }
+  .youtube-footer .youtube-footer-legal {
+    width: 100%;
+    font-size: clamp(7.5px, 2.15vw, 9.5px);
+    line-height: 1.6;
+    letter-spacing: .02em;
+    text-align: center;
+  }
+  .youtube-footer .footer-legal-line {
+    display: block;
+    white-space: nowrap;
+  }
+  .youtube-footer .footer-legal-full { display: none; }
+  .youtube-footer .footer-legal-short { display: inline; }
+}
+
+/* Desktop About: more breathing room between "Ideas across disciplines." and the portrait/text */
+@media (min-width: 851px) {
+  .about .about-body { margin-top: clamp(72px, 9vh, 112px); }
+  /* equal space: section top line -> heading, and portrait caption -> section end.
+     The caption hangs 27px below the portrait (absolute), so add it to the bottom. */
+  .section.about {
+    padding-top: calc(clamp(72px, 9vh, 112px) - 1px);
+    padding-bottom: calc(clamp(72px, 9vh, 112px) + 27px);
+  }
+}
+
+/* Brand Collaborations: extra 4th collab card only fills the 2-column (mobile/tablet) grid */
+@media (min-width: 851px) {
+  .editorial-project-grid .editorial-project.is-mobile-only,
+  .portfolio-count-mobile { display: none; }
+}
+@media (max-width: 850px) {
+  .portfolio-count-desktop { display: none; }
+}
+
+/* Mobile: "View all brand collaborations" / "Open the YouTube video page" align left */
+@media (max-width: 600px) {
+  .section.work .portfolio-view-all { margin-left: 6%; margin-right: auto; text-align: left; }
+}
+
+/* Mobile brand-collab wall: clean photos — no index, play arrow, brand pill or view count on top */
+@media (max-width: 600px) {
+  .collab-wall-media .collab-wall-index,
+  .collab-wall-media .collab-wall-play,
+  .collab-wall-media .collab-wall-overlay { display: none; }
+}
+
+/* Mobile: keep "One practice." on a single line */
+@media (max-width: 600px) {
+  .experience .section-heading h2 { font-size: min(13vw, 54px); }
+  .experience .section-heading h2 em { white-space: nowrap; }
+}
+
+/* Mobile "All Projects": first 4 cards, then an expand toggle for the rest */
+.portfolio-mobile-expand { display: none; }
+.portfolio-grid-anchor { scroll-margin-top: 84px; }
+@media (max-width: 600px) {
+  .editorial-project-grid.is-mobile-collapsed > .editorial-project:nth-child(n + 5) { display: none; }
+  .editorial-project-grid.is-mobile-animating {
+    overflow: hidden;
+    transition: max-height .56s cubic-bezier(.22, 1, .36, 1);
+    will-change: max-height;
+  }
+  .editorial-project-grid.is-mobile-expanding > .editorial-project:nth-child(n + 5) {
+    animation: mobile-card-expand .52s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .editorial-project-grid.is-mobile-collapsing > .editorial-project:nth-child(n + 5) {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+    transition: opacity .34s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+  }
+  @keyframes mobile-card-expand {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  .portfolio-mobile-expand { display: flex; justify-content: center; padding: 22px 6% 6px; }
+  .portfolio-mobile-expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: 11px var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .portfolio-mobile-expand-btn:hover,
+  .portfolio-mobile-expand-btn:focus-visible { border-color: var(--accent-bright); color: var(--accent-bright); }
+  .portfolio-mobile-expand-icon { position: relative; width: 12px; height: 12px; }
+  .portfolio-mobile-expand-icon::before,
+  .portfolio-mobile-expand-icon::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+  }
+  .portfolio-mobile-expand-icon::before { width: 12px; height: 1.5px; }
+  .portfolio-mobile-expand-icon::after { width: 1.5px; height: 12px; }
+  .portfolio-mobile-expand-btn[aria-expanded="true"] .portfolio-mobile-expand-icon::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }
+}
+html[data-theme="light"] .portfolio-mobile-expand-btn:hover,
+html[data-theme="light"] .portfolio-mobile-expand-btn:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+/* ── Mobile scroll motion (echoes the intro's stardust shatter) ───────────────────────── */
+@media (max-width: 600px) {
+  /* Section headings: fine cosmic stardust particles reassemble on canvas (no blur) */
+  .has-mobile-stardust .section-heading { position: relative; }
+  .has-mobile-stardust .sd-heading { opacity: 0; }
+  .has-mobile-stardust .sd-heading.is-in { opacity: 1; }
+  .has-mobile-stardust .sd-dust-canvas {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Experience & education rows drift in crisply as they scroll into view */
+  .has-mobile-stardust .sd-rise {
+    opacity: 0;
+    transform: translate3d(-18px, 16px, 0);
+    transition:
+      opacity .65s ease var(--d),
+      transform .8s cubic-bezier(.22, 1, .36, 1) var(--d);
+  }
+  .has-mobile-stardust .sd-rise.is-in { opacity: 1; transform: none; }
+
+  /* Contact: more room under "it matter." and a gentle call-to-action on the email
+     (keep overflow: visible so the leading pulse dot's circular glow is never clipped) */
+  .contact .contact-hero-row { row-gap: 34px; }
+  .contact .contact-email { position: relative; overflow: visible; }
+  .contact .contact-email::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent-bright) 50%, transparent 100%) no-repeat;
+    background-size: 42% 100%;
+    background-position: -60% 0;
+    animation: contact-email-shimmer 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .contact .contact-email .arrow { animation: contact-email-nudge 1.8s ease-in-out infinite; }
+  @keyframes contact-email-shimmer {
+    0%, 45% { background-position: -60% 0; opacity: 0; }
+    55% { opacity: 1; }
+    85% { background-position: 160% 0; opacity: 1; }
+    100% { background-position: 160% 0; opacity: 0; }
+  }
+  @keyframes contact-email-nudge {
+    0%, 60%, 100% { transform: translate(0, 0); }
+    75% { transform: translate(3px, -3px); }
+  }
+}
+@media (max-width: 600px) and (prefers-reduced-motion: reduce) {
+  .contact .contact-email::after,
+  .contact .contact-email .arrow { animation: none; }
+}
+
+/* Mobile YouTube page: hide "PLAY VIDEO" badge on thumbnails to keep covers clean */
+@media (max-width: 600px) {
+  .youtube-card-media > span,
+  .youtube-project-cover > span { display: none; }
+}
+
+/* About ("Ideas across disciplines.") & Education ("Learning in motion."):
+   full-bleed hairline dividers that taper and fade smoothly toward both viewport edges */
+.section.about,
+.section.education,
+.section.skills {
+  position: relative;
+  border-top: 0;
+}
+.section.about::before,
+.section.education::before,
+.section.skills::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--line) 55%, transparent) 12%,
+    var(--line) 28%,
+    var(--line) 72%,
+    color-mix(in srgb, var(--line) 55%, transparent) 88%,
+    transparent 100%
+  );
+  clip-path: polygon(0 50%, 22% 0, 78% 0, 100% 50%, 78% 100%, 22% 100%);
+  pointer-events: none;
+}
+
+/* Mobile filter bar: prevent tapped/focused tab button top border from being clipped */
+@media (max-width: 600px) {
+  .work .portfolio-filters { padding-top: 4px; }
+  .portfolio-filters button:hover,
+  .portfolio-filters button:focus-visible,
+  .portfolio-filters .portfolio-filter-link:hover,
+  .portfolio-filters .portfolio-filter-link:focus-visible { transform: none; }
+}
+
+/* Hero manifesto & About origin: subtle staggered signal-noise flicker */
+.hero-manifesto .manifesto-line,
+.about-origin .manifesto-line {
+  position: relative;
+  display: block;
+  width: fit-content;
+  animation: manifesto-flicker 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line::before,
+.hero-manifesto .manifesto-line::after,
+.about-origin .manifesto-line::before,
+.about-origin .manifesto-line::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero-manifesto .manifesto-line::before,
+.about-origin .manifesto-line::before {
+  color: var(--accent-bright);
+  animation: manifesto-slice-a 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line::after,
+.about-origin .manifesto-line::after {
+  color: var(--ink);
+  animation: manifesto-slice-b 5.6s steps(1, end) infinite;
+}
+.hero-manifesto .manifesto-line:nth-child(1),
+.hero-manifesto .manifesto-line:nth-child(1)::before,
+.hero-manifesto .manifesto-line:nth-child(1)::after,
+.about-origin .manifesto-line:nth-child(1),
+.about-origin .manifesto-line:nth-child(1)::before,
+.about-origin .manifesto-line:nth-child(1)::after { animation-delay: .4s; }
+.hero-manifesto .manifesto-line:nth-child(2),
+.hero-manifesto .manifesto-line:nth-child(2)::before,
+.hero-manifesto .manifesto-line:nth-child(2)::after,
+.about-origin .manifesto-line:nth-child(2),
+.about-origin .manifesto-line:nth-child(2)::before,
+.about-origin .manifesto-line:nth-child(2)::after { animation-delay: 2.2s; }
+.hero-manifesto .manifesto-line:nth-child(3),
+.hero-manifesto .manifesto-line:nth-child(3)::before,
+.hero-manifesto .manifesto-line:nth-child(3)::after { animation-delay: 4s; }
+
+/* About origin ("Taiwan roots. / Ireland based. / Ideas in motion."):
+   subtle occasional flicker on desktop; single crisp pass on mobile */
+.about-origin .manifesto-line { animation: about-origin-flicker 6.4s steps(1, end) infinite; }
+.about-origin .manifesto-line::before { animation: about-origin-slice-a 6.4s steps(1, end) infinite; }
+.about-origin .manifesto-line::after { animation: about-origin-slice-b 6.4s steps(1, end) infinite; }
+.about-origin .manifesto-line:nth-child(1),
+.about-origin .manifesto-line:nth-child(1)::before,
+.about-origin .manifesto-line:nth-child(1)::after { animation-delay: .5s; }
+.about-origin .manifesto-line:nth-child(2),
+.about-origin .manifesto-line:nth-child(2)::before,
+.about-origin .manifesto-line:nth-child(2)::after { animation-delay: 2.5s; }
+.about-origin .manifesto-line:nth-child(3),
+.about-origin .manifesto-line:nth-child(3)::before,
+.about-origin .manifesto-line:nth-child(3)::after { animation-delay: 4.5s; }
+
+@media (max-width: 600px) {
+  .about-origin .manifesto-line { animation: about-origin-flicker 1.9s steps(1, end) 1; }
+  .about-origin .manifesto-line::before { animation: about-origin-slice-a 1.9s steps(1, end) 1; }
+  .about-origin .manifesto-line::after { animation: about-origin-slice-b 1.9s steps(1, end) 1; }
+  .about-origin .manifesto-line:nth-child(1),
+  .about-origin .manifesto-line:nth-child(1)::before,
+  .about-origin .manifesto-line:nth-child(1)::after { animation-delay: .2s; }
+  .about-origin .manifesto-line:nth-child(2),
+  .about-origin .manifesto-line:nth-child(2)::before,
+  .about-origin .manifesto-line:nth-child(2)::after { animation-delay: .55s; }
+  .about-origin .manifesto-line:nth-child(3),
+  .about-origin .manifesto-line:nth-child(3)::before,
+  .about-origin .manifesto-line:nth-child(3)::after { animation-delay: .9s; }
+}
+
+@keyframes about-origin-flicker {
+  0%, 91%, 100% { opacity: 1; transform: none; }
+  92.5% { opacity: .6; transform: translateX(-1px); }
+  94% { opacity: 1; transform: translateX(.5px); }
+  95.5% { opacity: .78; transform: none; }
+  97% { opacity: 1; transform: none; }
+}
+@keyframes about-origin-slice-a {
+  0%, 91.5%, 97%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  92.5% { opacity: .82; transform: translate3d(2px, -.5px, 0); clip-path: inset(14% 0 56% 0); }
+  94.5% { opacity: .65; transform: translate3d(-1.5px, .5px, 0); clip-path: inset(50% 0 22% 0); }
+}
+@keyframes about-origin-slice-b {
+  0%, 92%, 96.5%, 100% { opacity: 0; transform: none; clip-path: inset(100% 0 0 0); }
+  93% { opacity: .7; transform: translate3d(-2px, .5px, 0); clip-path: inset(58% 0 12% 0); }
+  95% { opacity: .5; transform: translate3d(1.5px, -.5px, 0); clip-path: inset(18% 0 60% 0); }
+}
+
+@keyframes manifesto-flicker {
+  0%, 91%, 100% { opacity: 1; transform: none; }
+  92% { opacity: .62; transform: translateX(-1px); }
+  93.2% { opacity: 1; transform: translateX(.5px); }
+  94.4% { opacity: .76; transform: none; }
+  95.6% { opacity: 1; transform: none; }
+}
+@keyframes manifesto-slice-a {
+  0%, 91.2%, 95.8%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  92% { opacity: .88; transform: translate3d(2.5px, -.5px, 0); clip-path: inset(14% 0 58% 0); }
+  93.4% { opacity: .7; transform: translate3d(-2px, .5px, 0); clip-path: inset(52% 0 22% 0); }
+  94.6% { opacity: .5; transform: translate3d(1.5px, 0, 0); clip-path: inset(28% 0 48% 0); }
+}
+@keyframes manifesto-slice-b {
+  0%, 91.6%, 95.4%, 100% { opacity: 0; transform: none; clip-path: inset(100% 0 0 0); }
+  92.4% { opacity: .72; transform: translate3d(-2.5px, .5px, 0); clip-path: inset(60% 0 12% 0); }
+  93.8% { opacity: .55; transform: translate3d(2px, -.5px, 0); clip-path: inset(18% 0 62% 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-manifesto .manifesto-line,
+  .hero-manifesto .manifesto-line::before,
+  .hero-manifesto .manifesto-line::after,
+  .about-origin .manifesto-line,
+  .about-origin .manifesto-line::before,
+  .about-origin .manifesto-line::after { animation: none; }
+}
+
+/* Hero carousel wall: seamless left & right edge fade shadows on desktop and mobile */
+.hero-wall {
+  position: relative;
+}
+.hero-wall::after {
+  content: "";
+  position: absolute;
+  inset: -2px -2px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    var(--paper) 3%,
+    transparent 20%,
+    transparent 80%,
+    var(--paper) 97%,
+    var(--paper) 100%
+  );
+}
+.hero-art::after,
+html[data-theme="light"] .hero-art::after {
+  inset: -2px -6px;
+  background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 4%, transparent 24%, transparent 86%, var(--paper) 97%, var(--paper) 100%);
+}
+/* Mobile hero carousel wall: 20% smaller labels & geometric titles, kept to a single line */
+@media (max-width: 600px) {
+  .hero-wall { margin-left: 0; margin-right: 0; }
+  .hero-art::after,
+  html[data-theme="light"] .hero-art::after {
+    display: none;
+  }
+  .hero-wall::after {
+    inset: -2px -3px;
+    background: linear-gradient(
+      90deg,
+      var(--paper) 0%,
+      var(--paper) 5%,
+      transparent 22%,
+      transparent 78%,
+      var(--paper) 95%,
+      var(--paper) 100%
+    );
+  }
+  .hero-wall-tile .hero-wall-title {
+    font-size: 8px;
+    padding: 18px 8px 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hero-wall-tile .hero-wall-art i,
+  .hero-wall-tile .hero-wall-art b { font-size: 8px; }
+  .hero-wall-tile .hero-wall-art strong {
+    max-width: 100%;
+    font-size: clamp(11px, 3vw, 13px);
+    white-space: nowrap;
+  }
+}
+
+
+/* Scroll-driven curved section arches on full-bleed panel bands (.experience & .content-band) */
+.section.experience.has-arch,
+.content-band.has-arch {
+  position: relative;
+  border-top: 0;
+  z-index: 2;
+  isolation: isolate;
+}
+.section-arch {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(clamp(38px, 6.2vw, 90px) * var(--arch-scale, 0));
+  display: block;
+  fill: var(--panel);
+  pointer-events: none;
+  transition: fill .24s ease;
+}
+.section-arch-top {
+  bottom: calc(100% - 2px);
+  height: calc(clamp(38px, 6.2vw, 90px) * var(--arch-scale, 0.75));
+}
+.section-arch-bottom {
+  top: calc(100% - 2px);
+}
+/* When jumping via nav anchor to sections right after a curved arch band (#education / #contact),
+   scroll cleanly past the protruding bottom arch into the dark --paper surface. */
+#education,
+#contact {
+  scroll-margin-top: calc(-1 * clamp(58px, 6.8vw, 96px));
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-arch { display: none; }
+}
+
+/* Selected Works: staggered scroll-triggered float-in animation for each project card */
+.editorial-project-grid .editorial-project[data-reveal="wait"] {
+  animation: none;
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(.975);
+  will-change: transform, opacity;
+}
+.editorial-project-grid .editorial-project[data-reveal="in"] {
+  animation: none;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity .7s ease var(--card-delay, 0ms),
+    transform .82s cubic-bezier(.16, .84, .24, 1) var(--card-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-project-grid .editorial-project[data-reveal="wait"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* CTA card interactive cosmic stardust sand-push veil */
+.cta-stardust-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.editorial-cta-media .editorial-cta-stage {
+  filter: blur(calc((1 - var(--cta-clear, 1)) * 5.5px));
+  transition: filter .45s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-cta-media .editorial-cta-stage { filter: none; }
+}
+.editorial-cta-media .editorial-project-index,
+.editorial-cta-media .editorial-view {
+  z-index: 3;
+}
+
+/* Experience section: faint world-map line-art & pulsing pin revealed when hovering a job */
+.experience .section-top,
+.experience .experience-list {
+  position: relative;
+  z-index: 2;
+}
+.exp-world-map {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.exp-world-map-svg {
+  position: absolute;
+  left: 3%;
+  bottom: 20px;
+  width: min(74vw, 1020px);
+  height: auto;
+  aspect-ratio: 1400 / 620;
+  display: block;
+  opacity: 0;
+  transform: translate3d(0, var(--exp-map-sink, 0px), 0);
+  will-change: transform, opacity;
+  transition: opacity .62s cubic-bezier(.22, 1, .36, 1);
+  mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+}
+.exp-world-map[data-active-loc] .exp-world-map-svg {
+  opacity: var(--exp-map-fade, 1);
+}
+.exp-world-map-land path {
+  fill: color-mix(in srgb, var(--ink) 1.2%, transparent);
+  stroke: var(--ink);
+  stroke-opacity: .085;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity .4s ease, fill .4s ease;
+}
+.exp-world-map[data-active-loc] .exp-world-map-land path {
+  fill: color-mix(in srgb, var(--ink) 1.5%, transparent);
+  stroke-opacity: .105;
+}
+html[data-theme="light"] .exp-world-map-land path {
+  fill: color-mix(in srgb, var(--ink) 1%, transparent);
+  stroke-opacity: .08;
+}
+html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
+  fill: color-mix(in srgb, var(--ink) 1.3%, transparent);
+  stroke-opacity: .095;
+}
+@media (max-width: 850px) {
+  .exp-world-map-svg {
+    left: 50%;
+    top: 0;
+    bottom: auto;
+    width: 102%;
+    padding: 0;
+    border-radius: 0;
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+    transform: translate3d(-50%, var(--exp-map-sink, 0px), 0) perspective(560px) rotateX(var(--exp-globe-tilt, 14deg));
+    mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 55%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 50%, #000 55%, transparent 100%);
+  }
+  .exp-world-map-land path,
+  .exp-world-map[data-active-loc] .exp-world-map-land path {
+    fill: none;
+    stroke-opacity: .115;
+  }
+  html[data-theme="light"] .exp-world-map-svg {
+    background: none;
+    box-shadow: none;
+  }
+  html[data-theme="light"] .exp-world-map-land path,
+  html[data-theme="light"] .exp-world-map[data-active-loc] .exp-world-map-land path {
+    fill: none;
+    stroke-opacity: .105;
+  }
+}
+.exp-world-map-routes path {
+  stroke: var(--accent-bright);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 6;
+  stroke-opacity: 0;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity .45s ease;
+}
+.exp-world-map[data-active-loc="global"] .exp-world-map-routes path {
+  stroke-opacity: .48;
+}
+.exp-map-pin {
+  opacity: 0;
+  transition: opacity .38s ease;
+}
+.exp-world-map[data-active-loc="usa"] .exp-map-pin[data-exp-pin="usa"],
+.exp-world-map[data-active-loc="canada"] .exp-map-pin[data-exp-pin="canada"],
+.exp-world-map[data-active-loc="ireland"] .exp-map-pin[data-exp-pin="ireland"],
+.exp-world-map[data-active-loc="taiwan"] .exp-map-pin[data-exp-pin="taiwan"],
+.exp-world-map[data-active-loc="global"] .exp-map-pin {
+  opacity: 1;
+}
+.exp-map-pin-label {
+  fill: var(--accent-bright);
+  font: 11px var(--mono);
+  letter-spacing: .12em;
+  opacity: .88;
+}
+html[data-theme="light"] .exp-map-pin-label {
+  fill: var(--accent);
 }

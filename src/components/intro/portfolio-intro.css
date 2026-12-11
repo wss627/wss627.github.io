@@ -1,0 +1,558 @@
+.intro-demo-root {
+  --intro-bg: #080b12;
+  --intro-ink: #ffffff;
+  --intro-muted: #aab4c8;
+  --intro-accent: #398bff;
+  --intro-soft: #8fc5ff;
+  --intro-line: rgba(143, 197, 255, 0.18);
+
+  background: var(--intro-bg);
+  color: var(--intro-ink);
+  font-family: var(--font-sans, 'Space Grotesk', sans-serif);
+  min-height: 100svh;
+  position: relative;
+  selection-background-color: var(--intro-accent);
+}
+
+.intro-demo-root ::selection {
+  background: rgba(57, 139, 255, 0.35);
+  color: #ffffff;
+}
+
+/* Tall native scroll track (~8-10s at normal scroll pace) */
+.intro-scroll-track {
+  position: relative;
+  height: 700vh;
+  background:
+    radial-gradient(68% 48% at 50% 42%, rgba(57, 139, 255, 0.1) 0%, rgba(8, 11, 18, 0) 72%),
+    var(--intro-bg);
+}
+
+.intro-demo-root.is-homepage-overlay {
+  min-height: 0;
+  background: transparent;
+}
+
+.intro-demo-root.is-homepage-overlay .intro-scroll-track {
+  /* 1100vh (was 800vh): the extra length goes to the stardust -> homepage stretch
+     (see the progress remap in PortfolioIntroOverlay.jsx). */
+  height: 1100vh;
+  margin-bottom: -100vh;
+  background: transparent;
+}
+
+/* Sticky fullscreen viewport stage (fixed in homepage overlay mode so particles float over real hero) */
+.intro-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.intro-stage.is-fixed-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 2;
+  pointer-events: auto;
+  opacity: 0;
+  transform: scale(0.955);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.intro-canvas.is-ready {
+  opacity: 1;
+  transform: none;
+}
+
+.intro-3d-tooltip {
+  position: absolute;
+  z-index: 20;
+  transform: translate(-50%, calc(-100% - 26px));
+  white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(143, 197, 255, 0.36);
+  color: var(--intro-soft);
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Pure cinematic dark navy-black studio atmosphere (matches Variation A lookdev) */
+.intro-ambient-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 36% at 54% 46%, rgba(128, 162, 210, 0.24) 0%, rgba(42, 62, 96, 0.08) 46%, rgba(8, 11, 18, 0) 74%),
+    radial-gradient(28% 28% at 36% 62%, rgba(105, 136, 182, 0.12) 0%, rgba(8, 11, 18, 0) 70%),
+    #080b12;
+}
+
+/* Top bar HUD (Demo badge + Skip Intro) */
+.intro-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px clamp(20px, 4vw, 44px);
+  pointer-events: none;
+}
+
+.intro-brand-mark {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--intro-ink);
+  text-decoration: none;
+}
+
+.intro-demo-pill {
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--intro-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 197, 255, 0.28);
+  background: rgba(8, 11, 18, 0.62);
+}
+
+.intro-skip-btn {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(143, 197, 255, 0.3);
+  background: rgba(8, 11, 18, 0.64);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--intro-ink);
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
+}
+
+.intro-skip-btn:hover,
+.intro-skip-btn:focus-visible {
+  border-color: var(--intro-accent);
+  color: var(--intro-soft);
+  background: rgba(57, 139, 255, 0.14);
+  outline: none;
+}
+
+.intro-skip-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(57, 139, 255, 0.5);
+}
+
+/* Stage 1: Closed Cube bottom scroll cue */
+.intro-stage1-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 24px clamp(52px, 8.5vh, 88px);
+  transition: opacity 180ms linear;
+}
+
+.intro-scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.intro-scroll-cue-label {
+  font-family: var(--font-sans, 'Space Grotesk', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  color: rgba(232, 240, 255, 0.82);
+}
+
+.intro-scroll-chevron {
+  width: 22px;
+  height: 13px;
+  color: rgba(232, 240, 255, 0.78);
+  animation: intro-chevron-float 2.1s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes intro-chevron-float {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+
+/* Stage 3: Fine-line SVG creative illustrations layer */
+.intro-art-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.intro-art-item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 10px;
+  margin: 0;
+  color: var(--intro-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+.intro-art-item:focus-visible {
+  outline: 1.5px solid var(--intro-accent);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.intro-art-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 18px rgba(8, 11, 18, 0.55));
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), filter 240ms ease, color 240ms ease;
+}
+
+.intro-art-item:hover .intro-art-svg,
+.intro-art-item:focus-visible .intro-art-svg {
+  transform: scale(1.13);
+  filter: drop-shadow(0 0 16px rgba(57, 139, 255, 0.45));
+}
+
+.intro-art-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%) translateY(4px);
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(8, 11, 18, 0.88);
+  border: 1px solid rgba(143, 197, 255, 0.32);
+  color: var(--intro-soft);
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.intro-art-item:hover .intro-art-tooltip,
+.intro-art-item:focus-visible .intro-art-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Blinking REC dot on camcorder */
+.intro-rec-dot {
+  animation: intro-rec-blink 1.15s steps(2, start) infinite;
+}
+
+@keyframes intro-rec-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.2;
+  }
+}
+
+/* Phase telemetry & thin progress bar (bottom edge) */
+.intro-telemetry {
+  position: fixed;
+  left: clamp(20px, 4vw, 44px);
+  right: clamp(20px, 4vw, 44px);
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.intro-phase-label {
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--intro-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-phase-label strong {
+  color: var(--intro-soft);
+  font-weight: 500;
+}
+
+.intro-progress-rail {
+  flex: 1;
+  max-width: 240px;
+  height: 2px;
+  background: rgba(170, 180, 200, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.intro-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--intro-accent) 0%, var(--intro-soft) 100%);
+}
+
+/* Toast when clicking an illustration in demo mode */
+.intro-click-toast {
+  position: fixed;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(14, 24, 44, 0.92);
+  border: 1px solid rgba(57, 139, 255, 0.5);
+  color: var(--intro-ink);
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* Phase 6 Stage 4 (96-100%): Landing Page Hero Reveal */
+.intro-landing-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(88px, 12vh, 120px) clamp(20px, 5vw, 48px) 64px;
+  background: radial-gradient(60% 45% at 50% 42%, rgba(57, 139, 255, 0.12) 0%, rgba(8, 11, 18, 0.96) 72%);
+  will-change: opacity, transform;
+}
+
+.intro-landing-title {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(2.8rem, 8.2vw, 5.8rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  margin: 0;
+  color: var(--intro-ink);
+}
+
+.intro-landing-title span {
+  color: var(--intro-accent);
+}
+
+.intro-landing-role {
+  margin: 22px 0 0;
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: clamp(0.78rem, 1.3vw, 0.92rem);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  text-transform: uppercase;
+  color: var(--intro-soft);
+}
+
+.intro-landing-sub {
+  margin: 18px auto 0;
+  max-width: 46ch;
+  font-size: clamp(1rem, 1.8vw, 1.22rem);
+  line-height: 1.6;
+  color: var(--intro-muted);
+}
+
+.intro-landing-actions {
+  margin-top: 38px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.intro-cta-primary,
+.intro-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  font-family: var(--font-sans, 'Space Grotesk', sans-serif);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.intro-cta-primary {
+  background: var(--intro-accent);
+  color: #ffffff;
+  border: 1px solid var(--intro-accent);
+}
+
+.intro-cta-primary:hover,
+.intro-cta-primary:focus-visible {
+  background: #529aff;
+  border-color: #529aff;
+  outline: none;
+}
+
+.intro-cta-secondary {
+  background: transparent;
+  color: var(--intro-ink);
+  border: 1px solid rgba(143, 197, 255, 0.32);
+}
+
+.intro-cta-secondary:hover,
+.intro-cta-secondary:focus-visible {
+  border-color: var(--intro-soft);
+  color: var(--intro-soft);
+  outline: none;
+}
+
+.intro-landing-hint {
+  margin-top: 28px;
+  font-family: var(--font-mono, 'DM Mono', monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: rgba(170, 180, 200, 0.72);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .intro-scroll-chevron,
+  .intro-rec-dot {
+    animation: none;
+  }
+
+  .intro-art-svg,
+  .intro-art-tooltip,
+  .intro-skip-btn {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .intro-scroll-track {
+    height: 520vh;
+  }
+
+  .intro-demo-pill {
+    display: none;
+  }
+
+  .intro-progress-rail {
+    max-width: 110px;
+  }
+
+  /* Mobile: progress line sits centred at the very bottom */
+  .intro-telemetry {
+    left: 0;
+    right: 0;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    justify-content: center !important;
+  }
+}
+
+/* Homepage intro playing: the live page stays hidden beneath the overlay (never leaks at the
+   bottom edge on mobile), then fades and gently rises in with the final stardust glide. */
+html[data-intro="play"] .page-shell {
+  /* Pin the homepage at the viewport top under the intro, gliding smoothly upward from below
+     as the cosmic stardust explosion clears (--intro-page-reveal 0 -> 1). */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--intro-page-reveal, 0);
+  transform: translate3d(0, calc((1 - var(--intro-page-rise, var(--intro-page-reveal, 0))) * 56px), 0);
+  will-change: transform, opacity;
+}
+/* Page shell is out of flow while pinned, so the track supplies the full scroll length */
+html[data-intro="play"] .intro-demo-root.is-homepage-overlay .intro-scroll-track {
+  margin-bottom: 0;
+}
+html[data-intro="play"] .page-shell #home .hero-copy,
+html[data-intro="play"] .page-shell #home .hero-art,
+html[data-intro="play"] .page-shell #home .hero-bottom {
+  animation: none;
+}
+html[data-intro="done"] .page-shell {
+  transition: none;
+}
+html[data-intro="done"] .page-shell #home .hero-copy,
+html[data-intro="done"] .page-shell #home .hero-art,
+html[data-intro="done"] .page-shell #home .hero-bottom {
+  animation: none;
+  transition: none;
+}
+
+/* Same-tab reloads skip the intro: hide the overlay pre-hydration so it never flashes.
+   With JavaScript off the bootstrap never sets data-intro, so the server-rendered overlay
+   would cover the page with a fixed full-screen layer; hide it then as well. */
+html:not([data-intro]) .intro-demo-root.is-homepage-overlay,
+html[data-intro="skip"] .intro-demo-root.is-homepage-overlay {
+  display: none !important;
+}

@@ -17,6 +17,14 @@ const VIEWPORTS = [
 ];
 const NOT_FOUND_TITLE = 'Page not found | LUCY PORTFOLIO®';
 
+// Every case opens its page as a returning visitor in the same tab with the light theme
+// saved. The bootstrap in src/layouts/Base.astro defaults to dark whatever
+// prefers-color-scheme says, and in a fresh tab it plays the intro over the homepage. This
+// runs before the page's own scripts, so the bootstrap skips the intro and picks light,
+// whatever an earlier case left in localStorage (one browser serves the whole file).
+const RETURNING_LIGHT_VISITOR = `sessionStorage.setItem('lucy-intro-seen', '1');
+localStorage.setItem('lucy-studio-theme', 'light');`;
+
 const WAIT = 10_000;
 const POLL = 100;
 const SCROLL_STEP_WAIT = 150;
@@ -103,6 +111,7 @@ test('pages hydrate, load their images and throw no errors (light theme)', async
           height,
           reducedMotion: false,
           colorScheme: 'light',
+          initScript: RETURNING_LIGHT_VISITOR,
         });
         try {
           assert.equal(await page.evaluate('document.documentElement.dataset.theme'), 'light', 'page is not in the light theme');

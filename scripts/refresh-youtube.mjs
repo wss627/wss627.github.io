@@ -38,7 +38,13 @@ const WATCH_HEADERS = {
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36',
   'Accept-Language': 'en-US,en;q=0.9',
 };
+const CHANNEL_HEADERS = { ...WATCH_HEADERS, Cookie: 'SOCS=CAI' };
 const VIEW_COUNT = /"videoDetails":\{[\s\S]*?"viewCount":"(\d+)"/;
+const SUBSCRIBER_PATTERNS = [
+  /"content":"([\d.,]+\s*[KMB]?)\s+subscribers?"/i,
+  /"subscriberCountText":\{[^}]*?"simpleText":"([\d.,]+\s*[KMB]?)\s+subscribers?"/i,
+  /"accessibilityLabel":"([\d.,]+\s*(?:thousand|million|billion|[KMB])?)\s+subscribers?"/i,
+];
 
 const USAGE = `usage: node scripts/refresh-youtube.mjs
 
@@ -171,6 +177,55 @@ async function get(url, headers = {}) {
   return response;
 }
 
+function parseSubscriberToken(rawToken) {
+  const cleaned = String(rawToken || '').trim().replace(/,/g, '');
+  const match = cleaned.match(/^(\d+(?:\.\d+)?)\s*(thousand|million|billion|[KMB])?$/i);
+  if (!match) return null;
+  const num = Number(match[1]);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  const unitRaw = (match[2] || '').toLowerCase();
+  const multipliers = {
+    '': 1,
+    k: 1_000,
+    thousand: 1_000,
+    m: 1_000_000,
+    million: 1_000_000,
+    b: 1_000_000_000,
+    billion: 1_000_000_000,
+  };
+  const suffixMap = { '': '', k: 'K', thousand: 'K', m: 'M', million: 'M', b: 'B', billion: 'B' };
+  const mult = multipliers[unitRaw];
+  if (!mult) return null;
+  const subscribers = Math.round(num * mult);
+  if (!Number.isSafeInteger(subscribers) || subscribers <= 0) return null;
+  const subscribersText = `${match[1]}${suffixMap[unitRaw]}`;
+  return { subscribers, subscribersText };
+}
+
+function channelPathOf(youtubeUrl) {
+  if (typeof youtubeUrl !== 'string' || !youtubeUrl) return null;
+  try {
+    const parsed = new URL(youtubeUrl);
+    if (parsed.pathname && parsed.pathname !== '/') return parsed.pathname;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function fetchChannelSubscribers(watchBase, channelPath) {
+  const response = await get(`${watchBase}${channelPath}`, CHANNEL_HEADERS);
+  const html = await response.text();
+  for (const pattern of SUBSCRIBER_PATTERNS) {
+    const match = html.match(pattern);
+    if (match) {
+      const parsed = parseSubscriberToken(match[1]);
+      if (parsed) return parsed;
+    }
+  }
+  throw new Error('no subscriber count in the channel page');
+}
+
 async function fetchViews(watchBase, id) {
   const response = await get(`${watchBase}/watch?v=${encodeURIComponent(id)}`, WATCH_HEADERS);
   const match = (await response.text()).match(VIEW_COUNT);
@@ -249,13 +304,37 @@ async function main() {
     }
   }
 
+  // Channel subscribers (e.g. /@wss627). A failed fetch keeps previous.channel so the
+  // build and tests stay resilient even when the channel page is unavailable.
+  let channel = previous.channel && typeof previous.channel === 'object' ? { ...previous.channel } : undefined;
+  const channelPath = channelPathOf(data.youtubeUrl);
+  if (channelPath) {
+    try {
+      const { subscribers, subscribersText } = await fetchChannelSubscribers(watchBase, channelPath);
+      if (
+        !channel ||
+        channel.subscribers !== subscribers ||
+        channel.subscribersText !== subscribersText ||
+        !channel.fetched
+      ) {
+        channel = { subscribers, subscribersText, fetched: isoSeconds() };
+        changed = true;
+      }
+      log(`channel ${channelPath}: ${subscribersText} (${subscribers}) subscribers`);
+    } catch (err) {
+      warn(`channel ${channelPath}: subscriber fetch failed (${reason(err)}); kept previous`);
+    }
+  }
+
   // `updated` is the UTC date of the last successful run that changed a count. A run that
   // finds only the numbers already stored, or fetches nothing, leaves the file
   // byte-identical, so a local run with no news leaves nothing to commit. Scheduled runs
   // refresh inside the CI runner for that build only and never commit (scripts/ci-build.sh).
   let fileState = 'unchanged';
   if (changed) {
-    const text = serialize({ ...previous, counts, updated: isoSeconds().slice(0, 10) });
+    const nextData = { ...previous, counts, updated: isoSeconds().slice(0, 10) };
+    if (channel) nextData.channel = channel;
+    const text = serialize(nextData);
     if (text !== previousText) {
       await mkdir(new URL('.', DATA_FILE), { recursive: true });
       await writeAtomic(DATA_FILE, text);

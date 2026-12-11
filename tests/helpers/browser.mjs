@@ -223,8 +223,10 @@ function motionValue(reducedMotion) {
 
 // Opens `url` in a new tab with the given viewport and media features and waits for its
 // load event. reducedMotion: true, false, or a prefers-reduced-motion value; colorScheme:
-// 'light' or 'dark'. Media features left undefined keep the browser default.
-export async function openPage(client, url, { width = 1440, height = 900, reducedMotion, colorScheme } = {}) {
+// 'light' or 'dark'. Media features left undefined keep the browser default. initScript:
+// JavaScript source that runs in every new document of the tab before the page's own
+// scripts, for example to set sessionStorage or localStorage; left undefined, nothing runs.
+export async function openPage(client, url, { width = 1440, height = 900, reducedMotion, colorScheme, initScript } = {}) {
   const { targetId } = await client.send('Target.createTarget', { url: 'about:blank' });
   const offs = [];
   const errors = [];
@@ -261,6 +263,9 @@ export async function openPage(client, url, { width = 1440, height = 900, reduce
     }
     if (colorScheme !== undefined) features.push({ name: 'prefers-color-scheme', value: colorScheme });
     if (features.length) await client.send('Emulation.setEmulatedMedia', { features }, sessionId);
+    if (initScript !== undefined) {
+      await client.send('Page.addScriptToEvaluateOnNewDocument', { source: initScript }, sessionId);
+    }
 
     // Subscribe before navigating so a fast load event is not missed.
     const loaded = client.waitForEvent('Page.loadEventFired', sessionId, MAX_WAIT);

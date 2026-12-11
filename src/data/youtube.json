@@ -1,25 +1,30 @@
 {
+  "channel": {
+    "fetched": "2026-12-08T03:42:03Z",
+    "subscribers": 9330,
+    "subscribersText": "9.33K"
+  },
   "counts": {
     "5qn7WHEp-4k": {
-      "fetched": "2026-12-03T01:57:31Z",
-      "views": 1086445
+      "fetched": "2026-12-08T03:41:41Z",
+      "views": 1291182
     },
     "DuiyXhKGMzw": {
-      "fetched": "2026-12-03T01:57:31Z",
-      "views": 1081494
+      "fetched": "2026-12-08T03:41:42Z",
+      "views": 1768970
     },
     "LQRo86vdEdU": {
-      "fetched": "2026-12-03T01:57:30Z",
-      "views": 16595
+      "fetched": "2026-12-08T03:41:41Z",
+      "views": 16793
     },
     "V7lVeDnq1ms": {
-      "fetched": "2026-12-03T01:57:32Z",
-      "views": 669
+      "fetched": "2026-12-08T03:41:42Z",
+      "views": 681
     },
     "g8bnEy-pCOA": {
-      "fetched": "2026-12-03T01:57:32Z",
-      "views": 5802
+      "fetched": "2026-12-08T03:41:43Z",
+      "views": 5818
     }
   },
-  "updated": "2026-12-03"
+  "updated": "2026-12-08"
 }

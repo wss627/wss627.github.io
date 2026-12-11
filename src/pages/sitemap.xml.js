@@ -10,7 +10,7 @@ const pageFiles = Object.keys(import.meta.glob('./**/*.astro'));
 // Skips error pages, Astro's ignored _files and dynamic [param] routes.
 function pagePath(file) {
   const name = file.replace(/^\.\//, '').replace(/\.astro$/, '');
-  if (/(^|\/)(_|\[)/.test(name) || /^(404|500)$/.test(name)) return null;
+  if (/(^|\/)(_|\[)/.test(name) || /^(404|500|intro-demo|cube-study)$/.test(name)) return null;
   if (name === 'index') return '';
   return `${name.replace(/\/index$/, '')}/`;
 }
