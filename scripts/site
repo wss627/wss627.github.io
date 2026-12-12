@@ -80,7 +80,7 @@ run() { # run <extra engine args...> -- <command...>
   if [ -t 0 ] && [ -t 1 ]; then tty=(-it); fi
   # ${a[@]+"${a[@]}"} keeps an empty array from failing under set -u in bash 3.2.
   eng run --rm ${tty[@]+"${tty[@]}"} "${user[@]}" \
-    -e HOME=/tmp -e NEXT_TELEMETRY_DISABLED=1 -e SITE_URL -e BASE_PATH \
+    -e HOME=/tmp -e SITE_URL -e BASE_PATH \
     -v "$ROOT":/site -v "$nm" -w /site \
     ${extra[@]+"${extra[@]}"} "$IMAGE" "$@"
 }
@@ -123,7 +123,6 @@ usage: ./scripts/site <verb>
                 fetch YouTube view counts into src/data/youtube.json and any missing
                 thumbnail into src/assets/youtube/ (needs network; the build never does)
   shots         desktop and phone screenshots of the Astro pages, into shots/
-  shots legacy  the same for the old Next.js site, into shots/legacy/
   clean-deps    remove the node_modules volume; the next verb reinstalls it
   shell         a shell inside the container
   help          this list
@@ -157,8 +156,8 @@ case "$verb" in
   # Uses only Node built-ins, so it needs no npm ci; it does need the network.
   refresh-youtube) run -- npm run --silent youtube:refresh ;;
   shots)
-    if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != legacy ]; }; then usage >&2; exit 2; fi
-    deps; run -- sh scripts/shots.sh "$@"
+    if [ "$#" -gt 0 ]; then usage >&2; exit 2; fi
+    deps; run -- sh scripts/shots.sh
     ;;
   clean-deps)
     ensure_engine

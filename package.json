@@ -8,22 +8,15 @@
     "preview": "astro preview",
     "verify": "astro build && node scripts/verify.mjs",
     "youtube:refresh": "node scripts/refresh-youtube.mjs",
-    "test": "node --import ./tests/helpers/vite-shim.mjs --test \"tests/**/*.test.mjs\"",
-    "legacy:dev": "next dev",
-    "legacy:build": "next build",
-    "legacy:start": "next start"
+    "test": "node --import ./tests/helpers/vite-shim.mjs --test \"tests/**/*.test.mjs\""
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
     "@fontsource/dm-mono": "5.3.0",
     "@fontsource/plus-jakarta-sans": "5.3.0",
     "@fontsource/space-grotesk": "5.3.0",
-    "@next/swc-wasm-nodejs": "^15.5.29",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2",
     "astro": "7.4.14",
     "gsap": "^3.15.1",
-    "next": "^15.5.29",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

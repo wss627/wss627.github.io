@@ -1,12 +1,11 @@
 #!/bin/sh
-# Runs inside the container (./scripts/site shots [legacy]). Takes a desktop (1440x900)
+# Runs inside the container (./scripts/site shots). Takes a desktop (1440x900)
 # and a phone-width (390x844) screenshot of each page, in the light and the dark theme,
 # named <desktop|phone>-<light|dark>-<page>.png.
 #   sh scripts/shots.sh          build the Astro site, serve dist/, write shots/
-#   sh scripts/shots.sh legacy   build and start the old Next.js site, write shots/legacy/
 set -eu
 
-MODE=${1:-site}
+if [ "$#" -gt 0 ]; then echo "usage: sh scripts/shots.sh"; exit 2; fi
 SERVER=""
 trap '[ -n "$SERVER" ] && kill "$SERVER" 2>/dev/null || true' EXIT
 
@@ -19,44 +18,28 @@ wait_for() { # wait_for <url> <log>: any HTTP answer counts as up
   done
 }
 
-case "$MODE" in
-  site)
-    OUT=shots
-    npx astro build
-    npx astro preview --host 127.0.0.1 --port 4322 >/tmp/server.log 2>&1 &
-    SERVER=$!
-    PREFIX="http://127.0.0.1:4322$(node -e "const b=process.env.BASE_PATH||'/';process.stdout.write(b.endsWith('/')?b:b+'/')")"
-    PAGES=$(node scripts/pages.mjs)
-    ;;
-  legacy)
-    OUT=shots/legacy
-    # Empty, not unset: Next.js does not let .env files override a variable that is
-    # already set, so the old site renders its built-in data without Supabase.
-    export NEXT_PUBLIC_SUPABASE_URL='' NEXT_PUBLIC_SUPABASE_ANON_KEY=''
-    npx next build
-    npx next start -H 127.0.0.1 -p 3000 >/tmp/server.log 2>&1 &
-    SERVER=$!
-    PREFIX="http://127.0.0.1:3000"
-    PAGES=$(node --no-warnings scripts/pages.mjs legacy)
-    ;;
-  *) echo "usage: sh scripts/shots.sh [legacy]"; exit 2 ;;
-esac
+OUT=shots
+npx astro build
+npx astro preview --host 127.0.0.1 --port 4322 >/tmp/server.log 2>&1 &
+SERVER=$!
+PREFIX="http://127.0.0.1:4322$(node -e "const b=process.env.BASE_PATH||'/';process.stdout.write(b.endsWith('/')?b:b+'/')")"
+PAGES=$(node scripts/pages.mjs)
 
 wait_for "$PREFIX/" /tmp/server.log
 mkdir -p "$OUT"
 
-# Theme: both sites pick the theme in the same inline head script. With nothing saved
+# Theme: the site picks the theme in an inline head script. With nothing saved
 # under the lucy-studio-theme localStorage key, it follows prefers-color-scheme. Each
 # Chromium run gets a new empty profile (--user-data-dir), so forcing the color scheme decides
-# the theme for both sites with no page script: --force-dark-mode reports "dark", and
+# the theme with no page script: --force-dark-mode reports "dark", and
 # without it headless Chromium reports "light".
 # Motion: --force-prefers-reduced-motion makes the shared CSS turn animations off, so
 # the shots do not depend on when Chromium captures the frame.
 # Timing: --virtual-time-budget=5000 lets page scripts run before the capture (island
-# hydration, the ?project= and ?category= deep links), so both sites are shot settled.
+# hydration, the ?project= and ?category= deep links), so each page is shot settled.
 # Anchors: a path with a #fragment (the category shots end in #work) is shot by
 # scripts/shot-scroll.mjs instead. The CLI run captured those as one flat background
-# colour on both sites. That script launches Chromium with the same flags, loads the page
+# colour. That script launches Chromium with the same flags, loads the page
 # in real time, scrolls to the anchor in steps and captures over the DevTools protocol.
 same=0
 pairs=$(mktemp)

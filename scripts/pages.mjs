@@ -1,12 +1,14 @@
 // Prints the pages to screenshot, one per line as "<name> <path>".
-//   node scripts/pages.mjs          the Astro site; path is relative to the base path
-//   node scripts/pages.mjs legacy   the old Next.js site; path is absolute
-// The Astro list grows as pages are ported. Both lists read the first project and category
-// slugs from app/data.js at run time, so they follow the data without edits here.
-// The project page is the home page modal deep link (/?project=), because /projects/<slug>
-// only exists with Supabase and renders a 404 without it.
+//   node scripts/pages.mjs          path is relative to the base path
+// The list reads the first project and category slugs from app/data.js at run time, so it
+// follows the data without edits here.
+// The project page is the home page modal deep link (/?project=); the site has no
+// /projects/<slug> route.
 // Category shots end in #work, so the capture shows the filtered grid, not the hero.
-const mode = process.argv[2] || 'site';
+if (process.argv.length > 2) {
+  console.error('usage: node scripts/pages.mjs');
+  process.exit(2);
+}
 
 const first = (list) => (Array.isArray(list) && list.length ? list[0].slug : '');
 
@@ -35,22 +37,5 @@ async function site() {
   );
 }
 
-async function legacy() {
-  return addDeepLinks(
-    [
-      ['home', '/'],
-      ['brand-collaborations', '/brand-collaborations'],
-      ['youtube', '/youtube'],
-    ],
-    '/'
-  );
-}
-
-let pages;
-if (mode === 'site') pages = await site();
-else if (mode === 'legacy') pages = await legacy();
-else {
-  console.error('usage: node scripts/pages.mjs [legacy]');
-  process.exit(2);
-}
+const pages = await site();
 process.stdout.write(pages.map(([name, path]) => `${name} ${path}`).join('\n') + '\n');

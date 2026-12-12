@@ -1,5 +1,7 @@
 # `app/` Web Design Guidelines 全面修復計畫
 
+> **歷史文件**：這份計畫是針對舊的 Next.js 版本寫的。文中的 `app/*.js` 頁面與元件（含 `app/admin/`、`app/projects/`）已從 repo 移除，對應的實作現在在 `src/`。`app/` 只剩 `data.js` 和四個 CSS 檔，下面的檔名與行號僅供對照。
+
 > **審查基準**：`web-design-guidelines`（Vercel Web Interface Guidelines）＋ `AGENTS.md` 專案規範  
 > **涵蓋範圍**：`app/` 下全部 19 個頁面、元件與樣式檔（同時兼顧 Dark Mode、Light Mode、桌面與行動端）  
 > **問題總計**：36 項（Critical 5 ／ High 10 ／ Medium 12 ／ Low 9）
