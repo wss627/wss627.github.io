@@ -247,8 +247,8 @@ const themeButton = (mode) =>
 // Both CvDownloadLink islands on the home page (src/islands/cv-download-link.jsx).
 const CV_LINK_HREFS = `[...document.querySelectorAll('a[download="shao-shiuan-lucy-wang-cv-2026.pdf"]')].map((link) => link.getAttribute('href'))`;
 const CV_HREF = {
-  dark: '/shao-shiuan-lucy-wang-cv-2026.pdf',
-  light: '/shao-shiuan-lucy-wang-cv-2026-light.pdf',
+  dark: '/shao-shiuan-lucy-wang-cv-2026.pdf?v=20261212',
+  light: '/shao-shiuan-lucy-wang-cv-2026-light.pdf?v=20261212',
 };
 const RELOAD_MARKER = '__interactionsNoReload';
 
