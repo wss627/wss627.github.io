@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 
-const DARK_CV_HREF = "/shao-shiuan-lucy-wang-cv-2026.pdf";
-const LIGHT_CV_HREF = "/shao-shiuan-lucy-wang-cv-2026-light.pdf";
+const CV_VERSION = "20261212";
+const DARK_CV_HREF = `/shao-shiuan-lucy-wang-cv-2026.pdf?v=${CV_VERSION}`;
+const LIGHT_CV_HREF = `/shao-shiuan-lucy-wang-cv-2026-light.pdf?v=${CV_VERSION}`;
 
 // Astro would wrap .astro children in an <astro-slot> element, which breaks the
 // `a:hover > .arrow` rule. So the link text comes in as props and renders here, giving
