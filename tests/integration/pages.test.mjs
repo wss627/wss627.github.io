@@ -122,7 +122,7 @@ const PAGES = [
     url: `${SITE_URL}/brand-collaborations/`,
     title: 'Brand Collaborations | LUCY PORTFOLIO® — Lucy Wang',
   },
-  // Same title as the home page; the legacy app/youtube/page.js sets no metadata either.
+  // Same title as the home page; the page sets no title of its own.
   { file: 'youtube/index.html', url: `${SITE_URL}/youtube/`, title: 'Lucy Wang | LUCY PORTFOLIO® – Creative Portfolio' },
 ];
 

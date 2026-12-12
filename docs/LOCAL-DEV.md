@@ -1,6 +1,6 @@
 # 本機開發與測試
 
-這個網站正在從 Next.js（`app/`）搬到 Astro（`src/`）。搬遷期間兩個版本放在同一個 repo 裡，所有指令都透過 `./scripts/site` 在 container 裡執行。電腦上不用另外裝 Node.js。
+這個網站用 Astro（`src/`）建置。作品資料（`app/data.js`）和共用的 CSS 還放在 `app/`。所有指令都透過 `./scripts/site` 在 container 裡執行。電腦上不用另外裝 Node.js。
 
 ## 要安裝的東西
 
@@ -40,14 +40,11 @@ cd <repo 資料夾>
 | `./scripts/site test` | 跑 `npm test`：unit、function、data 和 integration 測試，包括頁面快照。integration 測試會把網站 build 到 `.test-build/` 底下，跑完就刪掉，不會動到 `dist/`，也不需要網路。見下方「測試與頁面快照」 |
 | `./scripts/site refresh-youtube` | 抓 YouTube 觀看數寫進 `src/data/youtube.json`，並下載缺少的縮圖。需要網路，見下方「YouTube 觀看數」 |
 | `./scripts/site shots` | 幫 Astro 網站的每一頁截桌機寬（1440）和手機寬（390）的圖，淺色和深色各一張 |
-| `./scripts/site shots legacy` | 在同一個 container 裡 build 並啟動舊的 Next.js 網站，截一樣的圖，截完自動關掉 |
 | `./scripts/site clean-deps` | 刪掉放 `node_modules` 的 container volume，下次執行任何指令時會重新 `npm ci` |
 | `./scripts/site shell` | 進入 container 的 shell |
 | `./scripts/site help` | 列出所有指令 |
 
 回傳值：`0` 代表成功，`1` 代表有檢查沒過，`2` 代表指令用錯或環境有問題（例如找不到 container engine）。
-
-`shots legacy` 跑舊網站時，不會帶 Supabase 的設定，所以只會顯示 `app/data.js` 裡的內容。
 
 ## YouTube 觀看數
 
@@ -61,7 +58,7 @@ git diff src/data/youtube.json src/assets/youtube/
 這個指令在 container 裡跑 `npm run youtube:refresh`（`scripts/refresh-youtube.mjs`），需要網路。它會：
 
 1. 從 `app/data.js` 找出所有 YouTube 影片 id，並列出來。
-2. 對網站有顯示觀看數的影片（`featuredBrandCollaborations` 裡的 YouTube 連結），一支一支抓 YouTube 的影片頁，每支最多等 10 秒，解析方式跟舊網站的 `lib/youtube.js` 一樣。
+2. 對網站有顯示觀看數的影片（`featuredBrandCollaborations` 裡的 YouTube 連結），一支一支抓 YouTube 的影片頁，每支最多等 10 秒。
 3. `src/assets/youtube/` 裡沒有縮圖的 id，下載 `hqdefault.jpg`，確認是 JPEG 後存檔，並加進 `manifest.json`。
 
 `src/data/youtube.json` 的內容：
@@ -112,21 +109,18 @@ commit 之前一定要把 diff 看過一遍，確定只有你預期的改變。�
 
 ## 截圖放在哪裡
 
-- 新網站：`shots/<desktop|phone>-<light|dark>-<頁面>.png`，例如 `shots/desktop-dark-home.png`
-- 舊網站：`shots/legacy/<desktop|phone>-<light|dark>-<頁面>.png`
+- `shots/<desktop|phone>-<light|dark>-<頁面>.png`，例如 `shots/desktop-dark-home.png`
 
 每一頁、每種寬度都會截淺色和深色兩張。`shots/` 已經寫在 `.gitignore`，不會被 commit。
 
-- 新網站目前只有 `home` 和 `404` 兩頁。
-- 舊網站截 `/`、`/brand-collaborations`、`/youtube`，再加兩個首頁的 deep link：
+- 截 `home`、`brand-collaborations`、`youtube` 和 `404`，再加兩個首頁的 deep link：
   - `/?project=<slug>`：`app/data.js` 第一個作品的彈窗，檔名是 `project-<slug>`。
   - `/?category=<slug>`：`portfolioCategories` 第一個分類的篩選結果，檔名是 `category-<slug>`。
-- 不截 `/projects/<slug>`：這個路由只在有 Supabase 時才有內容，沒有 Supabase 時只會顯示 404。
 - 要截哪些頁面由 `scripts/pages.mjs` 決定。
 
 截圖的條件是固定的，同一份程式每次截出來都一樣：
 
-- 主題：每次截圖都用全新的 Chromium profile，localStorage 裡沒有存 `lucy-studio-theme`，網站就照 `prefers-color-scheme` 選主題。深色那張加 `--force-dark-mode`，淺色那張不加。新舊網站用同一段主題 script，所以兩邊都適用。
+- 主題：每次截圖都用全新的 Chromium profile，localStorage 裡沒有存 `lucy-studio-theme`，網站就照 `prefers-color-scheme` 選主題。深色那張加 `--force-dark-mode`，淺色那張不加。
 - 動畫：Chromium 加 `--force-prefers-reduced-motion`，共用的 CSS 在這個設定下會關掉動畫。
 - 同一頁、同一寬度的淺色和深色截圖如果完全一樣，代表主題沒有套用，`shots` 會回傳 1。
 
