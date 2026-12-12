@@ -37,6 +37,12 @@ const SITE_NAME = 'LUCY PORTFOLIO®';
 // and ends in a slash (trailingSlash: 'always'), the same form as dist/ and the sitemap.
 const canonical = !noindex && Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 
+// public/favicon.jpg (1254x1254) is the tab icon, the home-screen icon and the link
+// preview. BASE_URL may lack a trailing slash, so it is normalised as in src/lib/routes.js.
+// Crawlers need an absolute og:image URL.
+const faviconHref = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}favicon.jpg`;
+const ogImage = Astro.site ? new URL(faviconHref, Astro.site).href : undefined;
+
 // The inline theme bootstrap; see src/lib/theme-bootstrap.js.
 const isHomePage = Astro.url.pathname === import.meta.env.BASE_URL;
 const themeBootstrapScript = themeBootstrap(isHomePage);
@@ -63,6 +69,13 @@ const themeBootstrapScript = themeBootstrap(isHomePage);
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F0E8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#090B10" />
+    <link rel="icon" type="image/jpeg" href={faviconHref} />
+    <link rel="apple-touch-icon" href={faviconHref} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:type" content="image/jpeg" />}
+    {ogImage && <meta property="og:image:width" content="1254" />}
+    {ogImage && <meta property="og:image:height" content="1254" />}
+    {ogImage && <meta property="og:image:alt" content="LUCY WANG portfolio" />}
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>
