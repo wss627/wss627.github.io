@@ -1,6 +1,7 @@
 // Favicon and link-preview checks on the built site, without a browser. Every page uses
-// the one public/favicon.jpg for the tab icon, the home-screen icon and og:image. The
-// site is built once for this file, with one subtest per built .html file.
+// public/favicon.png for the tab icon, and the one public/favicon.jpg for the home-screen
+// icon and og:image. The site is built once for this file, with one subtest per built
+// .html file.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,6 +12,9 @@ import { SITE_URL, buildSite, decodeHtml, readPage, removeBuild } from '../helpe
 // public/favicon.jpg: a 1254x1254 JPEG, shipped byte for byte.
 const FAVICON_SHA256 = 'd12f4ae417ab20bf18c93ae262d5fc587ffc4c3bb22cd3090be167b0e5135b48';
 const FAVICON_HREF = '/favicon.jpg';
+// public/favicon.png: a 512x512 PNG with a transparent background, shipped byte for byte.
+const ICON_SHA256 = '5baeedbc3f503c4653f79c23f5fc786bd8685d5b1f661b979e9a20bac0a8c883';
+const ICON_HREF = '/favicon.png';
 
 let dir;
 let pages = [];
@@ -63,8 +67,8 @@ test('every built page links the favicon and the link-preview image', async (t) 
 
       const icons = linksWithRel(links, 'icon');
       assert.equal(icons.length, 1, `expected exactly one <link rel="icon">, found ${icons.length}`);
-      assert.equal(icons[0].type, 'image/jpeg');
-      assert.equal(icons[0].href, FAVICON_HREF);
+      assert.equal(icons[0].type, 'image/png');
+      assert.equal(icons[0].href, ICON_HREF);
 
       const touchIcons = linksWithRel(links, 'apple-touch-icon');
       assert.equal(touchIcons.length, 1, `expected exactly one <link rel="apple-touch-icon">, found ${touchIcons.length}`);
@@ -87,4 +91,9 @@ test('every built page links the favicon and the link-preview image', async (t) 
 test('the built favicon.jpg is the original file, byte for byte', () => {
   const bytes = readFileSync(path.join(dir, 'favicon.jpg'));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), FAVICON_SHA256);
+});
+
+test('the built favicon.png is the original file, byte for byte', () => {
+  const bytes = readFileSync(path.join(dir, 'favicon.png'));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), ICON_SHA256);
 });
